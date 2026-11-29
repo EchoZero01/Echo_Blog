@@ -1,0 +1,426 @@
+const LIVE = "https://echozero01.github.io/Echo_Blog";
+const state = { posts: [], settings: null, editingFile: "" };
+
+const $ = (s) => document.querySelector(s);
+const $$ = (s) => [...document.querySelectorAll(s)];
+
+async function api(path, opts = {}) {
+  const res = await fetch(path, {
+    headers: { "Content-Type": "application/json" },
+    ...opts,
+  });
+  const data = await res.json().catch(() => ({}));
+  if (!res.ok) throw new Error(data.error || `请求失败 (${res.status})`);
+  return data;
+}
+
+let toastTimer = null;
+function toast(msg, type = "ok") {
+  const el = $("#toast");
+  el.textContent = msg;
+  el.className = "toast" + (type === "error" ? " error" : "");
+  el.hidden = false;
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => (el.hidden = true), 2600);
+}
+
+function today() {
+  const d = new Date();
+  return new Date(d.getTime() - d.getTimezoneOffset() * 60000).toISOString().slice(0, 10);
+}
+
+function slugify(s) {
+  return String(s || "")
+    .toLowerCase()
+    .replace(/[^\w\u4e00-\u9fa5]+/g, "-")
+    .replace(/^-+|-+$/g, "")
+    .slice(0, 40);
+}
+
+function esc(s) {
+  return String(s ?? "").replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+}
+
+/* ---------------- 标签页 ---------------- */
+
+$("#nav").addEventListener("click", (e) => {
+  const btn = e.target.closest("button[data-tab]");
+  if (!btn) return;
+  $$("#nav button").forEach((b) => b.classList.toggle("on", b === btn));
+  $$(".tab").forEach((t) => t.classList.toggle("on", t.id === "tab-" + btn.dataset.tab));
+  if (btn.dataset.tab === "publish") loadStatus();
+});
+
+/* ---------------- 文章 ---------------- */
+
+async function loadPosts() {
+  try {
+    const { posts } = await api("/api/posts");
+    state.posts = posts;
+    renderPosts();
+  } catch (e) {
+    toast(e.message, "error");
+  }
+}
+
+function renderPosts() {
+  const kw = $("#search").value.trim().toLowerCase();
+  const list = state.posts.filter((p) => {
+    if (!kw) return true;
+    return (p.title + " " + p.category + " " + p.tags.join(" ")).toLowerCase().includes(kw);
+  });
+  const host = $("#postList");
+  if (!list.length) {
+    host.innerHTML = '<div class="card muted">没有匹配的文章。</div>';
+    return;
+  }
+  host.innerHTML = list
+    .map((p) => {
+      const tags = p.tags.map((t) => `<span class="tag">#${esc(t)}</span>`).join("");
+      const badges = [
+        p.draft ? '<span class="badge draft">草稿</span>' : "",
+        p.pinned ? '<span class="badge">置顶</span>' : "",
+      ].join("");
+      const slug = p.file.replace(/\.md$/, "");
+      return `<div class="post-row">
+        <div class="post-main">
+          <div class="post-title">${esc(p.title)}</div>
+          <div class="post-meta">
+            <span>${esc(p.published || "无日期")}</span>
+            ${p.category ? `<span>· ${esc(p.category)}</span>` : ""}
+            ${tags}
+            ${badges}
+          </div>
+        </div>
+        <div class="post-actions">
+          <button class="btn small" data-open="${esc(p.file)}">编辑</button>
+          <a class="btn small" href="${LIVE}/posts/${encodeURIComponent(slug)}/" target="_blank" rel="noopener">查看</a>
+          <button class="btn small danger" data-del="${esc(p.file)}">删除</button>
+        </div>
+      </div>`;
+    })
+    .join("");
+}
+
+$("#postList").addEventListener("click", async (e) => {
+  const open = e.target.closest("[data-open]");
+  const del = e.target.closest("[data-del]");
+  if (open) return openEditor(open.dataset.open);
+  if (del) {
+    if (!confirm(`删除《${del.dataset.del}》？\n文件会移到 admin/trash/，可以恢复。`)) return;
+    try {
+      await api("/api/post?file=" + encodeURIComponent(del.dataset.del), { method: "DELETE" });
+      toast("已删除（可在 admin/trash 找回）");
+      loadPosts();
+    } catch (err) {
+      toast(err.message, "error");
+    }
+  }
+});
+
+$("#search").addEventListener("input", renderPosts);
+$("#refreshPosts").addEventListener("click", loadPosts);
+
+function showEditor(show) {
+  $("#editor").hidden = !show;
+  document.body.style.overflow = show ? "hidden" : "";
+}
+
+$("#newPost").addEventListener("click", () => {
+  state.editingFile = "";
+  $("#editorTitle").textContent = "新建文章";
+  $("#e-title").value = "";
+  $("#e-date").value = today();
+  $("#e-category").value = "随笔";
+  $("#e-tags").value = "";
+  $("#e-desc").value = "";
+  $("#e-body").value = "";
+  $("#e-draft").checked = false;
+  $("#e-pinned").checked = false;
+  $("#e-file").textContent = "";
+  setCover("");
+  showEditor(true);
+  $("#e-title").focus();
+});
+
+async function openEditor(file) {
+  try {
+    const { data, body } = await api("/api/post?file=" + encodeURIComponent(file));
+    state.editingFile = file;
+    $("#editorTitle").textContent = "编辑文章";
+    $("#e-title").value = data.title || "";
+    $("#e-date").value = String(data.published || today()).slice(0, 10);
+    $("#e-category").value = data.category || "";
+    $("#e-tags").value = Array.isArray(data.tags) ? data.tags.join(", ") : "";
+    $("#e-desc").value = data.description || "";
+    $("#e-body").value = body || "";
+    $("#e-draft").checked = data.draft === true;
+    $("#e-pinned").checked = data.pinned === true;
+    $("#e-file").textContent = "文件：" + file;
+    setCover(data.image || "");
+    showEditor(true);
+  } catch (e) {
+    toast(e.message, "error");
+  }
+}
+
+function setCover(url) {
+  const img = $("#e-coverPreview");
+  img.dataset.url = url || "";
+  img.src = url || "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='68'%3E%3Crect width='100%25' height='100%25' fill='%23eef3fb'/%3E%3Ctext x='50%25' y='55%25' font-size='11' fill='%238b98ab' text-anchor='middle'%3E封面%3C/text%3E%3C/svg%3E";
+}
+
+function readFileAsDataURL(file) {
+  return new Promise((resolve, reject) => {
+    const fr = new FileReader();
+    fr.onload = () => resolve(fr.result);
+    fr.onerror = reject;
+    fr.readAsDataURL(file);
+  });
+}
+
+$("#pickCover").addEventListener("click", () => $("#e-coverFile").click());
+$("#clearCover").addEventListener("click", () => setCover(""));
+$("#e-coverFile").addEventListener("change", async (e) => {
+  const file = e.target.files[0];
+  if (!file) return;
+  try {
+    const data = await readFileAsDataURL(file);
+    const slug = state.editingFile ? state.editingFile.replace(/\.md$/, "") : (today() + "-" + (slugify($("#e-title").value) || "draft"));
+    const r = await api("/api/upload", { method: "POST", body: JSON.stringify({ kind: "cover", name: file.name, data, slug }) });
+    setCover(r.url);
+    toast("封面上传成功");
+  } catch (err) {
+    toast(err.message, "error");
+  } finally {
+    e.target.value = "";
+  }
+});
+
+$("#savePost").addEventListener("click", async () => {
+  const payload = {
+    file: state.editingFile,
+    title: $("#e-title").value.trim(),
+    published: $("#e-date").value,
+    category: $("#e-category").value.trim(),
+    tags: $("#e-tags").value.split(/[,，\s]+/).filter(Boolean),
+    description: $("#e-desc").value.trim(),
+    image: $("#e-coverPreview").dataset.url || "",
+    body: $("#e-body").value,
+    draft: $("#e-draft").checked,
+    pinned: $("#e-pinned").checked,
+  };
+  if (!payload.title) return toast("标题不能为空", "error");
+  try {
+    await api("/api/post", { method: "POST", body: JSON.stringify(payload) });
+    toast("已保存");
+    showEditor(false);
+    loadPosts();
+  } catch (e) {
+    toast(e.message, "error");
+  }
+});
+
+$$("[data-close]").forEach((b) => b.addEventListener("click", () => showEditor(false)));
+document.addEventListener("keydown", (e) => {
+  if (e.key === "Escape" && !$("#editor").hidden) showEditor(false);
+});
+
+/* ---------------- 站点设置 ---------------- */
+
+function fillSettings(s) {
+  state.settings = s;
+  $("#s-title").value = s.title || "";
+  $("#s-subtitle").value = s.subtitle || "";
+  $("#s-navbarTitle").value = s.navbarTitle || "";
+  $("#s-themeHue").value = s.themeHue ?? 210;
+  $("#s-profileName").value = s.profileName || "";
+  $("#s-profileBio").value = s.profileBio || "";
+  $("#s-heroTitle").value = s.heroTitle || "";
+  $("#s-heroSubtitles").value = (s.heroSubtitles || []).join("\n");
+  $("#s-announcementTitle").value = s.announcementTitle || "";
+  $("#s-announcementContent").value = s.announcementContent || "";
+  const m = s.music || {};
+  $("#s-musicEnable").checked = m.enable !== false;
+  $("#s-musicId").value = m.id || "";
+  $("#s-musicServer").value = m.server || "netease";
+  $("#s-musicApi").value = m.meting_api || "";
+  renderBanners();
+  $("#avatarPreview").src = s.avatar || "";
+}
+
+function collectSettings() {
+  const old = state.settings || {};
+  return {
+    ...old,
+    title: $("#s-title").value.trim(),
+    subtitle: $("#s-subtitle").value.trim(),
+    navbarTitle: $("#s-navbarTitle").value.trim(),
+    themeHue: Number($("#s-themeHue").value) || 0,
+    profileName: $("#s-profileName").value.trim(),
+    profileBio: $("#s-profileBio").value.trim(),
+    heroTitle: $("#s-heroTitle").value.trim(),
+    heroSubtitles: $("#s-heroSubtitles").value.split("\n").map((x) => x.trim()).filter(Boolean),
+    announcementTitle: $("#s-announcementTitle").value.trim(),
+    announcementContent: $("#s-announcementContent").value.trim(),
+    music: {
+      ...(old.music || {}),
+      enable: $("#s-musicEnable").checked,
+      id: $("#s-musicId").value.trim(),
+      server: $("#s-musicServer").value,
+      meting_api: $("#s-musicApi").value.trim(),
+    },
+  };
+}
+
+async function saveSettings(patch) {
+  const payload = patch || collectSettings();
+  const res = await api("/api/settings", { method: "POST", body: JSON.stringify(payload) });
+  state.settings = res.settings;
+  return res.settings;
+}
+
+$("#saveSite").addEventListener("click", async () => {
+  try {
+    await saveSettings();
+    toast("站点设置已保存，发布后生效");
+  } catch (e) {
+    toast(e.message, "error");
+  }
+});
+
+/* ---------------- 形象 ---------------- */
+
+function renderBanners() {
+  const s = state.settings || {};
+  const draw = (host, list, key) => {
+    host.innerHTML = (list || [])
+      .map(
+        (url, i) => `<div class="banner-item">
+          <img src="${esc(url)}" alt="">
+          <button data-rm="${key}:${i}" title="移除">×</button>
+        </div>`,
+      )
+      .join("");
+  };
+  draw($("#bannerDesktop"), s.bannerDesktop, "bannerDesktop");
+  draw($("#bannerMobile"), s.bannerMobile, "bannerMobile");
+}
+
+$("#bannerDesktop").addEventListener("click", (e) => removeBanner(e));
+$("#bannerMobile").addEventListener("click", (e) => removeBanner(e));
+
+async function removeBanner(e) {
+  const btn = e.target.closest("[data-rm]");
+  if (!btn) return;
+  const [key, idx] = btn.dataset.rm.split(":");
+  const next = { ...(state.settings || {}) };
+  next[key] = (next[key] || []).filter((_, i) => i !== Number(idx));
+  try {
+    await saveSettings(next);
+    fillSettings(state.settings);
+    toast("已移除，发布后生效");
+  } catch (err) {
+    toast(err.message, "error");
+  }
+}
+
+async function uploadImages(files, kind, key) {
+  if (!files.length) return;
+  const urls = [];
+  for (const file of files) {
+    const data = await readFileAsDataURL(file);
+    const r = await api("/api/upload", { method: "POST", body: JSON.stringify({ kind, name: file.name, data }) });
+    urls.push(r.url);
+  }
+  const next = { ...(state.settings || {}) };
+  next[key] = [...(next[key] || []), ...urls];
+  await saveSettings(next);
+  fillSettings(state.settings);
+  toast(`已添加 ${urls.length} 张，发布后生效`);
+}
+
+$("#pickAvatar").addEventListener("click", () => $("#avatarFile").click());
+$("#avatarFile").addEventListener("change", async (e) => {
+  const file = e.target.files[0];
+  if (!file) return;
+  try {
+    const data = await readFileAsDataURL(file);
+    const r = await api("/api/upload", { method: "POST", body: JSON.stringify({ kind: "avatar", name: file.name, data }) });
+    await saveSettings({ ...(state.settings || {}), avatar: r.url });
+    fillSettings(state.settings);
+    toast("头像已更新，发布后生效");
+  } catch (err) {
+    toast(err.message, "error");
+  } finally {
+    e.target.value = "";
+  }
+});
+
+$("#pickBanner").addEventListener("click", () => $("#bannerFile").click());
+$("#pickBannerM").addEventListener("click", () => $("#bannerMFile").click());
+$("#bannerFile").addEventListener("change", (e) => uploadImages([...e.target.files], "banner", "bannerDesktop").catch((err) => toast(err.message, "error")));
+$("#bannerMFile").addEventListener("change", (e) => uploadImages([...e.target.files], "banner", "bannerMobile").catch((err) => toast(err.message, "error")));
+
+$("#saveLook").addEventListener("click", async () => {
+  try {
+    await saveSettings();
+    toast("形象设置已保存");
+  } catch (e) {
+    toast(e.message, "error");
+  }
+});
+
+/* ---------------- 发布 ---------------- */
+
+async function loadStatus() {
+  const host = $("#gitStatus");
+  try {
+    const st = await api("/api/status");
+    if (!st.dirty) {
+      host.innerHTML = `<b>没有未提交的改动</b><div class="muted">分支：${esc(st.branch)}</div>`;
+      return;
+    }
+    host.innerHTML = `<b>${st.dirty} 个文件有改动</b>
+      <div class="muted">分支：${esc(st.branch)}</div>
+      <ul class="files">${st.files.map((f) => `<li>${esc(f)}</li>`).join("")}</ul>`;
+  } catch (e) {
+    host.textContent = e.message;
+  }
+}
+
+$("#refreshStatus").addEventListener("click", loadStatus);
+
+$("#publish").addEventListener("click", async () => {
+  const btn = $("#publish");
+  btn.disabled = true;
+  btn.textContent = "发布中…";
+  try {
+    const r = await api("/api/publish", { method: "POST", body: JSON.stringify({ message: $("#commitMsg").value.trim() }) });
+    const log = $("#publishLog");
+    log.hidden = false;
+    log.textContent = (r.log || []).join("\n\n");
+    toast(r.nothing ? "没有需要发布的变化" : "已推送，1–2 分钟后线上更新");
+    loadStatus();
+  } catch (e) {
+    const log = $("#publishLog");
+    log.hidden = false;
+    log.textContent = e.message;
+    toast(e.message, "error");
+  } finally {
+    btn.disabled = false;
+    btn.textContent = "提交并发布";
+  }
+});
+
+/* ---------------- 启动 ---------------- */
+
+(async function init() {
+  await loadPosts();
+  try {
+    const s = await api("/api/settings");
+    fillSettings(s);
+  } catch (e) {
+    toast(e.message, "error");
+  }
+})();

@@ -1,0 +1,46 @@
+{
+  "title": "澪音",
+  "subtitle": "EchoZero 的想法档案馆",
+  "navbarTitle": "澪音",
+  "heroTitle": "思无定式，落字成痕。",
+  "heroSubtitles": [
+    "归于空寂，尚有余音。",
+    "把想到的，都留在这里。",
+    "EchoZero 的私人档案馆"
+  ],
+  "themeHue": 210,
+  "profileName": "澪音",
+  "profileBio": "归于空寂，尚有余音。",
+  "avatar": "/assets/avatar-ling.png",
+  "announcementTitle": "公告",
+  "announcementContent": "此地收留无定式的思绪与不肯散去的余音。慢慢写，慢慢看。",
+  "bannerDesktop": [
+    "/assets/desktop-banner/d1.webp",
+    "/assets/desktop-banner/d2.webp",
+    "/assets/desktop-banner/d3.webp",
+    "/assets/desktop-banner/d4.webp",
+    "/assets/desktop-banner/d5.webp",
+    "/assets/desktop-banner/d6.webp",
+    "/assets/desktop-banner/d7.webp",
+    "/assets/desktop-banner/d8.webp"
+  ],
+  "bannerMobile": [
+    "/assets/mobile-banner/m1.webp",
+    "/assets/mobile-banner/m2.webp",
+    "/assets/mobile-banner/m3.webp",
+    "/assets/mobile-banner/m4.webp",
+    "/assets/mobile-banner/m5.webp",
+    "/assets/mobile-banner/m6.webp",
+    "/assets/mobile-banner/m7.webp",
+    "/assets/mobile-banner/m8.webp"
+  ],
+  "music": {
+    "enable": true,
+    "mode": "meting",
+    "meting_api": "https://api.injahow.cn/meting/?server=:server&type=:type&id=:id&auth=:auth&r=:r",
+    "id": "14164869977",
+    "server": "netease",
+    "type": "playlist",
+    "auth": ""
+  }
+}

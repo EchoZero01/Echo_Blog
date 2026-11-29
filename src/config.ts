@@ -13,6 +13,10 @@ import type {
 	SiteConfig,
 } from "./types/config";
 import { LinkPreset } from "./types/config";
+import siteSettings from "./site-settings.json";
+
+// 由 admin/ 后台维护的站点设置（src/site-settings.json）
+const SETTINGS = siteSettings as Record<string, any>;
 
 // 移除i18n导入以避免循环依赖
 
@@ -20,13 +24,13 @@ import { LinkPreset } from "./types/config";
 const SITE_LANG = "zh_CN"; // 语言代码，例如：'en', 'zh_CN', 'ja' 等。
 
 export const siteConfig: SiteConfig = {
-	title: "澪音",
-	subtitle: "EchoZero 的想法档案馆",
+	title: SETTINGS.title || "澪音",
+	subtitle: SETTINGS.subtitle || "EchoZero 的想法档案馆",
 
 	lang: SITE_LANG,
 
 	themeColor: {
-		hue: 210, // 主题色的默认色相，范围从 0 到 360。例如：红色：0，青色：200，蓝绿色：250，粉色：345
+		hue: SETTINGS.themeHue ?? 210, // 主题色的默认色相，范围从 0 到 360。例如：红色：0，青色：200，蓝绿色：250，粉色：345
 		fixed: false, // 对访问者隐藏主题色选择器
 	},
 
@@ -44,7 +48,7 @@ export const siteConfig: SiteConfig = {
 	// 顶栏标题配置
 	navbarTitle: {
 		// 顶栏标题文本
-		text: "澪音",
+		text: SETTINGS.navbarTitle || "澪音",
 		// 顶栏标题图标路径，默认使用 public/assets/home/home.png
 		icon: "assets/home/home.png",
 	},
@@ -70,26 +74,32 @@ export const siteConfig: SiteConfig = {
 
 		// 支持单张图片或图片数组，当数组长度 > 1 时自动启用轮播
 		src: {
-			desktop: [
-				"/assets/desktop-banner/d1.webp",
-				"/assets/desktop-banner/d2.webp",
-				"/assets/desktop-banner/d3.webp",
-				"/assets/desktop-banner/d4.webp",
-				"/assets/desktop-banner/d5.webp",
-				"/assets/desktop-banner/d6.webp",
-				"/assets/desktop-banner/d7.webp",
-				"/assets/desktop-banner/d8.webp",
-			], // 桌面横幅图片
-			mobile: [
-				"/assets/mobile-banner/m1.webp",
-				"/assets/mobile-banner/m2.webp",
-				"/assets/mobile-banner/m3.webp",
-				"/assets/mobile-banner/m4.webp",
-				"/assets/mobile-banner/m5.webp",
-				"/assets/mobile-banner/m6.webp",
-				"/assets/mobile-banner/m7.webp",
-				"/assets/mobile-banner/m8.webp",
-			], // 移动横幅图片
+			desktop:
+				Array.isArray(SETTINGS.bannerDesktop) && SETTINGS.bannerDesktop.length
+					? SETTINGS.bannerDesktop
+					: [
+							"/assets/desktop-banner/d1.webp",
+							"/assets/desktop-banner/d2.webp",
+							"/assets/desktop-banner/d3.webp",
+							"/assets/desktop-banner/d4.webp",
+							"/assets/desktop-banner/d5.webp",
+							"/assets/desktop-banner/d6.webp",
+							"/assets/desktop-banner/d7.webp",
+							"/assets/desktop-banner/d8.webp",
+					  ], // 桌面横幅图片
+			mobile:
+				Array.isArray(SETTINGS.bannerMobile) && SETTINGS.bannerMobile.length
+					? SETTINGS.bannerMobile
+					: [
+							"/assets/mobile-banner/m1.webp",
+							"/assets/mobile-banner/m2.webp",
+							"/assets/mobile-banner/m3.webp",
+							"/assets/mobile-banner/m4.webp",
+							"/assets/mobile-banner/m5.webp",
+							"/assets/mobile-banner/m6.webp",
+							"/assets/mobile-banner/m7.webp",
+							"/assets/mobile-banner/m8.webp",
+					  ], // 移动横幅图片
 		}, // 使用本地横幅图片
 
 		position: "center", // 等同于 object-position，仅支持 'top', 'center', 'bottom'。默认为 'center'
@@ -117,13 +127,12 @@ export const siteConfig: SiteConfig = {
 
 		homeText: {
 			enable: true, // 在主页显示自定义文本
-			title: "思无定式，落字成痕。", // 主页横幅主标题
+			title: SETTINGS.heroTitle || "思无定式，落字成痕。", // 主页横幅主标题
 
-			subtitle: [
-				"归于空寂，尚有余音。",
-				"把想到的，都留在这里。",
-				"EchoZero 的私人档案馆",
-			],
+			subtitle:
+				Array.isArray(SETTINGS.heroSubtitles) && SETTINGS.heroSubtitles.length
+					? SETTINGS.heroSubtitles
+					: ["归于空寂，尚有余音。", "把想到的，都留在这里。", "EchoZero 的私人档案馆"],
 			typewriter: {
 				enable: true, // 启用副标题打字机效果
 
@@ -234,9 +243,9 @@ export const navBarConfig: NavBarConfig = {
 };
 
 export const profileConfig: ProfileConfig = {
-	avatar: "/assets/avatar-ling.png", // 相对于 /src 目录。如果以 '/' 开头，则相对于 /public 目录
-	name: "澪音",
-	bio: "归于空寂，尚有余音。",
+	avatar: SETTINGS.avatar || "/assets/avatar-ling.png", // 相对于 /src 目录。如果以 '/' 开头，则相对于 /public 目录
+	name: SETTINGS.profileName || "澪音",
+	bio: SETTINGS.profileBio || "归于空寂，尚有余音。",
 	typewriter: {
 		enable: true, // 启用个人简介打字机效果
 		speed: 80, // 打字速度（毫秒）
@@ -281,8 +290,10 @@ export const commentConfig: CommentConfig = {
 };
 
 export const announcementConfig: AnnouncementConfig = {
-	title: "公告", // 公告标题
-	content: "此地收留无定式的思绪与不肯散去的余音。慢慢写，慢慢看。", // 公告内容
+	title: SETTINGS.announcementTitle || "公告", // 公告标题
+	content:
+		SETTINGS.announcementContent ||
+		"此地收留无定式的思绪与不肯散去的余音。慢慢写，慢慢看。", // 公告内容
 	closable: true, // 允许用户关闭公告
 	link: {
 		enable: true, // 启用链接
@@ -292,17 +303,20 @@ export const announcementConfig: AnnouncementConfig = {
 	},
 };
 
+const MUSIC = SETTINGS.music || {};
+
 export const musicPlayerConfig: MusicPlayerConfig = {
-	enable: true, // 启用音乐播放器功能
-	mode: "meting", // "meting" 在线歌单 / "local" 本地歌单
+	enable: MUSIC.enable ?? true, // 启用音乐播放器功能
+	mode: MUSIC.mode || "meting", // "meting" 在线歌单 / "local" 本地歌单
 	// 主题自带默认接口在部分网络下不可达，这里换成实测可用的公益镜像；
 	// 若你自己部署了 Meting，替换成自己的地址即可。
 	meting_api:
+		MUSIC.meting_api ||
 		"https://api.injahow.cn/meting/?server=:server&type=:type&id=:id&auth=:auth&r=:r",
-	id: "14164869977", // 网易云歌单 ID
-	server: "netease", // 音乐平台
-	type: "playlist", // 类型：playlist / song / album
-	auth: "", // 可选鉴权
+	id: MUSIC.id || "14164869977", // 网易云歌单 ID
+	server: MUSIC.server || "netease", // 音乐平台
+	type: MUSIC.type || "playlist", // 类型：playlist / song / album
+	auth: MUSIC.auth || "", // 可选鉴权
 };
 
 export const footerConfig: FooterConfig = {

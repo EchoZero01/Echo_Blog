@@ -69,6 +69,7 @@ pnpm preview        # 本地预览构建产物
 mizuki-astro/
 ├─ src/
 │  ├─ config.ts            # ★ 全站配置（站名/导航/资料卡/公告/音乐/侧栏）
+│  ├─ site-settings.json   # ★ 博客管家维护的设置（标题/头像/壁纸/音乐）
 │  ├─ FooterConfig.html    # 页脚 HTML
 │  ├─ content/
 │  │  ├─ posts/            # ★ 文章（Markdown）
@@ -79,6 +80,7 @@ mizuki-astro/
 │  ├─ styles/              # 全局样式与 Tailwind
 │  └─ assets/images/       # 参与构建的图片
 ├─ public/assets/          # 静态资源：壁纸、头像、音乐等
+├─ admin/                  # ★ 本地后台（双击 启动博客后台.bat）
 ├─ scripts/
 │  ├─ new-post.js          # 新建文章
 │  ├─ import-backup.mjs    # ★ 旧站 ZIP 备份迁移（含图片）
@@ -87,6 +89,38 @@ mizuki-astro/
 ├─ package.json
 └─ pnpm-lock.yaml
 ```
+
+---
+
+## 3.5 博客管家（本地后台，推荐日常使用）
+
+不想记 Markdown 和文件路径的话，用自带的本地后台：**双击项目根目录的 `启动博客后台.bat`**，浏览器会自动打开 <http://127.0.0.1:4173>。
+
+![博客管家](docs/admin.png)
+
+四个页面：
+
+| 页面 | 能做什么 |
+| --- | --- |
+| **文章** | 列表、搜索、新建、编辑、删除；支持封面图上传、草稿、置顶；删除的文章进 `admin/trash/`，可手动找回 |
+| **站点设置** | 站名、副标题、顶栏名字、首页大标题/打字机副标题、主题色相、昵称/简介、公告、音乐歌单与接口 |
+| **形象素材** | 上传头像、桌面壁纸、手机壁纸；点 × 移除；立即写入设置 |
+| **发布上线** | 查看 git 改动 → 填提交说明 → 一键 `git add / commit / push`，并显示执行日志 |
+
+它直接读写本仓库文件：
+
+- 文章 → `src/content/posts/*.md`
+- 设置 → `src/site-settings.json`（`config.ts` 从这里取值，构建时注入）
+- 上传的图 → `public/assets/uploads/`（封面在 `public/assets/posts/<文章>/`）
+
+注意事项：
+
+- 只监听 `127.0.0.1`，**不要改成 0.0.0.0 或暴露到公网**；
+- 「发布」用的是本机的 Git 凭据，第一次可能需要登录 GitHub；
+- 发布后 GitHub Actions 约 1–2 分钟完成构建，刷新线上地址即可看到；
+- 后台只负责改文件，图片建议先压缩（WebP，单张 < 500KB），否则仓库会变大。
+
+不想开后台时，也可以直接改 `src/site-settings.json` 和 `src/content/posts/*.md`，效果一样。
 
 ---
 

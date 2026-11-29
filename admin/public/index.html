@@ -1,0 +1,210 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>澪音 · 博客管家</title>
+<link rel="stylesheet" href="/style.css">
+</head>
+<body>
+<div class="app">
+  <aside class="side">
+    <div class="brand">
+      <span class="logo">澪</span>
+      <div>
+        <b>博客管家</b>
+        <i>本地维护工具</i>
+      </div>
+    </div>
+
+    <nav class="nav" id="nav">
+      <button class="on" data-tab="posts"><span>文</span>文章</button>
+      <button data-tab="site"><span>站</span>站点设置</button>
+      <button data-tab="look"><span>形</span>形象素材</button>
+      <button data-tab="publish"><span>发</span>发布上线</button>
+    </nav>
+
+    <div class="side-foot">
+      <a class="ghost" id="openLive" href="https://echozero01.github.io/Echo_Blog/" target="_blank" rel="noopener">打开线上博客 ↗</a>
+      <a class="ghost" id="openDev" href="http://localhost:4321/" target="_blank" rel="noopener">打开本地预览 ↗</a>
+      <p class="hint">本地工具，只监听 127.0.0.1。<br>改完记得去「发布上线」。</p>
+    </div>
+  </aside>
+
+  <main class="main">
+    <!-- 文章 -->
+    <section class="tab on" id="tab-posts">
+      <header class="page-head">
+        <div>
+          <h1>文章</h1>
+          <p>新建、修改、删除博客文章。保存后写入 <code>src/content/posts/</code>。</p>
+        </div>
+        <div class="actions">
+          <input id="search" class="input search" type="search" placeholder="搜索标题 / 标签">
+          <button class="btn" id="refreshPosts">刷新</button>
+          <button class="btn primary" id="newPost">新建文章</button>
+        </div>
+      </header>
+
+      <div id="postList" class="post-list"></div>
+    </section>
+
+    <!-- 站点设置 -->
+    <section class="tab" id="tab-site">
+      <header class="page-head">
+        <div>
+          <h1>站点设置</h1>
+          <p>这些值写入 <code>src/site-settings.json</code>，构建时注入页面。</p>
+        </div>
+        <button class="btn primary" id="saveSite">保存设置</button>
+      </header>
+
+      <div class="card form">
+        <div class="grid2">
+          <label>站点标题<input id="s-title" class="input"></label>
+          <label>副标题<input id="s-subtitle" class="input"></label>
+          <label>顶栏名字<input id="s-navbarTitle" class="input"></label>
+          <label>主题色相（0–360）<input id="s-themeHue" class="input" type="number" min="0" max="360"></label>
+          <label>资料卡昵称<input id="s-profileName" class="input"></label>
+          <label>资料卡简介<input id="s-profileBio" class="input"></label>
+        </div>
+
+        <label>首页大标题<input id="s-heroTitle" class="input"></label>
+        <label>首页副标题（每行一句，打字机轮播）<textarea id="s-heroSubtitles" class="input" rows="3"></textarea></label>
+
+        <div class="grid2">
+          <label>公告标题<input id="s-announcementTitle" class="input"></label>
+          <label class="check"><input id="s-musicEnable" type="checkbox"> 启用音乐播放器</label>
+        </div>
+        <label>公告内容<textarea id="s-announcementContent" class="input" rows="2"></textarea>
+
+        <div class="grid2">
+          <label>网易云歌单 ID<input id="s-musicId" class="input"></label>
+          <label>音乐平台
+            <select id="s-musicServer" class="input">
+              <option value="netease">netease 网易云</option>
+              <option value="tencent">tencent QQ音乐</option>
+              <option value="kugou">kugou 酷狗</option>
+            </select>
+          </label>
+        </div>
+        <label class="wide">Meting API<textarea id="s-musicApi" class="input" rows="2"></textarea></label>
+      </div>
+    </section>
+
+    <!-- 形象 -->
+    <section class="tab" id="tab-look">
+      <header class="page-head">
+        <div>
+          <h1>形象素材</h1>
+          <p>头像和首页壁纸。上传后自动写入设置，保存即生效。</p>
+        </div>
+        <button class="btn primary" id="saveLook">保存设置</button>
+      </header>
+
+      <div class="card">
+        <h2>头像</h2>
+        <div class="avatar-row">
+          <img id="avatarPreview" class="avatar" alt="头像">
+          <div>
+            <input type="file" id="avatarFile" accept="image/*" hidden>
+            <button class="btn" id="pickAvatar">上传新头像</button>
+            <p class="muted">建议正方形，512×512 以上，PNG/JPG/WebP。</p>
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <h2>桌面壁纸</h2>
+        <div class="banners" id="bannerDesktop"></div>
+        <input type="file" id="bannerFile" accept="image/*" multiple hidden>
+        <button class="btn" id="pickBanner">上传壁纸（可多选）</button>
+        <p class="muted">建议 1920×1080 的 WebP/JPG；多张会自动轮播。</p>
+      </div>
+
+      <div class="card">
+        <h2>手机壁纸</h2>
+        <div class="banners" id="bannerMobile"></div>
+        <input type="file" id="bannerMFile" accept="image/*" multiple hidden>
+        <button class="btn" id="pickBannerM">上传手机壁纸</button>
+        <p class="muted">建议 1080×1920 的竖图。</p>
+      </div>
+    </section>
+
+    <!-- 发布 -->
+    <section class="tab" id="tab-publish">
+      <header class="page-head">
+        <div>
+          <h1>发布上线</h1>
+          <p>把改动提交到 GitHub，Actions 会自动构建并部署（约 1–2 分钟）。</p>
+        </div>
+        <button class="btn" id="refreshStatus">刷新状态</button>
+      </header>
+
+      <div class="card">
+        <h2>当前改动</h2>
+        <div id="gitStatus" class="git-status">加载中…</div>
+      </div>
+
+      <div class="card">
+        <h2>提交并发布</h2>
+        <label>提交说明<input id="commitMsg" class="input" value="content: 更新博客"></label>
+        <div class="row">
+          <button class="btn primary" id="publish">提交并发布</button>
+          <span class="muted">会执行 git add -A / commit / push</span>
+        </div>
+        <pre id="publishLog" class="log" hidden></pre>
+      </div>
+    </section>
+  </main>
+</div>
+
+<!-- 编辑器 -->
+<div class="modal" id="editor" hidden>
+  <div class="modal-mask" data-close></div>
+  <div class="modal-panel">
+    <header class="modal-head">
+      <h2 id="editorTitle">新建文章</h2>
+      <button class="icon" data-close aria-label="关闭">×</button>
+    </header>
+
+    <div class="modal-body">
+      <label>标题<input id="e-title" class="input" placeholder="文章标题"></label>
+      <div class="grid2">
+        <label>发布日期<input id="e-date" class="input" type="date"></label>
+        <label>分类<input id="e-category" class="input" placeholder="随笔 / 技术 / 想法"></label>
+      </div>
+      <label>标签（逗号分隔）<input id="e-tags" class="input" placeholder="随笔, 建站"></label>
+      <label>摘要<input id="e-desc" class="input" placeholder="列表页显示的一句话"></label>
+
+      <label>封面图
+        <div class="cover-row">
+          <img id="e-coverPreview" class="cover" alt="">
+          <input type="file" id="e-coverFile" accept="image/*" hidden>
+          <button class="btn small" type="button" id="pickCover">上传封面</button>
+          <button class="btn small" type="button" id="clearCover">清除</button>
+        </div>
+      </label>
+
+      <label>正文（Markdown）
+        <textarea id="e-body" class="input mono" rows="16" placeholder="正文支持 Markdown，也可以直接用 ::netease{} / ::bili{} 卡片"></textarea>
+      </label>
+
+      <div class="row">
+        <label class="check"><input id="e-draft" type="checkbox"> 草稿</label>
+        <label class="check"><input id="e-pinned" type="checkbox"> 置顶</label>
+        <span class="muted" id="e-file"></span>
+      </div>
+    </div>
+
+    <footer class="modal-foot">
+      <button class="btn" data-close>取消</button>
+      <button class="btn primary" id="savePost">保存文章</button>
+    </footer>
+  </div>
+</div>
+
+<div class="toast" id="toast" hidden></div>
+<script src="/app.js"></script>
+</body>
+</html>
