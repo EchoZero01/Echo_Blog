@@ -28,7 +28,7 @@ const entries = posts
 		};
 	})
 	.filter(Boolean)
-	.sort((a, b) => (a!.d < b!.d ? 1 : -1));
+	.sort((a, b) => (a?.d < b?.d ? 1 : -1));
 ---
 
 <WidgetLayout name="日历" id="calendar" class={className} style={style}>

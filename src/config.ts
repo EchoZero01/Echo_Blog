@@ -1,3 +1,4 @@
+import siteSettings from "./site-settings.json";
 import type {
 	AnnouncementConfig,
 	CommentConfig,
@@ -13,7 +14,6 @@ import type {
 	SiteConfig,
 } from "./types/config";
 import { LinkPreset } from "./types/config";
-import siteSettings from "./site-settings.json";
 
 // 由 admin/ 后台维护的站点设置（src/site-settings.json）
 const SETTINGS = siteSettings as Record<string, any>;
@@ -88,7 +88,7 @@ export const siteConfig: SiteConfig = {
 							"/assets/desktop-banner/d6.webp",
 							"/assets/desktop-banner/d7.webp",
 							"/assets/desktop-banner/d8.webp",
-					  ], // 桌面横幅图片
+						], // 桌面横幅图片
 			mobile:
 				Array.isArray(SETTINGS.bannerMobile) && SETTINGS.bannerMobile.length
 					? SETTINGS.bannerMobile
@@ -101,7 +101,7 @@ export const siteConfig: SiteConfig = {
 							"/assets/mobile-banner/m6.webp",
 							"/assets/mobile-banner/m7.webp",
 							"/assets/mobile-banner/m8.webp",
-					  ], // 移动横幅图片
+						], // 移动横幅图片
 		}, // 使用本地横幅图片
 
 		position: "center", // 等同于 object-position，仅支持 'top', 'center', 'bottom'。默认为 'center'
@@ -134,7 +134,11 @@ export const siteConfig: SiteConfig = {
 			subtitle:
 				Array.isArray(SETTINGS.heroSubtitles) && SETTINGS.heroSubtitles.length
 					? SETTINGS.heroSubtitles
-					: ["归于空寂，尚有余音。", "把想到的，都留在这里。", "EchoZero 的私人档案馆"],
+					: [
+							"归于空寂，尚有余音。",
+							"把想到的，都留在这里。",
+							"EchoZero 的私人档案馆",
+						],
 			typewriter: {
 				enable: true, // 启用副标题打字机效果
 

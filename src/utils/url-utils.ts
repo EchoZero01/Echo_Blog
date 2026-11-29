@@ -49,7 +49,10 @@ export function url(path: string) {
 
 	// 已经带了 base 的路径不要重复拼接（/Echo_Blog/ 部署时尤其重要）
 	const trimmedBase = base.replace(/\/$/, "");
-	if (trimmedBase && (value === trimmedBase || value.startsWith(`${trimmedBase}/`))) {
+	if (
+		trimmedBase &&
+		(value === trimmedBase || value.startsWith(`${trimmedBase}/`))
+	) {
 		return value;
 	}
 

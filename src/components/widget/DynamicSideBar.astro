@@ -1,17 +1,16 @@
 ---
 import type { MarkdownHeading } from "astro";
-import { widgetManager } from "../../utils/widget-manager";
 import type { WidgetComponentConfig } from "../../types/config";
-
-// 动态导入所有可能的组件
-import Profile from "./Profile.astro";
+import { widgetManager } from "../../utils/widget-manager";
 import Announcement from "./Announcement.astro";
 import Calendar from "./Calendar.astro";
 import Categories from "./Categories.astro";
+import MusicPlayer from "./MusicPlayer.svelte";
+// 动态导入所有可能的组件
+import Profile from "./Profile.astro";
+import SiteStats from "./SiteStats.astro";
 import Tags from "./Tags.astro";
 import TOC from "./TOC.astro";
-import MusicPlayer from "./MusicPlayer.svelte";
-import SiteStats from "./SiteStats.astro";
 
 interface Props {
 	class?: string;
@@ -47,7 +46,7 @@ const componentMap = {
 function createComponentRenderer(
 	component: WidgetComponentConfig,
 	index: number,
-	allComponents: WidgetComponentConfig[],
+	_allComponents: WidgetComponentConfig[],
 ) {
 	const ComponentToRender =
 		componentMap[component.type as keyof typeof componentMap];

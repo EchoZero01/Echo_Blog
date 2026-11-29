@@ -32,8 +32,9 @@ function platform(label, dot) {
 	]);
 }
 
-export function NeteaseCardComponent(properties = {}, children) {
-	if (!isLeaf(children)) return invalid('netease 指令必须写成 ::netease{...} 形式');
+export function NeteaseCardComponent(properties, children) {
+	if (!isLeaf(children))
+		return invalid("netease 指令必须写成 ::netease{...} 形式");
 	const type = properties.type === "playlist" ? "playlist" : "song";
 	const id = esc(properties.id).trim();
 	const title = esc(properties.title).trim();
@@ -65,11 +66,25 @@ export function NeteaseCardComponent(properties = {}, children) {
 		[
 			cover
 				? h("span", { class: "mc-cover" }, [
-						h("img", { src: cover, alt: "", loading: "lazy", decoding: "async", referrerpolicy: "no-referrer", onerror: "this.style.display='none'" }),
-				  ])
-				: h("span", { class: "mc-cover mc-cover--placeholder mc-netease-mark" }, "♪"),
+						h("img", {
+							src: cover,
+							alt: "",
+							loading: "lazy",
+							decoding: "async",
+							referrerpolicy: "no-referrer",
+							onerror: "this.style.display='none'",
+						}),
+					])
+				: h(
+						"span",
+						{ class: "mc-cover mc-cover--placeholder mc-netease-mark" },
+						"♪",
+					),
 			h("span", { class: "mc-body" }, [
-				platform(type === "playlist" ? "网易云音乐 · 歌单" : "网易云音乐 · 单曲", true),
+				platform(
+					type === "playlist" ? "网易云音乐 · 歌单" : "网易云音乐 · 单曲",
+					true,
+				),
 				h("span", { class: "mc-title" }, title),
 				meta ? h("span", { class: "mc-meta" }, meta) : null,
 			]),
@@ -78,14 +93,17 @@ export function NeteaseCardComponent(properties = {}, children) {
 	);
 }
 
-export function BiliCardComponent(properties = {}, children) {
-	if (!isLeaf(children)) return invalid('bili 指令必须写成 ::bili{...} 形式');
-	const bvid = esc(properties.bvid).trim() || (esc(properties.url).match(/BV[0-9A-Za-z]+/) || [""])[0];
+export function BiliCardComponent(properties, children) {
+	if (!isLeaf(children)) return invalid("bili 指令必须写成 ::bili{...} 形式");
+	const bvid =
+		esc(properties.bvid).trim() ||
+		(esc(properties.url).match(/BV[0-9A-Za-z]+/) || [""])[0];
 	const title = esc(properties.title).trim();
 	if (!bvid || !title) return invalid("bili 卡片缺少 bvid 或 title");
 
 	const url =
-		esc(properties.url).trim() || `https://www.bilibili.com/video/${encodeURIComponent(bvid)}/`;
+		esc(properties.url).trim() ||
+		`https://www.bilibili.com/video/${encodeURIComponent(bvid)}/`;
 	const pic = esc(properties.pic).trim();
 	const owner = esc(properties.owner).trim();
 	const dur = fmtDuration(properties.duration);
@@ -93,14 +111,30 @@ export function BiliCardComponent(properties = {}, children) {
 
 	return h(
 		"a",
-		{ class: "media-card media-card--bili", href: url, target: "_blank", rel: "noopener noreferrer" },
+		{
+			class: "media-card media-card--bili",
+			href: url,
+			target: "_blank",
+			rel: "noopener noreferrer",
+		},
 		[
 			pic
 				? h("span", { class: "mc-thumb" }, [
-						h("img", { src: pic, alt: "", loading: "lazy", decoding: "async", referrerpolicy: "no-referrer", onerror: "this.style.display='none'" }),
+						h("img", {
+							src: pic,
+							alt: "",
+							loading: "lazy",
+							decoding: "async",
+							referrerpolicy: "no-referrer",
+							onerror: "this.style.display='none'",
+						}),
 						h("span", { class: "mc-play", "aria-hidden": "true" }, "▶"),
-				  ])
-				: h("span", { class: "mc-thumb mc-cover--placeholder mc-bili-mark" }, "B"),
+					])
+				: h(
+						"span",
+						{ class: "mc-thumb mc-cover--placeholder mc-bili-mark" },
+						"B",
+					),
 			h("span", { class: "mc-body" }, [
 				platform("bilibili · 视频", true),
 				h("span", { class: "mc-title" }, title),
