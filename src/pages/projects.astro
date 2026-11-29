@@ -293,6 +293,7 @@ const getCategoryText = (category: string) => {
       </div>
 
       <!-- 技术栈统计 -->
+      {allTechStack.length > 0 && (
       <div class="mt-12 pt-8 border-t border-black/10 dark:border-white/10">
         <h2 class="text-2xl font-bold text-black/90 dark:text-white/90 mb-4">
           {i18n(I18nKey.projectsTechStack)}
@@ -305,6 +306,7 @@ const getCategoryText = (category: string) => {
           ))}
         </div>
       </div>
+      )}
     </div>
   </div>
 </MainGridLayout>
