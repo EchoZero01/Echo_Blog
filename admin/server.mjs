@@ -8,9 +8,12 @@
  */
 import http from "node:http";
 import fs from "node:fs";
+import os from "node:os";
 import path from "node:path";
 import { execFile } from "node:child_process";
 import { fileURLToPath } from "node:url";
+import { runImport } from "../scripts/lib/import-core.mjs";
+import { unzip } from "../scripts/lib/unzip.mjs";
 
 const HERE = path.dirname(fileURLToPath(import.meta.url));
 const ROOT = path.resolve(HERE, "..");
@@ -338,6 +341,64 @@ async function api(req, res, url) {
 		const body = await readBody(req);
 		const urlPath = saveUpload(body.kind, body.name, body.data, body.slug);
 		return sendJson(res, 200, { ok: true, url: urlPath });
+	}
+
+	// 从旧站「备份全部」的 ZIP 直接导入文章 + 图片 + 视频 + 链接卡片
+	if (p === "/api/import-backup" && req.method === "POST") {
+		let body;
+		try {
+			body = await readBody(req, 300 * 1024 * 1024);
+		} catch (err) {
+			return sendJson(res, 400, { error: String(err.message || err) });
+		}
+
+		const base64 = String(body.data || "").replace(/^data:[^,]+,/, "");
+		if (!base64) return sendJson(res, 400, { error: "没有收到压缩包内容" });
+		const buf = Buffer.from(base64, "base64");
+		if (buf.length < 100) return sendJson(res, 400, { error: "压缩包是空的" });
+
+		const tmp = fs.mkdtempSync(path.join(os.tmpdir(), "lingyin-import-"));
+		try {
+			const files = unzip(buf);
+			const notesEntry = files.find((f) => /(^|\/)notes\.json$/i.test(f.name));
+			if (!notesEntry) {
+				return sendJson(res, 400, {
+					error: "压缩包里没有 notes.json，请确认勾选的是旧站「备份全部」导出的 ZIP",
+				});
+			}
+
+			// ZIP 里的文件可能包在一层文件夹里（澪音全量备份-xxx/notes.json）
+			const prefix = notesEntry.name.replace(/notes\.json$/i, "");
+			let written = 0;
+			for (const file of files) {
+				const rel = file.name.replace(/\\/g, "/");
+				if (prefix && !rel.startsWith(prefix)) continue;
+				const sub = prefix ? rel.slice(prefix.length) : rel;
+				if (!sub) continue;
+				const dest = path.resolve(tmp, sub);
+				if (!dest.startsWith(tmp + path.sep)) continue; // 防目录穿越
+				fs.mkdirSync(path.dirname(dest), { recursive: true });
+				fs.writeFileSync(dest, file.data);
+				written++;
+			}
+			if (!written) return sendJson(res, 400, { error: "压缩包解压后是空的" });
+
+			const report = await runImport({
+				srcDir: tmp,
+				outDir: POSTS_DIR,
+				assetsDir: path.join(PUBLIC_DIR, "assets", "posts"),
+				settingsFile: SETTINGS_FILE,
+				overwrite: body.overwrite === true,
+				noMedia: body.noMedia === true,
+				noWallpaper: body.noWallpaper === true,
+			});
+
+			return sendJson(res, 200, { ok: true, ...report });
+		} catch (err) {
+			return sendJson(res, 500, { error: String(err.message || err) });
+		} finally {
+			fs.rmSync(tmp, { recursive: true, force: true });
+		}
 	}
 
 	if (p === "/api/status" && req.method === "GET") return sendJson(res, 200, await gitStatus());

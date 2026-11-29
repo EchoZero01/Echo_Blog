@@ -103,6 +103,7 @@ mizuki-astro/
 | 页面 | 能做什么 |
 | --- | --- |
 | **文章** | 列表、搜索、新建、编辑、删除；支持封面图上传、草稿、置顶；删除的文章进 `admin/trash/`，可手动找回 |
+| **导入旧站** | 拖入旧站「备份全部」的 ZIP，自动生成文章 + 图片 + 视频 + 网易云/B站卡片；可勾选覆盖同名文章 |
 | **站点设置** | 站名、副标题、顶栏名字、首页大标题/打字机副标题、主题色相、昵称/简介、站点开始日期、**社交链接**（增删图标/名称/地址）、公告、音乐歌单与接口 |
 | **形象素材** | 上传头像、桌面壁纸、手机壁纸；点 × 移除；立即写入设置 |
 | **发布上线** | 查看 git 改动 → 填提交说明 → 一键 `git add / commit / push`，并显示执行日志 |
@@ -134,7 +135,7 @@ mizuki-astro/
 - `siteConfig.themeColor.hue`：0 红、35 橙、120 绿、210 蓝、280 紫、345 粉
 - `siteConfig.navbarTitle.text`：左上角名字
 - `siteConfig.banner.homeText`：首屏大标题与打字机句子
-- `profileConfig`：头像、昵称、简介、社交链接（推荐用后台改，见 4.4）
+- `profileConfig`：头像、昵称、简介、社交链接（推荐用后台改，见 4.6）
 - `announcementConfig`：公告
 - `footerConfig` 与 `src/FooterConfig.html`：备案号、版权
 
@@ -144,7 +145,34 @@ mizuki-astro/
 2. 在 `siteConfig.banner.src` 里写路径数组。数组多于一张时自动轮播，间隔由 `banner.carousel.interval`（秒）控制；只想用一张就写一个元素并把 `carousel.enable` 设为 `false`。
 3. 首页主标题会压在图中央，建议选主体偏上或留白较多的图。
 
-### 4.3 写文章
+### 4.3 项目展示页
+
+`/projects/` 的卡片在 `src/data/projects.ts` 的 `projectsData` 数组里，**主题自带的示例项目已经清空**，现在打开是「还没有添加项目」的空状态。
+
+填一个项目的样子：
+
+```ts
+export const projectsData: Project[] = [
+  {
+    id: "my-blog",                 // 唯一即可
+    title: "澪音博客",
+    description: "用 Astro + Mizuki 搭的个人站。",
+    image: "/assets/uploads/banner-xxx.jpg", // 可留空
+    category: "web",               // web | mobile | desktop | other
+    techStack: ["Astro", "Svelte", "Tailwind"],
+    status: "completed",           // completed | in-progress | planned
+    startDate: "2026-09-01",
+    endDate: "2026-11-01",         // 可省
+    featured: true,                // 是否放在「精选项目」
+    liveDemo: "https://echozero01.github.io/Echo_Blog/",
+    sourceCode: "https://github.com/EchoZero01/Echo_Blog",
+  },
+];
+```
+
+页面顶部的统计（项目总数 / 已完成 / 进行中 / 技术栈）会自动跟着算。
+
+### 4.4 写文章
 
 ```bash
 pnpm new-post            # 按提示生成一篇
@@ -169,7 +197,7 @@ draft: false                 # true 则不出现在列表
 
 支持：`> [!NOTE]` 提示块、LaTeX 公式、Mermaid、代码高亮、`::github{repo="user/repo"}` 卡片、图片灯箱等。
 
-### 4.4 侧边栏：站点统计 + 日历
+### 4.5 侧边栏：站点统计 + 日历
 
 按 <https://docs.mizuki.mysqil.com/Sidepanel/site-stats/> 与 <https://docs.mizuki.mysqil.com/Sidepanel/calendar/> 的配置说明，把两个新组件做进了本仓库（主题 v6.1 原本没有）。
 
@@ -190,7 +218,7 @@ draft: false                 # true 则不出现在列表
 
 ![站点统计与日历](docs/sidebar-widgets.png)
 
-### 4.5 社交链接（资料卡下方的小图标）
+### 4.6 社交链接（资料卡下方的小图标）
 
 后台 **站点设置 → 社交链接**，每一行三个框：
 
@@ -224,6 +252,8 @@ draft: false                 # true 则不出现在列表
 | 多账户 | ❌ 不迁 | 新站是单作者博客 |
 
 ### 方式 A：ZIP 全量备份（推荐，含图片/视频）
+
+> **最省事的做法**：双击 启动博客后台.bat → 打开「导入旧站」页签 → 把 ZIP 直接拖进去 → 点「开始导入」。不用解压、不用命令行，下面两种是等价的备用方式。
 
 1. 打开旧站（`https://echozero01.github.io/Echo_Web_test/` 或本地 `index.html`），点左栏 **备份全部**，得到 `澪音全量备份-YYYYMMDD-HHMM.zip`。
 2. 右键解压到任意目录，例如 `D:\AI_project\backup-1129`。

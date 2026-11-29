@@ -233,6 +233,106 @@ document.addEventListener("keydown", (e) => {
   if (e.key === "Escape" && !$("#editor").hidden) showEditor(false);
 });
 
+/* ---------------- 导入旧站 ---------------- */
+
+const importState = { name: "", data: "" };
+
+const dropzone = $("#dropzone");
+$("#pickZip").addEventListener("click", () => $("#zipFile").click());
+$("#zipFile").addEventListener("change", (e) => {
+  const file = e.target.files[0];
+  if (file) acceptZip(file);
+  e.target.value = "";
+});
+
+for (const ev of ["dragenter", "dragover"]) {
+  dropzone.addEventListener(ev, (e) => {
+    e.preventDefault();
+    dropzone.classList.add("over");
+  });
+}
+for (const ev of ["dragleave", "drop"]) {
+  dropzone.addEventListener(ev, (e) => {
+    e.preventDefault();
+    dropzone.classList.remove("over");
+  });
+}
+dropzone.addEventListener("drop", (e) => {
+  const file = e.dataTransfer?.files?.[0];
+  if (file) acceptZip(file);
+});
+
+async function acceptZip(file) {
+  if (!/\.zip$/i.test(file.name)) return toast("请选择旧站导出的 .zip 文件", "error");
+  if (file.size > 200 * 1024 * 1024) return toast("压缩包超过 200MB，请先精简一下", "error");
+  try {
+    importState.data = await readFileAsDataURL(file);
+    importState.name = file.name;
+    $("#zipName").textContent = `${file.name}（${(file.size / 1024 / 1024).toFixed(1)} MB）`;
+    $("#runImport").disabled = false;
+    $("#importHint").textContent = "可以开始导入了";
+  } catch (err) {
+    toast(err.message || "读取失败", "error");
+  }
+}
+
+$("#runImport").addEventListener("click", async () => {
+  if (!importState.data) return toast("先选一个 ZIP", "error");
+  const btn = $("#runImport");
+  const log = $("#importLog");
+  btn.disabled = true;
+  btn.textContent = "导入中…";
+  log.hidden = false;
+  log.textContent = "正在解压并写入文件，图片多的话要等一会儿…";
+  $("#importReport").hidden = true;
+
+  try {
+    const r = await api("/api/import-backup", {
+      method: "POST",
+      body: JSON.stringify({
+        name: importState.name,
+        data: importState.data,
+        overwrite: $("#impOverwrite").checked,
+        noMedia: $("#impNoMedia").checked,
+      }),
+    });
+    log.textContent = `完成：新增 ${r.created} 篇，媒体 ${r.mediaCount} 个，卡片 ${r.cards} 个`;
+    renderImportReport(r);
+    loadPosts();
+    toast(`已导入 ${r.created} 篇`);
+  } catch (e) {
+    log.textContent = e.message;
+    toast(e.message, "error");
+  } finally {
+    btn.disabled = false;
+    btn.textContent = "开始导入";
+  }
+});
+
+function renderImportReport(r) {
+  const host = $("#importReport");
+  const pills = [
+    `新增文章 ${r.created}`,
+    r.skipped ? `跳过已存在 ${r.skipped}` : "",
+    r.skippedLocked ? `未解锁跳过 ${r.skippedLocked}` : "",
+    `图片/视频 ${r.mediaCount}`,
+    r.cards ? `链接卡片 ${r.cards}` : "",
+    r.wallpaper ? "已设为首页壁纸" : "",
+  ].filter(Boolean);
+
+  const list = Array.isArray(r.files) && r.files.length
+    ? `<ul>${r.files.map((f) => `<li>${esc(f.date)} · ${esc(f.title)}</li>`).join("")}</ul>`
+    : "";
+
+  host.innerHTML =
+    `<div class="sum">${pills.map((p) => `<span class="pill">${esc(p)}</span>`).join("")}</div>` +
+    list +
+    (r.created === 0
+      ? '<p class="muted">这次没有新增文章。如果确实有新内容，勾选「覆盖同名文章」再导一次。</p>'
+      : '<p class="muted">去「文章」看看，满意后在「发布上线」提交。</p>');
+  host.hidden = false;
+}
+
 /* ---------------- 站点设置 ---------------- */
 
 function fillSettings(s) {

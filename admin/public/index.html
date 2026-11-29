@@ -19,6 +19,7 @@
 
     <nav class="nav" id="nav">
       <button class="on" data-tab="posts"><span>文</span>文章</button>
+      <button data-tab="import"><span>导</span>导入旧站</button>
       <button data-tab="site"><span>站</span>站点设置</button>
       <button data-tab="look"><span>形</span>形象素材</button>
       <button data-tab="publish"><span>发</span>发布上线</button>
@@ -47,6 +48,45 @@
       </header>
 
       <div id="postList" class="post-list"></div>
+    </section>
+
+    <!-- 导入旧站 -->
+    <section class="tab" id="tab-import">
+      <header class="page-head">
+        <div>
+          <h1>导入旧站</h1>
+          <p>把旧站「备份全部」导出的 ZIP 拖进来，文字、图片、视频、网易云/B 站卡片会一起变成文章。</p>
+        </div>
+      </header>
+
+      <div class="card">
+        <h2>1. 先从旧站导出</h2>
+        <p class="muted">
+          打开 <a href="https://echozero01.github.io/Echo_Web_test/" target="_blank" rel="noopener">旧站</a>
+          → 左栏「备份全部」→ 得到 <code>澪音全量备份-*.zip</code>（不用解压）。
+        </p>
+
+        <h2 style="margin-top:18px">2. 把 ZIP 拖进来</h2>
+        <div id="dropzone" class="dropzone">
+          <input type="file" id="zipFile" accept=".zip,application/zip" hidden>
+          <div class="dz-icon">⤓</div>
+          <p><b>拖拽 ZIP 到这里</b>，或</p>
+          <button class="btn" type="button" id="pickZip">选择文件</button>
+          <p class="muted" id="zipName">只在本地处理，不会上传到任何服务器</p>
+        </div>
+
+        <div class="row" style="margin-top:14px">
+          <label class="check"><input id="impOverwrite" type="checkbox"> 覆盖同名文章（默认跳过已存在的）</label>
+          <label class="check"><input id="impNoMedia" type="checkbox"> 只导文字，不复制图片/视频</label>
+        </div>
+        <div class="row">
+          <button class="btn primary" id="runImport" disabled>开始导入</button>
+          <span class="muted" id="importHint"></span>
+        </div>
+
+        <pre id="importLog" class="log" hidden></pre>
+        <div id="importReport" class="import-report" hidden></div>
+      </div>
     </section>
 
     <!-- 站点设置 -->
