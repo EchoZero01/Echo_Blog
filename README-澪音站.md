@@ -292,6 +292,12 @@ node scripts/import-backup.mjs "解压目录" --limit 50 --out src/content/posts
 
 ### 媒体卡片（网易云 / B 站）
 
+- **歌单**：导入时会额外生成 `public/assets/posts/<文章>/playlist-<id>.json`（曲目 + 歌词），卡片在构建时读它渲染成曲目列表：封面/歌名/歌手/时长，每行右边「词」点开是歌词，默认显示 10 首、其余折叠。
+- **单曲**：会抓一份 `lyric-<id>.txt`，卡片下面多一个「查看歌词」。
+- 歌词和曲目都是**构建时读静态文件**，不请求任何第三方接口、不需要客户端 JS，swup 切页也不会坏。
+- 导入时只导某几篇：`node scripts/import-backup.mjs "备份目录" --overwrite --only 歌单测试`。
+- 网易云封面不当作文章封面（方图铺在文章顶部太夸张），只有 B 站封面和正文图片才会写进 `image:`。
+
 迁移时 `link.song` / `link.playlist` / `link.bili` 会被转换成下面两种指令，构建时渲染成静态卡片（纯 HTML+CSS，不请求接口、不嵌 iframe）：
 
 ```markdown

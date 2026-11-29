@@ -1,15 +1,15 @@
-/* 导入相册样式 */
+﻿/* 瀵煎叆鐩稿唽鏍峰紡 */
 @import './albums.css';
-/* 导入追番页面样式 */
+/* 瀵煎叆杩界暘椤甸潰鏍峰紡 */
 @import './anime.css';
-/* 导入动画样式 */
+/* 瀵煎叆鍔ㄧ敾鏍峰紡 */
 @import './transition.css';
 @import './animation-enhancements.css';
-/* 导入渐变按钮样式 */
+/* 瀵煎叆娓愬彉鎸夐挳鏍峰紡 */
 @import './gradient-buttons.css';
-/* 加密内容样式已移除，现在直接使用非加密文章的样式 */
+/* 鍔犲瘑鍐呭鏍峰紡宸茬Щ闄わ紝鐜板湪鐩存帴浣跨敤闈炲姞瀵嗘枃绔犵殑鏍峰紡 */
 
-/* 导入 ZenMaruGothic-Medium 字体 */
+/* 瀵煎叆 ZenMaruGothic-Medium 瀛椾綋 */
 @font-face {
   font-family: 'ZenMaruGothic-Medium';
   src: url('/assets/font/ZenMaruGothic-Medium.ttf') format('truetype');
@@ -19,7 +19,7 @@
 
 
 
-/* 导入 Hanalei 字体 */
+/* 瀵煎叆 Hanalei 瀛椾綋 */
 @font-face {
 	font-family: "Hanalei";
 	src: url("/assets/font/Hanalei.woff2") format("woff2");
@@ -32,22 +32,22 @@
 @tailwind components;
 @tailwind utilities;
 
-/* 确保平滑滚动 */
+/* 纭繚骞虫粦婊氬姩 */
 html {
     scroll-behavior: smooth;
 }
 
-/* 当启用 ZenMaruGothic-Medium 字体时应用为全局字体 */
+/* 褰撳惎鐢?ZenMaruGothic-Medium 瀛椾綋鏃跺簲鐢ㄤ负鍏ㄥ眬瀛椾綋 */
 .zen-maru-gothic-enabled {
   font-family: 'ZenMaruGothic-Medium', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, 'Open Sans', 'Helvetica Neue', sans-serif;
 }
 
-/* 当启用 Hanalei 字体时应用为全局字体 */
+/* 褰撳惎鐢?Hanalei 瀛椾綋鏃跺簲鐢ㄤ负鍏ㄥ眬瀛椾綋 */
 .hanalei-enabled {
   font-family: 'Hanalei', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, 'Open Sans', 'Helvetica Neue', sans-serif;
 }
 
-/* 页面顶部渐变高光效果 */
+/* 椤甸潰椤堕儴娓愬彉楂樺厜鏁堟灉 */
 .top-gradient-highlight {
     position: fixed;
     top: 0;
@@ -60,28 +60,28 @@ html {
     transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
 }
 
-/* 暗色主题下的渐变高光效果 */
+/* 鏆楄壊涓婚涓嬬殑娓愬彉楂樺厜鏁堟灉 */
 :root.dark .top-gradient-highlight {
     background: linear-gradient(to bottom, rgba(0, 0, 0, 0.5) 0%, rgba(0, 0, 0, 0.3) 30%, rgba(0, 0, 0, 0.15) 60%, rgba(0, 0, 0, 0.05) 80%, transparent 100%);
 }
 
 @layer components {
-    /* 主题过渡保护类 - 临时禁用所有过渡动画 */
+    /* 涓婚杩囨浮淇濇姢绫?- 涓存椂绂佺敤鎵€鏈夎繃娓″姩鐢?*/
     .is-theme-transitioning *,
     .is-theme-transitioning *::before,
     .is-theme-transitioning *::after {
         transition: none !important;
     }
     
-    /* 波浪效果精确同步处理 */
+    /* 娉㈡氮鏁堟灉绮剧‘鍚屾澶勭悊 */
     .is-theme-transitioning svg use {
-        /* 禁用过渡但保持动画 */
+        /* 绂佺敤杩囨浮浣嗕繚鎸佸姩鐢?*/
         transition: none;
-        /* 强制立即继承页面背景色 */
+        /* 寮哄埗绔嬪嵆缁ф壙椤甸潰鑳屾櫙鑹?*/
         fill: currentColor;
     }
     
-    /* 导航栏主题切换保护 - 完全禁用过渡以确保性能 */
+    /* 瀵艰埅鏍忎富棰樺垏鎹繚鎶?- 瀹屽叏绂佺敤杩囨浮浠ョ‘淇濇€ц兘 */
     .is-theme-transitioning #navbar > div,
     .is-theme-transitioning #navbar[data-transparent-mode] > div,
     .is-theme-transitioning #navbar[data-transparent-mode].scrolled > div,
@@ -96,7 +96,7 @@ html {
         backdrop-filter: none !important;
     }
     
-    /* 导航栏相关浮动面板的过渡禁用 */
+    /* 瀵艰埅鏍忕浉鍏虫诞鍔ㄩ潰鏉跨殑杩囨浮绂佺敤 */
     .is-theme-transitioning .dropdown-content,
     .is-theme-transitioning .float-panel,
     .is-theme-transitioning #display-setting,
@@ -108,24 +108,24 @@ html {
         backdrop-filter: none !important;
     }
     
-    /* 波浪容器的颜色传递 */
+    /* 娉㈡氮瀹瑰櫒鐨勯鑹蹭紶閫?*/
     .is-theme-transitioning #header-waves {
-        /* 设置当前颜色为页面背景色，供SVG继承 */
+        /* 璁剧疆褰撳墠棰滆壊涓洪〉闈㈣儗鏅壊锛屼緵SVG缁ф壙 */
         color: var(--page-bg);
-        /* 确保与页面在同一合成层 */
+        /* 纭繚涓庨〉闈㈠湪鍚屼竴鍚堟垚灞?*/
         isolation: isolate;
-        /* 优化渲染性能 */
+        /* 浼樺寲娓叉煋鎬ц兘 */
         contain: layout style paint;
-        /* GPU层合成 */
+        /* GPU灞傚悎鎴?*/
         transform: translateZ(0);
-        /* 确保没有背景色 */
+        /* 纭繚娌℃湁鑳屾櫙鑹?*/
         background: transparent;
     }
     
     .is-theme-transitioning #header-waves use {
-        /* 保持动画连续性 */
+        /* 淇濇寔鍔ㄧ敾杩炵画鎬?*/
         will-change: transform;
-        /* GPU优化 */
+        /* GPU浼樺寲 */
         transform: translateZ(0);
     }
     
@@ -136,7 +136,7 @@ html {
         @apply rounded-[var(--radius-large)] overflow-hidden bg-[var(--card-bg-transparent)] backdrop-blur-sm transition-colors duration-150;
     }
     
-    /* 全屏壁纸模式下的半透明效果 */
+    /* 鍏ㄥ睆澹佺焊妯″紡涓嬬殑鍗婇€忔槑鏁堟灉 */
     .wallpaper-transparent .card-base {
         @apply bg-[var(--card-bg-transparent)] backdrop-blur-sm;
     }
@@ -248,7 +248,7 @@ html {
         @apply text-black/25 dark:text-white/25
     }
 
-    /* 下拉菜单样式 */
+    /* 涓嬫媺鑿滃崟鏍峰紡 */
     .dropdown-container {
         @apply relative;
     }
@@ -283,7 +283,7 @@ html {
         @apply rounded-b-[calc(var(--radius-large)-0.5rem)];
     }
 
-    /* 移动端菜单样式 */
+    /* 绉诲姩绔彍鍗曟牱寮?*/
     .mobile-submenu {
         @apply max-h-0 overflow-hidden transition-all duration-300 ease-in-out;
     }
@@ -296,14 +296,14 @@ html {
         @apply rotate-180;
     }
 
-    /* 响应式隐藏 */
+    /* 鍝嶅簲寮忛殣钘?*/
     @media (max-width: 768px) {
         .dropdown-container {
             @apply hidden;
         }
     }
 
-    /* 无障碍支持 */
+    /* 鏃犻殰纰嶆敮鎸?*/
     .dropdown-container:focus-within .dropdown-menu {
         @apply opacity-100 visible pointer-events-auto translate-y-0;
     }
@@ -363,7 +363,7 @@ html {
     height: var(--collapsedHeight);
 }
 
-/*剧透效果*/
+/*鍓ч€忔晥鏋?/
 .custom-md spoiler {
   --_spoiler-mask: var(--primary);
   @apply hover:bg-transparent px-1 py-0.5 overflow-hidden rounded-md transition-all duration-150;
@@ -377,9 +377,9 @@ html {
   }
 }
 
-/* 浅色模式：使用更浅的主题色且完全不透明 */
+/* 娴呰壊妯″紡锛氫娇鐢ㄦ洿娴呯殑涓婚鑹蹭笖瀹屽叏涓嶉€忔槑 */
 
-/* 文章列表布局切换样式 */
+/* 鏂囩珷鍒楄〃甯冨眬鍒囨崲鏍峰紡 */
 .post-list-container.grid-mode {
   display: grid !important;
   grid-template-columns: repeat(1, 1fr);
@@ -398,7 +398,7 @@ html {
   }
 }
 
-/* 网格模式下的文章卡片样式调整 */
+/* 缃戞牸妯″紡涓嬬殑鏂囩珷鍗＄墖鏍峰紡璋冩暣 */
 .post-list-container.grid-mode .post-card-item {
   width: 100%;
   margin-bottom: 0;
@@ -431,9 +431,9 @@ html {
   margin-bottom: 0.5rem;
 }
 
-/* CSS-only移动端优化 - 避免JavaScript闪烁 */
+/* CSS-only绉诲姩绔紭鍖?- 閬垮厤JavaScript闂儊 */
 @media (max-width: 768px) {
-  /* 移动端强制列表模式，避免初始化闪烁 */
+  /* 绉诲姩绔己鍒跺垪琛ㄦā寮忥紝閬垮厤鍒濆鍖栭棯鐑?*/
   #post-list-container {
     display: flex !important;
     flex-direction: column !important;
@@ -442,7 +442,7 @@ html {
     background: transparent !important;
   }
   
-  /* 移动端网格模式也显示为列表 */
+  /* 绉诲姩绔綉鏍兼ā寮忎篃鏄剧ず涓哄垪琛?*/
   #post-list-container.grid-mode {
     display: flex !important;
     flex-direction: column !important;
@@ -450,22 +450,22 @@ html {
     grid-template-columns: 1fr !important;
   }
   
-  /* 移动端文章卡片间距优化 */
+  /* 绉诲姩绔枃绔犲崱鐗囬棿璺濅紭鍖?*/
   #post-list-container .post-card-item {
     margin-bottom: 0 !important;
   }
 }
 
-/* 桌面端样式 */
+/* 妗岄潰绔牱寮?*/
 @media (min-width: 769px) {
-  /* 列表模式下的样式 */
+  /* 鍒楄〃妯″紡涓嬬殑鏍峰紡 */
   .post-list-container.list-mode {
     display: flex !important;
     flex-direction: column;
     gap: 0.75rem;
   }
   
-  /* 网格模式下的样式 */
+  /* 缃戞牸妯″紡涓嬬殑鏍峰紡 */
   .post-list-container.grid-mode {
     display: grid !important;
     grid-template-columns: repeat(2, 1fr);
@@ -473,12 +473,12 @@ html {
   }
 }
 
-/* 确保过渡动画平滑 */
+/* 纭繚杩囨浮鍔ㄧ敾骞虫粦 */
 .post-list-container {
   transition: all 0.3s ease-in-out;
 }
 
-/* 文章列表布局切换样式 */
+/* 鏂囩珷鍒楄〃甯冨眬鍒囨崲鏍峰紡 */
 .post-list-container.grid-mode {
   display: grid !important;
   grid-template-columns: repeat(1, 1fr);
@@ -491,7 +491,7 @@ html {
   }
 }
 
-/* 网格模式下的文章卡片样式调整 */
+/* 缃戞牸妯″紡涓嬬殑鏂囩珷鍗＄墖鏍峰紡璋冩暣 */
 .post-list-container.grid-mode .post-card-item {
   width: 100%;
   margin-bottom: 0;
@@ -524,14 +524,14 @@ html {
   margin-bottom: 0.5rem;
 }
 
-/* 列表模式下的样式 */
+/* 鍒楄〃妯″紡涓嬬殑鏍峰紡 */
 .post-list-container.list-mode {
   display: flex !important;
   flex-direction: column;
   gap: 1rem;
 }
 
-/* 确保过渡动画平滑 */
+/* 纭繚杩囨浮鍔ㄧ敾骞虫粦 */
 .post-list-container {
   transition: all 0.3s ease-in-out;
 }
@@ -539,7 +539,7 @@ html {
   --_spoiler-mask: color-mix(in oklch, var(--primary) 55%, white 45%);
 }
 
-/* ===== 旧站迁移：静态媒体卡片（netease / bilibili） ===== */
+/* ===== 鏃х珯杩佺Щ锛氶潤鎬佸獟浣撳崱鐗囷紙netease / bilibili锛?===== */
 .media-card {
   display: flex;
   align-items: center;
@@ -653,7 +653,7 @@ html {
 .media-card--netease .mc-cover { background: linear-gradient(135deg, #d81e06, #ff6b6b); }
 .media-card--bili .mc-thumb { background: linear-gradient(135deg, #00a1d6, #5ac8fa); }
 
-/* 从旧站迁移过来的视频：卡片化，避免裸 <video> 撑破版心 */
+/* 浠庢棫绔欒縼绉昏繃鏉ョ殑瑙嗛锛氬崱鐗囧寲锛岄伩鍏嶈８ <video> 鎾戠牬鐗堝績 */
 .post-video {
   display: block;
   width: 100%;
@@ -664,3 +664,116 @@ html {
   box-shadow: 0 10px 30px -18px rgba(0, 0, 0, 0.55);
 }
 
+
+/* ===== 姝屽崟鍗＄墖锛堟洸鐩垪琛?+ 姝岃瘝锛?===== */
+.pl-card {
+  margin: 1.1rem 0;
+  border: 1px solid color-mix(in srgb, var(--primary) 18%, var(--line-divider, #e5e5e5));
+  border-radius: 0.9rem;
+  overflow: hidden;
+  background: var(--card-bg, #fff);
+}
+.pl-head {
+  display: flex;
+  align-items: center;
+  gap: 0.8rem;
+  padding: 0.85rem 0.95rem;
+  background: color-mix(in srgb, var(--primary) 9%, transparent);
+}
+.pl-cover {
+  width: 46px;
+  height: 46px;
+  flex: none;
+  border-radius: 0.55rem;
+  overflow: hidden;
+  display: grid;
+  place-items: center;
+  background: linear-gradient(135deg, #d81e06, #ff6b6b);
+  color: #fff;
+}
+.pl-cover img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.pl-info { display: flex; flex-direction: column; gap: 0.15rem; min-width: 0; flex: 1; }
+.pl-title { font-size: 0.95rem; font-weight: 700; color: var(--deep-text, #1a1a1a); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.pl-sub { font-size: 0.72rem; font-style: normal; color: var(--content-meta, #888); }
+.pl-open {
+  flex: none;
+  font-size: 0.72rem;
+  color: var(--primary);
+  text-decoration: none;
+  padding: 0.25rem 0.55rem;
+  border-radius: 999px;
+  border: 1px solid color-mix(in srgb, var(--primary) 35%, transparent);
+}
+.pl-open:hover { background: color-mix(in srgb, var(--primary) 12%, transparent); }
+
+.pl-list { list-style: none; margin: 0; padding: 0.35rem 0; }
+.pl-row {
+  display: grid;
+  grid-template-columns: 1.4rem 34px minmax(0, 1fr) auto auto;
+  align-items: center;
+  gap: 0.6rem;
+  padding: 0.4rem 0.95rem;
+  transition: background 0.15s ease;
+}
+.pl-row > details[open] { grid-column: 1 / -1; }
+.pl-row:hover { background: color-mix(in srgb, var(--primary) 6%, transparent); }
+.pl-n { width: 1.4rem; flex: none; text-align: right; font-size: 0.75rem; color: var(--content-meta, #999); font-variant-numeric: tabular-nums; }
+.pl-tcover { width: 34px; height: 34px; flex: none; border-radius: 0.4rem; overflow: hidden; background: var(--btn-regular-bg, #f1f1f1); display: grid; place-items: center; }
+.pl-tcover img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.pl-tcover--empty { font-size: 0.8rem; color: var(--content-meta, #aaa); }
+.pl-tmeta { display: flex; flex-direction: column; gap: 0.05rem; min-width: 0; flex: 1; }
+.pl-ttitle { font-size: 0.85rem; font-weight: 600; color: var(--deep-text, #222); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.pl-tartist { font-size: 0.7rem; font-style: normal; color: var(--content-meta, #999); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.pl-dur { flex: none; font-size: 0.72rem; color: var(--content-meta, #999); font-variant-numeric: tabular-nums; }
+.pl-lyr { flex: none; }
+.pl-lyr > summary {
+  list-style: none;
+  cursor: pointer;
+  font-size: 0.7rem;
+  padding: 0.12rem 0.5rem;
+  border-radius: 999px;
+  border: 1px solid color-mix(in srgb, var(--primary) 30%, transparent);
+  color: var(--primary);
+  user-select: none;
+}
+.pl-lyr > summary::-webkit-details-marker { display: none; }
+.pl-lyr[open] > summary { background: var(--primary); color: #fff; }
+.pl-lyr-none { flex: none; width: 1.9rem; text-align: center; font-size: 0.7rem; color: var(--content-meta, #ccc); }
+.pl-lyric-text {
+  margin: 0.45rem 0 0.2rem;
+  padding: 0.6rem 0.7rem;
+  border-radius: 0.6rem;
+  background: color-mix(in srgb, var(--primary) 5%, transparent);
+  font-size: 0.78rem;
+  line-height: 1.75;
+  color: var(--content-meta, #666);
+  white-space: pre-wrap;
+  word-break: break-word;
+  max-height: 16rem;
+  overflow: auto;
+  font-family: inherit;
+}
+.pl-more > summary {
+  cursor: pointer;
+  list-style: none;
+  text-align: center;
+  font-size: 0.78rem;
+  color: var(--primary);
+  padding: 0.55rem;
+  border-top: 1px dashed color-mix(in srgb, var(--primary) 20%, var(--line-divider, #e5e5e5));
+  user-select: none;
+}
+.pl-more > summary::-webkit-details-marker { display: none; }
+.pl-more[open] > summary { border-bottom: 1px dashed color-mix(in srgb, var(--primary) 20%, var(--line-divider, #e5e5e5)); }
+.mc-with-lyric { margin: 1rem 0; }
+.mc-with-lyric .media-card { margin: 0; }
+.mc-lyric { margin-top: 0.4rem; }
+.mc-lyric > summary {
+  cursor: pointer;
+  list-style: none;
+  font-size: 0.75rem;
+  color: var(--primary);
+  padding: 0.3rem 0.1rem;
+  user-select: none;
+}
+.mc-lyric > summary::-webkit-details-marker { display: none; }

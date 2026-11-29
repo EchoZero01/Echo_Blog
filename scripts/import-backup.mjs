@@ -39,6 +39,7 @@ const opt = (name, fallback = "") => {
 	return i >= 0 && args[i + 1] && !args[i + 1].startsWith("--") ? args[i + 1] : fallback;
 };
 const flag = (name) => args.includes(`--${name}`);
+const only = opt("only", "");
 
 if (!dirArg) {
 	console.error(
@@ -68,6 +69,7 @@ const report = await runImport({
 	noMedia: flag("no-media"),
 	overwrite: flag("overwrite"),
 	noWallpaper: flag("no-wallpaper"),
+	only,
 	log: (msg) => console.log(`✅ ${msg}`),
 });
 

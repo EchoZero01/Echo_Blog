@@ -56,6 +56,7 @@ export async function runImport(opts) {
 		noMedia = false,
 		overwrite = false,
 		noWallpaper = false,
+		only = "",
 		log = () => {},
 	} = opts;
 
@@ -91,6 +92,26 @@ export async function runImport(opts) {
 		}
 	}
 
+	async function fetchLyric(id) {
+		if (!id) return "";
+		try {
+			const res = await fetch(
+				`https://music.163.com/api/song/lyric?id=${encodeURIComponent(id)}&lv=-1&kv=-1&tv=-1`,
+				{ headers: { "User-Agent": "Mozilla/5.0", Referer: "https://music.163.com/" } },
+			);
+			if (!res.ok) return "";
+			const data = await res.json();
+			const raw = (data && data.lrc && data.lrc.lyric) || "";
+			return raw
+				.split("\n")
+				.map((line) => line.replace(/\[\d{1,2}:\d{2}(?:[.:]\d{1,3})?\]/g, "").trim())
+				.filter(Boolean)
+				.join("\n");
+		} catch {
+			return "";
+		}
+	}
+
 	async function cardFromLink(link, slug) {
 		const url = String(link.url || "");
 		const b = link.bili;
@@ -114,22 +135,68 @@ export async function runImport(opts) {
 				const local = await grabImage(cover, path.join(assetsDir, slug, name));
 				if (local) cover = assetsUrl(slug, name);
 			}
+			let lyricsAttr = "";
+			if (!noMedia) {
+				const lyric = await fetchLyric(s.id);
+				if (lyric) {
+					const name = `lyric-${q(s.id)}.txt`;
+					fs.mkdirSync(path.join(assetsDir, slug), { recursive: true });
+					fs.writeFileSync(path.join(assetsDir, slug, name), lyric, "utf8");
+					lyricsAttr = ` lyrics="${assetsUrl(slug, name)}"`;
+				}
+			}
 			return {
-				cover,
-				text: `\n\n::netease{type="song" id="${q(s.id)}" title="${q(s.title || link.title)}" artist="${q(s.artist)}" album="${q(s.album)}" cover="${cover}" url="${q(url)}"}\n`,
+				// 网易云封面不当作文章封面（方图铺在文章顶部太夸张），只给 B 站封面和正文图片
+				cover: "",
+				text: `\n\n::netease{type="song" id="${q(s.id)}" title="${q(s.title || link.title)}" artist="${q(s.artist)}" album="${q(s.album)}" cover="${cover}" url="${q(url)}"${lyricsAttr}}\n`,
 			};
 		}
 		const p = link.playlist;
 		if (p && p.id) {
-			let cover = (Array.isArray(p.songs) && p.songs[0] && p.songs[0].cover) || "";
+			const songs = Array.isArray(p.songs) ? p.songs : [];
+			let cover = (songs[0] && songs[0].cover) || "";
 			if (!noMedia && cover) {
 				const name = `cover-playlist-${q(p.id)}.jpg`;
 				const local = await grabImage(cover, path.join(assetsDir, slug, name));
 				if (local) cover = assetsUrl(slug, name);
 			}
+
+			// 曲目列表 + 歌词单独存 JSON，卡片在构建时读取渲染
+			let tracksAttr = "";
+			if (!noMedia && songs.length) {
+				const tracks = [];
+				for (let i = 0; i < songs.length; i++) {
+					const song = songs[i] || {};
+					tracks.push({
+						n: i + 1,
+						id: String(song.id || ""),
+						title: String(song.title || ""),
+						artist: String(song.artist || ""),
+						album: String(song.album || ""),
+						duration: Number(song.duration) || 0,
+						cover: String(song.cover || ""),
+						lyrics: await fetchLyric(song.id),
+					});
+					log(`  抓歌词 ${i + 1}/${songs.length}`);
+				}
+				const fileName = `playlist-${q(p.id)}.json`;
+				fs.mkdirSync(path.join(assetsDir, slug), { recursive: true });
+				fs.writeFileSync(
+					path.join(assetsDir, slug, fileName),
+					JSON.stringify(
+						{ id: String(p.id), name: String(p.name || link.title || ""), tracks },
+						null,
+						1,
+					),
+					"utf8",
+				);
+				tracksAttr = ` tracks="${assetsUrl(slug, fileName)}"`;
+			}
+
 			return {
-				cover,
-				text: `\n\n::netease{type="playlist" id="${q(p.id)}" title="${q(p.name || link.title)}" count="${q(p.songCount)}" cover="${q(cover)}" url="${q(url)}"}\n`,
+				// 网易云封面不当作文章封面（方图铺在文章顶部太夸张），只给 B 站封面和正文图片
+				cover: "",
+				text: `\n\n::netease{type="playlist" id="${q(p.id)}" title="${q(p.name || link.title)}" count="${q(p.songCount || songs.length)}" cover="${q(cover)}" url="${q(url)}"${tracksAttr}}\n`,
 			};
 		}
 		if (url) return { cover: "", text: `\n\n链接：[${oneLine(link.title) || url}](${url})\n` };
@@ -156,6 +223,7 @@ export async function runImport(opts) {
 		const tags = (Array.isArray(n.tags) ? n.tags : []).filter(Boolean).slice(0, 8);
 		const slug = slugify(title, date, i);
 
+		if (only && !(`${title}\n${clean(n.body)}`.includes(only))) continue;
 		if (used.has(slug)) continue;
 		used.add(slug);
 
