@@ -1,11 +1,12 @@
----
+﻿---
 import { Icon } from "astro-icon/components";
+import SafeIcon from "../misc/SafeIcon.astro";
 import { profileConfig, umamiConfig } from "../../config";
 import { url } from "../../utils/url-utils";
 import ImageWrapper from "../misc/ImageWrapper.astro";
 import TypewriterText from "../TypewriterText.astro";
 
-// 解析 umami
+// 瑙ｆ瀽 umami
 const umamiEnabled = umamiConfig.enabled || false;
 const umamiWebsiteId =
 	umamiConfig.scripts.match(/data-website-id="([^"]+)"/)?.[1] || "";
@@ -43,20 +44,20 @@ const umamiBaseUrl = umamiConfig.baseUrl || "";
             {profileConfig.links.length > 1 && profileConfig.links.map(item => {
                 const external = /^https?:/i.test(item.url || "");
                 return <a rel="me" aria-label={item.name} href={item.url} target={external ? "_blank" : undefined} class="btn-regular rounded-lg h-10 w-10 active:scale-90">
-                        <Icon name={item.icon} class="text-[1.5rem]"></Icon>
+                        <SafeIcon name={item.icon} class="text-[1.5rem]"></SafeIcon>
                     </a>
             })}
             {profileConfig.links.length == 1 && <a rel="me" aria-label={profileConfig.links[0].name} href={profileConfig.links[0].url}
                                             target={/^https?:/i.test(profileConfig.links[0].url || "") ? "_blank" : undefined}
                                             class="btn-regular rounded-lg h-10 gap-2 px-3 font-bold active:scale-95">
-                <Icon name={profileConfig.links[0].icon} class="text-[1.5rem]"></Icon>
+                <SafeIcon name={profileConfig.links[0].icon} class="text-[1.5rem]"></SafeIcon>
                 {profileConfig.links[0].name}
             </a>}
         </div>
         {umamiEnabled && (
             <div class="text-sm text-gray-500 mt-2 text-center">
                 <Icon name="fa6-solid:eye" class="inline-block mr-1 text-gray-400 text-sm align-middle" />
-                <span id="site-stats-display">统计加载中...</span>
+                <span id="site-stats-display">缁熻鍔犺浇涓?..</span>
             </div>
         )}
     </div>
@@ -64,22 +65,20 @@ const umamiBaseUrl = umamiConfig.baseUrl || "";
 
 {umamiEnabled && (
     <script define:vars={{ umamiBaseUrl, umamiApiKey, umamiWebsiteId, umamiConfig }}>
-        // 客户端统计文案生成函数
-        function generateStatsText(pageViews, visits) {
-            return `浏览量 ${pageViews} · 访问次数 ${visits}`;
+        // 瀹㈡埛绔粺璁℃枃妗堢敓鎴愬嚱鏁?        function generateStatsText(pageViews, visits) {
+            return `娴忚閲?${pageViews} 路 璁块棶娆℃暟 ${visits}`;
         }
         
-        // 获取访问量统计
-        async function fetchSiteStats(isRetry = false) {
+        // 鑾峰彇璁块棶閲忕粺璁?        async function fetchSiteStats(isRetry = false) {
             if (!umamiConfig.enabled) {
                 return;
             }
             
             try {
-                // 调用全局工具获取 Umami 统计数据
+                // 璋冪敤鍏ㄥ眬宸ュ叿鑾峰彇 Umami 缁熻鏁版嵁
                 const stats = await getUmamiWebsiteStats(umamiBaseUrl, umamiApiKey, umamiWebsiteId);
                 
-                // 从返回的数据中提取页面浏览量和访客数
+                // 浠庤繑鍥炵殑鏁版嵁涓彁鍙栭〉闈㈡祻瑙堥噺鍜岃瀹㈡暟
                 const pageViews = stats.pageviews || 0;
                 const visits = stats.visits || 0;
                 
@@ -91,13 +90,12 @@ const umamiBaseUrl = umamiConfig.baseUrl || "";
                 console.error('Error fetching site stats:', error);
                 const displayElement = document.getElementById('site-stats-display');
                 if (displayElement) {
-                    displayElement.textContent = '统计不可用';
+                    displayElement.textContent = '缁熻涓嶅彲鐢?;
                 }
             }
         }
 
-        // 页面加载完成后获取统计数据
-        if (document.readyState === 'loading') {
+        // 椤甸潰鍔犺浇瀹屾垚鍚庤幏鍙栫粺璁℃暟鎹?        if (document.readyState === 'loading') {
             document.addEventListener('DOMContentLoaded', fetchSiteStats);
         } else {
             fetchSiteStats();

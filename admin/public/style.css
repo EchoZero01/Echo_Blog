@@ -1,4 +1,4 @@
-:root {
+﻿:root {
   --bg: #eef3fb;
   --card: #fff;
   --ink: #17202e;
@@ -151,6 +151,7 @@ label .input { margin-top: 6px; }
 }
 .social-icon img { width: 18px; height: 18px; display: block; }
 .social-empty { margin: 2px 0 12px; }
+.social-row.invalid input[data-k="icon"] { border-color: var(--danger); box-shadow: 0 0 0 3px rgba(214, 69, 93, 0.12); }
 .preset-row { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; margin-top: 14px; }
 .chip {
   border: 1px solid var(--line); background: #fff; color: var(--ink-2);

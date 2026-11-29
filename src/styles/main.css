@@ -569,7 +569,13 @@ html {
 .mc-cover { width: 64px; height: 64px; }
 .mc-thumb { width: 148px; height: 84px; }
 .mc-cover img,
-.mc-thumb img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.mc-thumb img {
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  object-fit: cover;
+  display: block;
+}
 .mc-play {
   position: absolute;
   inset: 0;

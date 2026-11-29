@@ -228,14 +228,17 @@ const withBase = (value: string) => {
 	return `${base}${link}`;
 };
 
-// 递归给导航链接补 base（含下拉子项）
-const withBaseLink = (link: any): any => ({
-	...link,
-	url: withBase(link?.url ?? "/"),
-	...(Array.isArray(link?.children)
-		? { children: link.children.map((child: any) => withBaseLink(child)) }
-		: {}),
-});
+// 递归给导航链接补 base（含下拉子项）；LinkPreset 是数字枚举，原样保留
+const withBaseLink = (link: any): any =>
+	typeof link === "number"
+		? link
+		: {
+				...link,
+				url: withBase(link?.url ?? "/"),
+				...(Array.isArray(link?.children)
+					? { children: link.children.map((child: any) => withBaseLink(child)) }
+					: {}),
+			};
 
 export const navBarConfig: NavBarConfig = {
 	links: [

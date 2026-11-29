@@ -296,7 +296,7 @@ async function saveSettings(patch) {
 const SOCIAL_PRESETS = {
   github: { name: "GitHub", icon: "fa6-brands:github", url: "https://github.com/EchoZero01" },
   bilibili: { name: "B 站", icon: "fa6-brands:bilibili", url: "https://space.bilibili.com/" },
-  netease: { name: "网易云", icon: "fa6-brands:netease-cloud-music", url: "https://music.163.com/" },
+  netease: { name: "网易云", icon: "simple-icons:neteasecloudmusic", url: "https://music.163.com/" },
   mail: { name: "邮箱", icon: "material-symbols:mail-outline-rounded", url: "mailto:hello@example.com" },
   x: { name: "X", icon: "fa6-brands:x-twitter", url: "https://x.com/" },
   zhihu: { name: "知乎", icon: "simple-icons:zhihu", url: "https://www.zhihu.com/" },
@@ -372,6 +372,39 @@ function collectSocialLinks() {
     }));
 }
 
+/* ---- 图标名校验：拼错会让整站构建失败，保存前先问一下 Iconify ---- */
+
+const ICON_SETS = ["fa6-brands", "fa6-solid", "fa6-regular", "simple-icons", "material-symbols", "mdi"];
+const iconCache = new Map();
+
+async function iconExists(icon) {
+  const name = String(icon || "").trim();
+  if (!/^[a-z0-9-]+:[a-z0-9-]+$/i.test(name)) return false;
+  const set = name.split(":")[0];
+  if (!ICON_SETS.includes(set)) return false;
+  if (iconCache.has(name)) return iconCache.get(name);
+  const ok = await fetch(`https://api.iconify.design/${name.replace(":", "/")}.svg?height=1`)
+    .then((r) => r.ok)
+    .catch(() => true); // 网络不通时不拦人
+  iconCache.set(name, ok);
+  return ok;
+}
+
+async function validateSocialIcons() {
+  const rows = $$("#socialLinks .social-row");
+  const bad = [];
+  for (const row of rows) {
+    const input = row.querySelector('[data-k="icon"]');
+    const value = input.value.trim();
+    if (!value) continue;
+    const ok = await iconExists(value);
+    row.classList.toggle("invalid", !ok);
+    input.title = ok ? "" : "图标不存在，换个名字试试";
+    if (!ok) bad.push(value);
+  }
+  return bad;
+}
+
 $("#addSocial").addEventListener("click", () => {
   const host = $("#socialLinks");
   const empty = host.querySelector(".social-empty");
@@ -383,8 +416,27 @@ $("#addSocial").addEventListener("click", () => {
 
 $("#socialLinks").addEventListener("input", (e) => {
   const row = e.target.closest(".social-row");
-  if (row && e.target.matches('[data-k="icon"]')) refreshSocialPreview(row);
+  if (row && e.target.matches('[data-k="icon"]')) {
+    refreshSocialPreview(row);
+    row.classList.remove("invalid");
+  }
 });
+
+// 图标名填完就查一次，错了立刻标红
+$("#socialLinks").addEventListener(
+  "blur",
+  (e) => {
+    if (!e.target.matches('[data-k="icon"]')) return;
+    const row = e.target.closest(".social-row");
+    const value = e.target.value.trim();
+    if (!value) return;
+    iconExists(value).then((ok) => {
+      row.classList.toggle("invalid", !ok);
+      e.target.title = ok ? "" : "图标不存在，换个名字试试";
+    });
+  },
+  true,
+);
 
 $("#socialLinks").addEventListener("click", (e) => {
   const rm = e.target.closest("[data-rm]");
@@ -412,6 +464,10 @@ $$(".preset-row [data-preset]").forEach((btn) => {
 
 $("#saveSite").addEventListener("click", async () => {
   try {
+    const bad = await validateSocialIcons();
+    if (bad.length) {
+      return toast(`图标不存在：${bad.join("、")}，改好再保存（拼错会导致线上构建失败）`, "error");
+    }
     await saveSettings();
     toast("站点设置已保存，发布后生效");
   } catch (e) {

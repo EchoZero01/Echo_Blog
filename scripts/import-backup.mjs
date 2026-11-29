@@ -1,4 +1,4 @@
-#!/usr/bin/env node
+﻿#!/usr/bin/env node
 /**
  * 把旧站「备份全部」导出的 ZIP 迁移成 Mizuki 文章（含图片、视频、链接卡片）。
  *
@@ -211,7 +211,7 @@ for (const [i, n] of notes.slice(0, limit).entries()) {
 		fs.copyFileSync(from, path.join(dirOut, fileName));
 		const url = assetsUrl(slug, fileName);
 		if (isVideo) {
-			extra += `\n\n<video class="post-video" controls preload="metadata" playsinline src="${url}"></video>\n`;
+			extra += `\n\n<video class="post-video" controls preload="none" playsinline src="${url}"></video>\n`;
 			copiedVideos.push(url);
 		} else {
 			extra += `\n\n![](${url})\n`;

@@ -63,6 +63,12 @@ export function rehypeBasePath(options = {}) {
 				if (props.poster) props.poster = rewrite(props.poster);
 			}
 
+			// 正文图片默认懒加载，避免一进文章就把所有大图拉下来
+			if (tag === "img") {
+				if (!props.loading) props.loading = "lazy";
+				if (!props.decoding) props.decoding = "async";
+			}
+
 			if (tag === "a" && props.href) {
 				props.href = rewrite(props.href);
 			}
@@ -79,6 +85,14 @@ export function rehypeBasePath(options = {}) {
 					return next === value ? match : `${attr}=${quote}${next}${quote}`;
 				},
 			);
+			// 视频默认不预加载：几百 KB～几 MB 的文件等用户点播放再拉
+			node.value = node.value.replace(/<video\b([^>]*)>/gi, (match, attrs) => {
+				if (/\bpreload\s*=\s*["']none["']/i.test(attrs)) return match;
+				if (/\bpreload\s*=\s*["'][^"']*["']/i.test(attrs)) {
+					return `<video${attrs.replace(/\bpreload\s*=\s*["'][^"']*["']/i, 'preload="none"')}>`;
+				}
+				return `<video${attrs} preload="none">`;
+			});
 		});
 	};
 }

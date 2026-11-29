@@ -343,6 +343,24 @@ export const musicPlayerConfig: MusicPlayerConfig = {
 
 构建命令统一为 `pnpm build`，输出目录 `dist`。
 
+### Vercel（国内访问通常比 GitHub Pages 稳，推荐）
+
+仓库里已经放好 `vercel.json`（框架识别、构建命令、静态资源缓存头），**不需要配置任何环境变量**：
+
+1. 打开 <https://vercel.com/new>，用 GitHub 登录；
+2. 选择仓库 `EchoZero01/Echo_Blog` → **Import**；
+3. 框架会自动识别为 Astro，直接点 **Deploy**（Build Command / Output 已由 `vercel.json` 指定）；
+4. 1～2 分钟后拿到 `https://echo-blog.xxx.vercel.app` 这样的地址。
+
+之后**每次 `git push` 到 `main`，Vercel 都会自动重新部署**（和 Pages 互不影响，可以先并存对比速度）。
+
+说明：
+
+- Vercel 部署在根域名下，`base` 自动是 `/`；GitHub Pages 那套 `/Echo_Blog/` 前缀由 Actions 的 `BASE_PATH` 控制，两边不会打架。
+- `site`（canonical / sitemap 用的域名）会优先读 `SITE_URL`，没设置时自动用 Vercel 的 `VERCEL_PROJECT_PRODUCTION_URL`。
+- 想绑自己的域名：Vercel 项目 → Settings → Domains → 添加域名，按提示加 CNAME。
+- 如果 Vercel 在你的网络下也慢，可以再试文档推荐的 **EdgeOne Pages**（腾讯云，国内节点）：同样导入仓库、构建命令 `pnpm build`、输出 `dist`。
+
 ### GitHub Pages（免费，仓库里已配好 workflow）
 
 项目已内置 `.github/workflows/deploy.yml`：推送到 `main` 后自动 `pnpm install → pnpm build → 上传 dist → 发布 Pages`，不需要本地构建，也不需要提交 `dist/`。
@@ -429,6 +447,12 @@ pnpm build
 
 **首页 404 / 文章链接 404？**
 路由默认带尾斜杠（`trailingSlash: "always"`）。用 `astro preview` 或静态托管访问，不要用会忽略目录 index 的简易服务器。
+
+**网站加载很慢？**
+先看图：`node scripts/optimize-images.mjs --dry` 会列出超标的大图，去掉 `--dry` 就地压缩（首页横幅压到 1600px、封面 600px、文章配图 1600px）。
+仓库里的图已经压过一轮（17.9MB → 2.8MB），日常新增图片后再跑一次即可。
+另外：正文图片已自动 `loading="lazy"`、迁移视频 `preload="none"`、首屏横幅 `fetchpriority="high"`，其余横幅懒加载。
+如果换到 Vercel 仍然慢，多半是线路问题，可试 EdgeOne Pages 的国内节点。
 
 **字体/图标加载慢？**
 主题自带字体在 `public/assets/font`，图标走 Iconify；国内网络慢可换成自托管字体，或减少图标集。

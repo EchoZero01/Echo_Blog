@@ -1,0 +1,40 @@
+---
+// @ts-expect-error virtual module，由 astro-icon 提供
+import icons from "virtual:astro-icon";
+import { Icon } from "astro-icon/components";
+
+/**
+ * 安全图标：图标名不存在时回退到默认图标，
+ * 避免后台填了一个拼错的 Iconify 名字就把整站构建搞崩。
+ */
+interface Props {
+	name?: string;
+	class?: string;
+	fallback?: string;
+}
+const {
+	name = "",
+	class: className,
+	fallback = "material-symbols:link",
+} = Astro.props;
+
+const registry = icons as Record<string, { icons?: Record<string, unknown> }>;
+
+const exists = (value: string) => {
+	const [set, ...rest] = String(value || "").split(":");
+	const key = rest.join(":");
+	return Boolean(set && key && registry?.[set]?.icons?.[key]);
+};
+
+const resolved = exists(name) ? name : exists(fallback) ? fallback : "";
+---
+
+{
+	resolved ? (
+		<Icon name={resolved} class={className} />
+	) : (
+		<span class={className} aria-hidden="true">
+			·
+		</span>
+	)
+}
