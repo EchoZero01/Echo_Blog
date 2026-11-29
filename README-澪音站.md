@@ -355,29 +355,26 @@ export const musicPlayerConfig: MusicPlayerConfig = {
 | Cloudflare Pages | 控制台 403 | `*.pages.dev` DNS 直接失败 | 不可用 |
 | Netlify | 能（1～2s） | `*.netlify.app` 约 0.7s | 备选 |
 
-#### 方式一：EdgeOne Pages（推荐，已配好 workflow）
+#### 方式一：Netlify（推荐，仓库已配好 `netlify.toml`）
 
-`.github/workflows/edgeone.yml` 已经写好，**没配置 token 时会自动跳过，不会把流水线搞红**。启用只需要：
+1. 打开 <https://app.netlify.com/start>，用 **GitHub 账号登录**（第一次会要求授权 Netlify 读取仓库）；
+2. 选择 `EchoZero01/Echo_Blog`；
+3. 构建配置会自动从 `netlify.toml` 读出来（`pnpm build` / `dist` / Node 22），直接点 **Deploy site**；
+4. 1～2 分钟后拿到 `https://xxx.netlify.app` 域名（可在 Site settings → Change site name 改成 `echo-blog`）。
 
-1. 打开 <https://console.cloud.tencent.com/edgeone/pages>（或 <https://edgeone.ai/pages>），用微信/QQ 登录腾讯云；
-2. 新建一个 Pages 项目，项目名填 `echo-blog`，在里面生成一个 **API Token** 并复制；
-3. 回到 GitHub 仓库 → **Settings → Secrets and variables → Actions → New repository secret**
-   Name `EDGEONE_API_TOKEN`，Value 粘贴 token；
-4. 去 **Actions → Deploy to EdgeOne Pages → Run workflow**（或再 push 一次）。
+之后**每次 `git push` 到 `main`，Netlify 都会自动构建部署**，不需要本地上传，也不占你的上行带宽。
+想绑自己的域名：Site settings → Domain management → Add a domain。
 
-跑完在 EdgeOne 控制台就能看到分配给你的域名（形如 `echo-blog-xxxx.edgeone.app`），国内直连通常几百毫秒。
-拿到域名后，建议在仓库 **Settings → Variables** 加一个 `SITE_URL = https://你的域名/`，canonical 和 sitemap 就会用它。
+> 注意：Netlify 是从 GitHub 拉代码在云端构建的，所以别把 `dist/` 提交进仓库（已在 `.gitignore`）。
 
-> 也可以不用 token：在 EdgeOne 控制台直接「绑定 GitHub」选这个仓库，之后 push 自动部署，效果一样。
+#### 方式二：EdgeOne Pages（国内节点，备选，workflow 已写好）
 
-#### 方式二：Netlify（备选，可命令行）
+`.github/workflows/edgeone.yml` 已经写好，**没配置 token 时会自动跳过，不会把流水线搞红**。启用步骤：
 
-```bash
-npx netlify-cli deploy --prod --dir=dist
-```
-
-首次会要求浏览器登录。`netlify.app` 域名在国内实测可达，速度中等。
-
+1. 打开 <https://console.cloud.tencent.com/edgeone/pages>，用微信/QQ 登录腾讯云；
+2. 新建 Pages 项目，项目名填 `echo-blog`，生成 **API Token** 并复制；
+3. 仓库 → **Settings → Secrets and variables → Actions → New repository secret**，Name 填 `EDGEONE_API_TOKEN`，Value 粘贴；
+4. **Actions → Deploy to EdgeOne Pages → Run workflow**。
 ### Vercel（⚠️ 国内网络基本不可用，留作记录）
 
 `vercel.com` 控制台时通时不通，`*.vercel.app` 在本机实测 13 秒超时、DNS 还被污染成 `127.0.0.1`——**部署成功也打不开**，所以不建议在国内网络下用它。
