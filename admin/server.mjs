@@ -1,4 +1,4 @@
-#!/usr/bin/env node
+﻿#!/usr/bin/env node
 /**
  * 澪音博客 · 本地后台
  * 启动：node admin/server.mjs   然后打开 http://127.0.0.1:4173
@@ -52,7 +52,7 @@ function readBody(req, limit = 25 * 1024 * 1024) {
 		req.on("data", (c) => {
 			size += c.length;
 			if (size > limit) {
-				reject(new Error("请求体过大（图片请小于 20MB）"));
+				reject(new Error("请求体太大，超出上限"));
 				req.destroy();
 				return;
 			}
