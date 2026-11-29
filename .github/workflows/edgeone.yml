@@ -1,0 +1,74 @@
+name: Deploy to EdgeOne Pages
+
+# 国内访问比 GitHub Pages 快很多的部署方式（腾讯云 EdgeOne Pages）。
+# 没配置 EDGEONE_API_TOKEN 时会自动跳过，不会让流水线变红。
+#
+# 启用步骤：
+#   1. 打开 https://console.cloud.tencent.com/edgeone/pages （或 https://edgeone.ai/pages）
+#      登录后创建一个 Pages 项目，项目名填 echo-blog
+#   2. 在 EdgeOne Pages 控制台生成 API Token
+#   3. 本仓库 Settings → Secrets and variables → Actions → New repository secret
+#      Name: EDGEONE_API_TOKEN    Value: 刚生成的 token
+#   4. 再 push 一次（或手动 Run workflow），就会自动部署到 https://echo-blog.xxx.edgeone.app
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+concurrency:
+  group: edgeone-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup pnpm
+        uses: pnpm/action-setup@v4
+        with:
+          version: 9.14.4
+
+      - name: Setup Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: pnpm
+
+      - name: Install dependencies
+        run: pnpm install --frozen-lockfile
+
+      - name: Build
+        run: pnpm build
+        env:
+          # EdgeOne 部署在根域名，不需要 GitHub Pages 那套 /Echo_Blog 前缀
+          BASE_PATH: /
+          # 首次部署拿到真实域名后，在仓库 Settings → Variables 里加一个
+          # SITE_URL = https://你的项目.xxx.edgeone.app/ ，canonical/sitemap 就会用它
+          SITE_URL: ${{ vars.SITE_URL || '' }}
+
+      - name: Check EdgeOne token
+        id: gate
+        env:
+          TOKEN: ${{ secrets.EDGEONE_API_TOKEN }}
+        run: |
+          if [ -z "$TOKEN" ]; then
+            echo "::notice title=EdgeOne::还没有配置 EDGEONE_API_TOKEN，跳过部署"
+            echo "skip=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "skip=false" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Deploy to EdgeOne Pages
+        if: steps.gate.outputs.skip != 'true'
+        uses: TencentEdgeOne/edgeone-pages-action@v1
+        with:
+          token: ${{ secrets.EDGEONE_API_TOKEN }}
+          project-name: echo-blog
+          build-path: ./dist
+          node-version: 22

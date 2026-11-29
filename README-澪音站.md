@@ -1,4 +1,4 @@
-# 澪音 · EchoZero｜Astro + Mizuki 正式站
+﻿# 澪音 · EchoZero｜Astro + Mizuki 正式站
 
 这是**真正的 Mizuki 站**：Astro 5 + Mizuki v6.1，文章是 Markdown，构建产物是纯静态 HTML。
 和之前那个「单文件本地想法站」是两套东西——旧站保留在桌面，作为本地工具；这里负责对外发布。
@@ -343,24 +343,46 @@ export const musicPlayerConfig: MusicPlayerConfig = {
 
 构建命令统一为 `pnpm build`，输出目录 `dist`。
 
-### Vercel（国内访问通常比 GitHub Pages 稳，推荐）
+### 部署到国内能打开的托管（先看这段）
 
-仓库里已经放好 `vercel.json`（框架识别、构建命令、静态资源缓存头），**不需要配置任何环境变量**：
+实测（2026-11-29，本机网络）：
 
-1. 打开 <https://vercel.com/new>，用 GitHub 登录；
-2. 选择仓库 `EchoZero01/Echo_Blog` → **Import**；
-3. 框架会自动识别为 Astro，直接点 **Deploy**（Build Command / Output 已由 `vercel.json` 指定）；
-4. 1～2 分钟后拿到 `https://echo-blog.xxx.vercel.app` 这样的地址。
+| 站点 | 控制台能不能开 | 部署后的域名 | 结论 |
+| --- | --- | --- | --- |
+| GitHub Pages | 能 | `*.github.io` 约 20KB/s | 能用但慢 |
+| **EdgeOne Pages（腾讯云）** | 能（472ms） | `*.edgeone.app` 解析到腾讯国内节点 | **推荐** |
+| Vercel | 时好时坏 | `*.vercel.app` 超时 13s + DNS 被污染 | 部署了也打不开，放弃 |
+| Cloudflare Pages | 控制台 403 | `*.pages.dev` DNS 直接失败 | 不可用 |
+| Netlify | 能（1～2s） | `*.netlify.app` 约 0.7s | 备选 |
 
-之后**每次 `git push` 到 `main`，Vercel 都会自动重新部署**（和 Pages 互不影响，可以先并存对比速度）。
+#### 方式一：EdgeOne Pages（推荐，已配好 workflow）
 
-说明：
+`.github/workflows/edgeone.yml` 已经写好，**没配置 token 时会自动跳过，不会把流水线搞红**。启用只需要：
 
-- Vercel 部署在根域名下，`base` 自动是 `/`；GitHub Pages 那套 `/Echo_Blog/` 前缀由 Actions 的 `BASE_PATH` 控制，两边不会打架。
-- `site`（canonical / sitemap 用的域名）会优先读 `SITE_URL`，没设置时自动用 Vercel 的 `VERCEL_PROJECT_PRODUCTION_URL`。
-- 想绑自己的域名：Vercel 项目 → Settings → Domains → 添加域名，按提示加 CNAME。
-- 如果 Vercel 在你的网络下也慢，可以再试文档推荐的 **EdgeOne Pages**（腾讯云，国内节点）：同样导入仓库、构建命令 `pnpm build`、输出 `dist`。
+1. 打开 <https://console.cloud.tencent.com/edgeone/pages>（或 <https://edgeone.ai/pages>），用微信/QQ 登录腾讯云；
+2. 新建一个 Pages 项目，项目名填 `echo-blog`，在里面生成一个 **API Token** 并复制；
+3. 回到 GitHub 仓库 → **Settings → Secrets and variables → Actions → New repository secret**
+   Name `EDGEONE_API_TOKEN`，Value 粘贴 token；
+4. 去 **Actions → Deploy to EdgeOne Pages → Run workflow**（或再 push 一次）。
 
+跑完在 EdgeOne 控制台就能看到分配给你的域名（形如 `echo-blog-xxxx.edgeone.app`），国内直连通常几百毫秒。
+拿到域名后，建议在仓库 **Settings → Variables** 加一个 `SITE_URL = https://你的域名/`，canonical 和 sitemap 就会用它。
+
+> 也可以不用 token：在 EdgeOne 控制台直接「绑定 GitHub」选这个仓库，之后 push 自动部署，效果一样。
+
+#### 方式二：Netlify（备选，可命令行）
+
+```bash
+npx netlify-cli deploy --prod --dir=dist
+```
+
+首次会要求浏览器登录。`netlify.app` 域名在国内实测可达，速度中等。
+
+### Vercel（⚠️ 国内网络基本不可用，留作记录）
+
+`vercel.com` 控制台时通时不通，`*.vercel.app` 在本机实测 13 秒超时、DNS 还被污染成 `127.0.0.1`——**部署成功也打不开**，所以不建议在国内网络下用它。
+
+如果以后网络条件变了想用：仓库里已经有 `vercel.json`，`astro.config.mjs` 也会自动读 Vercel 的域名环境变量，直接 Import 仓库即可，不需要配任何环境变量。
 ### GitHub Pages（免费，仓库里已配好 workflow）
 
 项目已内置 `.github/workflows/deploy.yml`：推送到 `main` 后自动 `pnpm install → pnpm build → 上传 dist → 发布 Pages`，不需要本地构建，也不需要提交 `dist/`。
