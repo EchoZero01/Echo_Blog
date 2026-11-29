@@ -1,0 +1,375 @@
+# 澪音 · EchoZero｜Astro + Mizuki 正式站
+
+这是**真正的 Mizuki 站**：Astro 5 + Mizuki v6.1，文章是 Markdown，构建产物是纯静态 HTML。
+和之前那个「单文件本地想法站」是两套东西——旧站保留在桌面，作为本地工具；这里负责对外发布。
+
+![首页](docs/preview-home.png)
+![文章页](docs/preview-post.png)
+![移动端](docs/preview-mobile.png)
+
+---
+
+## 1. 已经做好的定制
+
+| 项目 | 现状 | 改哪里 |
+| --- | --- | --- |
+| 站名 / 副标题 | 澪音 / EchoZero 的想法档案馆 | `src/config.ts` → `siteConfig.title` / `subtitle` |
+| 语言 | 简体中文（`zh_CN`） | `siteConfig.lang` |
+| 主题色 | 蓝色（色相 210），访客可自选 | `siteConfig.themeColor.hue` / `fixed` |
+| Hero 主标题 | 思无定式，落字成痕。 | `siteConfig.banner.homeText.title` |
+| Hero 副标题 | 打字机轮播三句 | `siteConfig.banner.homeText.subtitle` |
+| 头像 | 自绘「澪」蓝底头像 | `public/assets/avatar-ling.png` + `profileConfig.avatar` |
+| 导航 | 主页 / 归档 / 关于（关于/友链）/ 更多（项目/时间线） | `navBarConfig.links` |
+| 公告 | 「此地收留无定式的思绪……」 | `announcementConfig` |
+| 页脚 | © 2026 澪音 + Astro/Mizuki 署名 | `src/FooterConfig.html` |
+| 音乐 | Meting 在线歌单 14164869977 | `musicPlayerConfig` |
+| 看板娘 | 已关闭 | `pioConfig.enable` |
+| 示例文章 | 3 篇中文文章 | `src/content/posts/` |
+
+> 主题自带的演示壁纸、文章封面、友链（Astro / Mizuki Docs）都是主题作者的示例素材，公开上线前建议换成自己的图片和链接。
+
+---
+
+## 2. 本地跑起来
+
+### 环境
+
+- **Node.js ≥ 20**（推荐 22 LTS；本机用 26 也能跑）
+- **pnpm 9.14.4**（主题的 `preinstall` 强制要求 pnpm，用 npm 会直接失败）
+
+```bash
+# 没有 pnpm 的话，二选一
+corepack enable
+# 或
+npm i -g pnpm@9.14.4
+```
+
+### 启动
+
+```bash
+cd mizuki-astro
+pnpm install
+pnpm dev            # http://localhost:4321
+```
+
+### 构建
+
+```bash
+pnpm build          # astro build + pagefind 搜索索引
+pnpm preview        # 本地预览构建产物
+```
+
+产物在 `dist/`。
+
+---
+
+## 3. 目录结构
+
+```text
+mizuki-astro/
+├─ src/
+│  ├─ config.ts            # ★ 全站配置（站名/导航/资料卡/公告/音乐/侧栏）
+│  ├─ FooterConfig.html    # 页脚 HTML
+│  ├─ content/
+│  │  ├─ posts/            # ★ 文章（Markdown）
+│  │  └─ spec/             # about / friends 等页面内容
+│  ├─ pages/               # 路由
+│  ├─ layouts/             # 布局（Hero 标题在这里）
+│  ├─ components/          # 组件（含 MusicPlayer.svelte）
+│  ├─ styles/              # 全局样式与 Tailwind
+│  └─ assets/images/       # 参与构建的图片
+├─ public/assets/          # 静态资源：壁纸、头像、音乐等
+├─ scripts/
+│  ├─ new-post.js          # 新建文章
+│  └─ import-thoughts.mjs  # ★ 旧站文稿迁移
+├─ astro.config.mjs        # 站点 URL、集成、Markdown 插件
+├─ package.json
+└─ pnpm-lock.yaml
+```
+
+---
+
+## 4. 改成你自己的
+
+### 4.1 基本信息
+
+打开 `src/config.ts`，从上往下改：
+
+- `siteConfig.title` / `subtitle` / `lang`
+- `siteConfig.themeColor.hue`：0 红、35 橙、120 绿、210 蓝、280 紫、345 粉
+- `siteConfig.navbarTitle.text`：左上角名字
+- `siteConfig.banner.homeText`：首屏大标题与打字机句子
+- `profileConfig`：头像、昵称、简介、社交链接
+- `announcementConfig`：公告
+- `footerConfig` 与 `src/FooterConfig.html`：备案号、版权
+
+### 4.2 换壁纸
+
+1. 把图片放进 `public/assets/desktop-banner/`（桌面）和 `public/assets/mobile-banner/`（移动端），格式建议 `.webp`，桌面 1920×1080、移动 1080×1920。
+2. 在 `siteConfig.banner.src` 里写路径数组。数组多于一张时自动轮播，间隔由 `banner.carousel.interval`（秒）控制；只想用一张就写一个元素并把 `carousel.enable` 设为 `false`。
+3. 首页主标题会压在图中央，建议选主体偏上或留白较多的图。
+
+### 4.3 写文章
+
+```bash
+pnpm new-post            # 按提示生成一篇
+# 或者直接在 src/content/posts/ 新建 .md
+```
+
+frontmatter 必填 `title`、`published`：
+
+```yaml
+---
+title: 文章标题
+published: 2026-11-28
+updated: 2026-11-29          # 可选
+description: 列表里显示的摘要
+image: /assets/desktop-banner/d2.webp   # 可选，文章封面
+tags: ["随笔", "建站"]
+category: 随笔
+pinned: false                # 置顶
+draft: false                 # true 则不出现在列表
+---
+```
+
+支持：`> [!NOTE]` 提示块、LaTeX 公式、Mermaid、代码高亮、`::github{repo="user/repo"}` 卡片、图片灯箱等。
+
+---
+
+## 5. 从旧站迁移「想法」
+
+旧站的 **账户 → 导出文稿** 会生成一个 `澪音文稿-日期.md`，格式是「`## 标题` + 日期 + `#标签` + 正文」。
+项目里带了针对这个格式的转换脚本：
+
+```bash
+# 1. 旧站导出文稿，拿到 md 文件
+# 2. 转换（会跳过时间胶囊未解锁的内容，图片占位符会被丢弃）
+node scripts/import-thoughts.mjs "C:\Users\Administrator\Downloads\澪音文稿-20261128-2130.md"
+
+# 可选参数
+node scripts/import-thoughts.mjs <文件> --category 随笔 --limit 50
+```
+
+生成的每篇文章会带上标题、日期、摘要、标签、分类，文件名形如 `2026-11-20-某句话-01.md`。
+转换后：
+
+```bash
+pnpm dev
+```
+
+逐篇检查，补封面图、合并太短的碎片即可。
+
+> 旧站的图片/视频没有随文稿导出，需要手动补；如果旧站还能打开，可以从浏览器的 IndexedDB 或备份 ZIP 里取原图。
+
+---
+
+## 6. 音乐播放器
+
+`src/config.ts`：
+
+```ts
+export const musicPlayerConfig: MusicPlayerConfig = {
+  enable: true,
+  mode: "meting",
+  meting_api: "https://api.injahow.cn/meting/?server=:server&type=:type&id=:id&auth=:auth&r=:r",
+  id: "14164869977",
+  server: "netease",
+  type: "playlist",
+  auth: "",
+};
+```
+
+- 主题自带的 `www.bilibili.uno` 接口在部分网络不可达，这里换成了实测可用的公益镜像；**它随时可能失效**，长期使用建议自建 Meting（Docker 一条命令）或换回官方接口。
+- 换歌单只改 `id`；`type` 支持 `playlist` / `song` / `album`。
+- 本地歌单：把 `mode` 改成 `"local"`，编辑 `src/components/widget/MusicPlayer.svelte` 顶部的 `localPlaylist` 数组（`url` 指向 `public/assets/music/` 下的文件）。
+- 版权：Meting 只解析平台试听链路，公开站点请勿用于商业播放。
+
+---
+
+## 7. 搜索
+
+构建时自动跑 Pagefind，索引在 `dist/pagefind/`。
+
+- 开发模式（`pnpm dev`）搜索可能为空，属正常——索引只在 `build` 后生成。
+- Pagefind 目前**不支持中文词干**，会提示 `Doesn't support stemming for zh-cn`，但中文整词搜索可用。
+
+---
+
+## 8. 部署
+
+构建命令统一为 `pnpm build`，输出目录 `dist`。
+
+### GitHub Pages（免费，仓库里已配好 workflow）
+
+项目已内置 `.github/workflows/deploy.yml`：推送到 `main` 后自动 `pnpm install → pnpm build → 上传 dist → 发布 Pages`，不需要本地构建，也不需要提交 `dist/`。
+
+**第 1 步：建仓库并推送**
+
+```bash
+cd mizuki-astro
+git init
+git add .
+git commit -m "init: 澪音 Mizuki blog"
+git branch -M main
+git remote add origin https://github.com/<你的用户名>/<仓库名>.git
+git push -u origin main
+```
+
+**第 2 步：开启 Pages**
+
+仓库 → **Settings → Pages → Build and deployment → Source** 选 **GitHub Actions**。
+（不用选 "Deploy from a branch"。）
+
+**第 3 步：按仓库类型选配置**
+
+| 仓库类型 | 地址形态 | 需要设置 |
+| --- | --- | --- |
+| **用户页**：仓库名必须是 `<用户名>.github.io` | `https://<用户名>.github.io/` | 什么都不用设，workflow 默认值即可 |
+| **项目页**：任意仓库名，如 `blog` | `https://<用户名>.github.io/blog/` | Settings → Secrets and variables → Actions → **Variables** 新增 `SITE_URL = https://<用户名>.github.io/blog`、`BASE_PATH = /blog` |
+
+> `BASE_PATH` 已经过实测：项目页构建后 `/blog/` 下的 CSS、壁纸、头像、Pagefind 搜索、RSS 全部正常。
+> 忘记设置 `BASE_PATH` 的表现是：首页能开，但图片/样式 404。
+
+**第 4 步：等待 Actions 跑完**
+
+Actions 标签页里看 `Deploy to GitHub Pages`，绿色对勾后访问上面的地址。
+之后每次 `git push` 都会自动重新发布。
+
+**自定义域名**：Settings → Pages → Custom domain 填域名，并在 DNS 加一条 CNAME 指向 `<用户名>.github.io`；勾选 Enforce HTTPS。此时把 `SITE_URL` 改成正式域名，`BASE_PATH` 改回 `/`（或删掉）。
+
+**这个方案的边界**
+
+- 仓库建议 < 1 GB、单文件 < 100 MB：本项目的壁纸素材约 50 MB，没问题；以后加图多要注意。
+- 国内访问 `*.github.io` 的速度不稳定，且无法备案；要稳定国内速度，还是用 Cloudflare Pages + 自有域名或国内对象存储。
+- GitHub Actions 对公开仓库免费，私有仓库有额度限制。
+- CI 里 `pnpm install` 会下载 Pagefind 的平台二进制，GitHub 网络正常，本地若失败见「常见问题」。
+
+### Cloudflare Pages（推荐，免费）
+
+1. 把项目推到 GitHub / Gitee。
+2. Cloudflare Dashboard → Workers & Pages → Create → Pages → 连接仓库。
+3. 构建设置：
+   - Framework preset：`Astro`
+   - Build command：`pnpm build`
+   - Build output directory：`dist`
+   - 环境变量：`SITE_URL = https://你的域名`、`NODE_VERSION = 22`
+4. 保存部署，绑定自定义域名。
+
+### Vercel / Netlify
+
+导入仓库即可，Astro 会被自动识别；记得设置 `SITE_URL`。
+仓库里已有 `vercel.json`，可直接用。
+
+### 对象存储 / 自己的服务器
+
+```bash
+pnpm build
+# 把 dist/ 整个目录上传到 COS / OSS / Nginx 站点目录
+```
+
+### 关于域名与备案
+
+- 用 Cloudflare Pages 的 `*.pages.dev` 域名：不需要备案，国内可访问但速度看线路。
+- 绑定**国内节点**（阿里云/腾讯云）必须 ICP 备案。
+- `SITE_URL` 一定要写正式域名，否则 RSS 和 sitemap 里的链接是占位地址。
+
+---
+
+## 9. 常见问题
+
+**`pnpm install` 报 `only-allow` / 让用 pnpm？**
+主题强制 pnpm。装好 pnpm 后重试；不要用 `npm install`。
+
+**改了 `src/config.ts` 页面没变？**
+重启 `pnpm dev`；生产环境要重新 `pnpm build`。
+
+**首页 404 / 文章链接 404？**
+路由默认带尾斜杠（`trailingSlash: "always"`）。用 `astro preview` 或静态托管访问，不要用会忽略目录 index 的简易服务器。
+
+**字体/图标加载慢？**
+主题自带字体在 `public/assets/font`，图标走 Iconify；国内网络慢可换成自托管字体，或减少图标集。
+
+**能加评论吗？**
+`commentConfig.enable = true`，填 Twikoo 的 `envId`（Vercel 一键部署 Twikoo），或在文章页接 Waline/Giscus。
+
+**旧站的功能（待办、倒数日、图谱）会搬过来吗？**
+不会。那些是本地工具，建议保留旧站；这个站只负责文章发布。
+
+---
+
+## 10. 给 AI 的提示词
+
+### 10.1 接手这个站（全局）
+
+```text
+这是一个 Astro 5 + Mizuki v6.1 的静态博客，位于 D:\AI_project\mizuki-astro。
+
+技术事实：
+- 内容用 Astro Content Collections：文章在 src/content/posts/*.md，schema 在 src/content/config.ts。
+- 全站配置集中在 src/config.ts（siteConfig / navBarConfig / profileConfig / banner / musicPlayerConfig / sidebarLayoutConfig）。
+- 样式：Tailwind + src/styles 下的全局 CSS；组件在 src/components，布局在 src/layouts。
+- 构建：pnpm build（astro build + pagefind），产物 dist/。
+- 站点域名来自环境变量 SITE_URL（astro.config.mjs）。
+
+约束：
+1. 不要改 dist/、node_modules/、.astro/（生成物）。
+2. 不要随意升级 Astro/Mizuki 版本；先说明影响再动 package.json。
+3. 新增页面放 src/pages，新增文章放 src/content/posts，不要改路由约定。
+4. 修改配置优先改 src/config.ts，不要在组件里硬编码个人信息。
+5. 改完必须跑 pnpm build 验证，并说明改了哪些文件、如何回滚。
+```
+
+### 10.2 新增一个页面
+
+```text
+在 Mizuki 站里新增页面：<页面名称>，路径 /<slug>/。
+
+要求：
+1. 参考 src/pages/about.astro 的结构：MainGridLayout + 卡片容器。
+2. 文案放在 src/content/spec/<slug>.md，通过 getEntry("spec", "<slug>") 读取。
+3. 在 navBarConfig.links 里加入口（图标用 material-symbols:*）。
+4. 需要新配置项时加到 src/config.ts 与 src/types/config.ts，保持类型完整。
+5. 跑 pnpm build，确认 200 且移动端无横向滚动。
+```
+
+### 10.3 换主题风格
+
+```text
+把站点主题从「浅蓝 Mizuki」改成 <风格>。
+
+只动这些层：
+1. src/config.ts 的 themeColor.hue（全局色相），必要时 fixed: true。
+2. src/styles/ 下的 CSS 变量与卡片圆角/阴影。
+3. src/layouts/MainGridLayout.astro 里 .banner-title / .banner-subtitle 的字体与阴影。
+4. 不要改结构、不要动 src/content。
+
+输出：改动的文件列表 + 桌面/移动截图 + 对比度检查（正文 ≥ 4.5:1）。
+```
+
+### 10.4 迁移与排错
+
+```text
+我有一份旧站导出的 Markdown（格式：## 标题 / *日期* / #标签 / 正文 / ---）。
+请用 scripts/import-thoughts.mjs 导入到 src/content/posts，然后：
+1. 检查生成的 frontmatter 是否符合 src/content/config.ts 的 schema。
+2. 列出标题重复、日期缺失、正文为空的文章。
+3. 给出合并/删改建议，但不要直接删除我的内容。
+```
+
+---
+
+## 11. 和旧单文件站的关系
+
+| | 旧站（桌面 index.html） | 本站（mizuki-astro） |
+| --- | --- | --- |
+| 形态 | 单文件本地应用 | Astro 静态博客 |
+| 数据 | 浏览器 IndexedDB | Markdown 文件 |
+| 功能 | 想法、待办、倒数日、番茄、图谱 | 文章、归档、分类、标签、搜索、RSS |
+| 部署 | 双击打开 | 静态托管 |
+| 适合 | 私人记录 | 对外发布 |
+
+建议：旧站继续当草稿箱，值得公开的内容定期导出、转换、发布到这里。
+
+---
+
+*框架 [Astro](https://astro.build/) · 主题 [Mizuki](https://github.com/matsuzaka-yuki/Mizuki) · 本文件由重构过程生成*
