@@ -11,7 +11,7 @@
   "themeHue": 210,
   "profileName": "澪音",
   "profileBio": "归于空寂，尚有余音。",
-  "avatar": "/assets/avatar-ling.png",
+  "avatar": "/assets/uploads/avatar-1795920427887.jpg",
   "announcementTitle": "公告",
   "announcementContent": "此地收留无定式的思绪与不肯散去的余音。慢慢写，慢慢看。",
   "bannerDesktop": [
@@ -22,7 +22,9 @@
     "/assets/desktop-banner/d5.webp",
     "/assets/desktop-banner/d6.webp",
     "/assets/desktop-banner/d7.webp",
-    "/assets/desktop-banner/d8.webp"
+    "/assets/desktop-banner/d8.webp",
+    "/assets/uploads/banner-1795920440480-微信图片_20261101123652_14_2.jpg",
+    "/assets/uploads/banner-1795920440498-微信图片_20261114190806_30_2.jpg"
   ],
   "bannerMobile": [
     "/assets/mobile-banner/m1.webp",
