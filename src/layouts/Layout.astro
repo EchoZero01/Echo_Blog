@@ -837,6 +837,18 @@ function initCarousel() {
 			return item.querySelector('.hidden.lg\\:block');
 		}
 	});
+
+	// 把 data-src 换成 src：轮播切到这一张时才真正加载图片（首屏只下第一张）
+	function ensureLoaded(item) {
+		if (!item) return;
+		item.querySelectorAll('img[data-src]').forEach((img) => {
+			const real = img.getAttribute('data-src');
+			if (real) {
+				img.setAttribute('src', real);
+				img.removeAttribute('data-src');
+			}
+		});
+	}
 	
 	// Check if carousel is disabled but we have multiple images - show random image
 	if (validItems.length > 1 && !siteConfig.banner.carousel?.enable) {
@@ -849,6 +861,7 @@ function initCarousel() {
 		// Show random valid image
 		const randomIndex = Math.floor(Math.random() * validItems.length);
 		const randomItem = validItems[randomIndex];
+		ensureLoaded(randomItem);
 		
 		randomItem.classList.add('opacity-100', 'scale-100');
 		randomItem.classList.remove('opacity-0', 'scale-110');
@@ -879,6 +892,7 @@ function initCarousel() {
 			
 			// 显示新图片
 			const nextItem = validItems[currentIndex];
+			ensureLoaded(nextItem);
 			nextItem.classList.add('opacity-100', 'scale-100');
 			nextItem.classList.remove('opacity-0', 'scale-110');
 		}
@@ -891,6 +905,7 @@ function initCarousel() {
 		
 		// 显示第一张有效图片
 		if (validItems.length > 0) {
+			ensureLoaded(validItems[0]);
 			validItems[0].classList.add('opacity-100', 'scale-100');
 			validItems[0].classList.remove('opacity-0', 'scale-110');
 		}

@@ -235,6 +235,7 @@ const transparentClass = shouldEnableTransparency
                                     position={siteConfig.banner.position}
                                     loading={index === 0 ? "eager" : "lazy"}
                                     fetchpriority={index === 0 ? "high" : "low"}
+                                    deferLoad={index !== 0}
                                 />
                             )}
                             <!-- Desktop: use desktop-specific images -->
@@ -246,6 +247,7 @@ const transparentClass = shouldEnableTransparency
                                     position={siteConfig.banner.position}
                                     loading={index === 0 ? "eager" : "lazy"}
                                     fetchpriority={index === 0 ? "high" : "low"}
+                                    deferLoad={index !== 0}
                                 />
                             )}
                         </li>

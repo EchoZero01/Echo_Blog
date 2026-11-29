@@ -1,5 +1,7 @@
-﻿---
+---
 import path from "node:path";
+import { Image } from "astro:assets";
+import { url } from "../../utils/url-utils";
 
 interface Props {
 	id?: string;
@@ -10,13 +12,25 @@ interface Props {
 	basePath?: string;
 	loading?: "lazy" | "eager";
 	fetchpriority?: "high" | "low" | "auto";
+	// 延后加载：src 先放 1x1 占位图，真实地址写进 data-src，
+	// 由轮播脚本在切到这一张时再换上，省掉首屏几百 KB
+	deferLoad?: boolean;
 }
 
-import { Image } from "astro:assets";
-import { url } from "../../utils/url-utils";
-
-const { id, src, alt, position = "center", basePath = "/", loading = "lazy", fetchpriority } = Astro.props;
+const {
+	id,
+	src,
+	alt,
+	position = "center",
+	basePath = "/",
+	loading = "lazy",
+	fetchpriority,
+	deferLoad = false,
+} = Astro.props;
 const className = Astro.props.class;
+
+const PLACEHOLDER =
+	"data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7";
 
 const isLocal = !(
 	src.startsWith("/") ||
@@ -34,7 +48,7 @@ if (isLocal) {
 	const files = import.meta.glob<ImageMetadata>("../../**", {
 		import: "default",
 	});
-	let normalizedPath = path
+	const normalizedPath = path
 		.normalize(path.join("../../", basePath, src))
 		.replace(/\\/g, "/");
 	const file = files[normalizedPath];
@@ -48,9 +62,29 @@ if (isLocal) {
 
 const imageClass = "w-full h-full object-cover";
 const imageStyle = `object-position: ${position}`;
+const resolvedSrc = isPublic ? url(src) : src;
 ---
+
 <div id={id} class:list={[className, 'overflow-hidden relative']}>
     <div class="transition absolute inset-0 dark:bg-black/10 bg-opacity-50 pointer-events-none"></div>
     {isLocal && img && <Image src={img} alt={alt || ""} class={imageClass} style={imageStyle} loading={loading} fetchpriority={fetchpriority}/>}
-    {!isLocal && <img src={isPublic ? url(src) : src} alt={alt || ""} class={imageClass} style={imageStyle} loading={loading} fetchpriority={fetchpriority}/>}
+    {!isLocal && (deferLoad ? (
+        <img
+            src={PLACEHOLDER}
+            data-src={resolvedSrc}
+            alt={alt || ""}
+            class={imageClass}
+            style={imageStyle}
+            loading="lazy"
+        />
+    ) : (
+        <img
+            src={resolvedSrc}
+            alt={alt || ""}
+            class={imageClass}
+            style={imageStyle}
+            loading={loading}
+            fetchpriority={fetchpriority}
+        />
+    ))}
 </div>
