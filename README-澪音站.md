@@ -81,7 +81,8 @@ mizuki-astro/
 ├─ public/assets/          # 静态资源：壁纸、头像、音乐等
 ├─ scripts/
 │  ├─ new-post.js          # 新建文章
-│  └─ import-thoughts.mjs  # ★ 旧站文稿迁移
+│  ├─ import-backup.mjs    # ★ 旧站 ZIP 备份迁移（含图片）
+│  └─ import-thoughts.mjs  # 旧站文稿迁移（纯文字）
 ├─ astro.config.mjs        # 站点 URL、集成、Markdown 插件
 ├─ package.json
 └─ pnpm-lock.yaml
@@ -136,30 +137,76 @@ draft: false                 # true 则不出现在列表
 
 ---
 
-## 5. 从旧站迁移「想法」
+## 5. 数据迁移：旧站 → 这个博客
 
-旧站的 **账户 → 导出文稿** 会生成一个 `澪音文稿-日期.md`，格式是「`## 标题` + 日期 + `#标签` + 正文」。
-项目里带了针对这个格式的转换脚本：
+旧站的数据存在浏览器 IndexedDB 里，和新站（Markdown 文件）是两套模型。迁移的本质是：**把旧站的文字/图片导出 → 转成 `src/content/posts/*.md` → git push**。
 
-```bash
-# 1. 旧站导出文稿，拿到 md 文件
-# 2. 转换（会跳过时间胶囊未解锁的内容，图片占位符会被丢弃）
+先说清楚边界：
+
+| 旧站数据 | 能否迁移 | 说明 |
+| --- | --- | --- |
+| 想法正文、标题、标签、链接 | ✅ 可以 | 两种方式都支持 |
+| 图片、视频 | ✅ 可以 | 仅「ZIP 全量备份」方式，文稿导出只有占位符 |
+| 置顶 | ✅ 可以 | 转成正文末尾提示，需手动设 `pinned: true` |
+| 时间胶囊未解锁内容 | ⏭ 跳过 | 解密前不导出 |
+| 待办、倒数日、番茄统计 | ❌ 不迁 | 属于本地工具，留在旧站 |
+| 想法关联（图谱）、评论 | ❌ 不迁 | 新站没有对应概念 |
+| 多账户 | ❌ 不迁 | 新站是单作者博客 |
+
+### 方式 A：ZIP 全量备份（推荐，含图片）
+
+1. 打开旧站（桌面 `index.html`），点左栏 **备份全部**，得到 `澪音全量备份-YYYYMMDD-HHMM.zip`。
+2. 右键解压到任意目录，例如 `D:\AI_project\backup-1129`。
+3. 运行导入脚本：
+
+```powershell
+cd D:\AI_project\mizuki-astro
+node scripts/import-backup.mjs "D:\AI_project\backup-1129"
+```
+
+脚本会：
+
+- 读取 `notes.json`，按 `createdAt` 生成文章，文件名形如 `2026-11-20-某句话-01.md`
+- 把 `media/` 里的图片/视频复制到 `public/assets/posts/<文件名>/`，并在正文末尾插入 `![](...)` 或 `<video>`
+- 跳过未解锁的时间胶囊
+- 保留标签、链接；链接以 Markdown 形式附在末尾
+
+可选参数：
+
+```powershell
+node scripts/import-backup.mjs "解压目录" --out src/content/posts --assets public/assets/posts --limit 50
+node scripts/import-backup.mjs "解压目录" --no-media   # 只导文字
+```
+
+### 方式 B：导出文稿（轻量，不含图片）
+
+旧站 **账户 → 导出文稿** 生成 `澪音文稿-日期.md`。
+
+> 注意：当前重构版把「文稿」按钮收进了隐藏区。要用这个方式，请打开备份的原始版 `index.backup-20261128.html`，或直接用方式 A。
+
+```powershell
 node scripts/import-thoughts.mjs "C:\Users\Administrator\Downloads\澪音文稿-20261128-2130.md"
-
-# 可选参数
-node scripts/import-thoughts.mjs <文件> --category 随笔 --limit 50
+# 可选：--category 随笔 --limit 50
 ```
 
-生成的每篇文章会带上标题、日期、摘要、标签、分类，文件名形如 `2026-11-20-某句话-01.md`。
-转换后：
+### 迁移后检查
 
-```bash
-pnpm dev
+```powershell
+pnpm dev      # http://localhost:4321
 ```
 
-逐篇检查，补封面图、合并太短的碎片即可。
+1. 打开 `/archive/` 看有没有重复标题、空正文、明显断掉的碎片；
+2. 太短的几条可以合并成一篇「想法碎片」；
+3. 想给文章加封面：在 frontmatter 写 `image: /assets/posts/.../xxx.png`（或主题壁纸路径）；
+4. 确认无误后发布：
 
-> 旧站的图片/视频没有随文稿导出，需要手动补；如果旧站还能打开，可以从浏览器的 IndexedDB 或备份 ZIP 里取原图。
+```powershell
+git add .
+git commit -m "content: 迁移旧站想法"
+git push
+```
+
+GitHub Actions 会在 1–2 分钟内自动构建并上线。
 
 ---
 
