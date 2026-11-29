@@ -67,6 +67,7 @@
           <label>主题色相（0–360）<input id="s-themeHue" class="input" type="number" min="0" max="360"></label>
           <label>资料卡昵称<input id="s-profileName" class="input"></label>
           <label>资料卡简介<input id="s-profileBio" class="input"></label>
+          <label>站点开始日期（统计运行天数）<input id="s-siteStartDate" class="input" type="date"></label>
         </div>
 
         <label>首页大标题<input id="s-heroTitle" class="input"></label>
@@ -88,7 +89,32 @@
             </select>
           </label>
         </div>
-        <label class="wide">Meting API<textarea id="s-musicApi" class="input" rows="2"></textarea></label>
+        <label class="wide">Meting API<textarea id="s-musicApi" class="input" rows="2"></textarea>
+      </div>
+
+      <div class="card">
+        <div class="card-head">
+          <div>
+            <h2>社交链接</h2>
+            <p class="muted">显示在资料卡下方的小图标。图标名用 Iconify 格式；可用图标集：<code>fa6-brands</code>、<code>simple-icons</code>、<code>material-symbols</code>、<code>mdi</code>、<code>fa6-solid</code>。</p>
+          </div>
+          <button class="btn small" type="button" id="addSocial">＋ 添加一条</button>
+        </div>
+
+        <div id="socialLinks" class="social-list"></div>
+
+        <div class="preset-row">
+          <span class="muted">快捷添加：</span>
+          <button class="chip" type="button" data-preset="github">GitHub</button>
+          <button class="chip" type="button" data-preset="bilibili">B 站</button>
+          <button class="chip" type="button" data-preset="netease">网易云</button>
+          <button class="chip" type="button" data-preset="mail">邮箱</button>
+          <button class="chip" type="button" data-preset="x">X / 推特</button>
+          <button class="chip" type="button" data-preset="zhihu">知乎</button>
+          <button class="chip" type="button" data-preset="rss">RSS</button>
+          <button class="chip" type="button" data-preset="about">关于本站</button>
+        </div>
+        <p class="muted">站内链接（以 <code>/</code> 开头，如 <code>/about/</code>）不会新开标签页；<code>http</code> 开头的会新开。</p>
       </div>
     </section>
 
@@ -119,7 +145,7 @@
         <div class="banners" id="bannerDesktop"></div>
         <input type="file" id="bannerFile" accept="image/*" multiple hidden>
         <button class="btn" id="pickBanner">上传壁纸（可多选）</button>
-        <p class="muted">建议 1920×1080 的 WebP/JPG；多张会自动轮播。</p>
+        <p class="muted">建议 1920×1080 的 WebP/JPG；多张会自动轮播。只留一张就是固定壁纸。</p>
       </div>
 
       <div class="card">
@@ -127,7 +153,7 @@
         <div class="banners" id="bannerMobile"></div>
         <input type="file" id="bannerMFile" accept="image/*" multiple hidden>
         <button class="btn" id="pickBannerM">上传手机壁纸</button>
-        <p class="muted">建议 1080×1920 的竖图。</p>
+        <p class="muted">建议 1080×1920 的竖图；不设置则沿用桌面壁纸。</p>
       </div>
     </section>
 

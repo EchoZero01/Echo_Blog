@@ -4,6 +4,7 @@ export type SiteConfig = {
 	title: string;
 	subtitle: string;
 	keywords?: string[]; // 站点关键词，用于生成 <meta name="keywords">
+	siteStartDate?: string; // 站点开始运行日期（YYYY-MM-DD），供「站点统计」组件计算运行天数
 
 	lang:
 		| "en"
@@ -241,6 +242,8 @@ export type WidgetComponentType =
 	| "tags"
 	| "toc"
 	| "music-player"
+	| "site-stats" // 站点统计组件
+	| "calendar" // 日历组件
 	| "pio" // 添加 pio 组件类型
 	| "custom";
 

@@ -11,6 +11,24 @@
   "themeHue": 210,
   "profileName": "澪音",
   "profileBio": "归于空寂，尚有余音。",
+  "socialLinks": [
+    {
+      "name": "RSS",
+      "icon": "material-symbols:rss-feed",
+      "url": "/rss.xml"
+    },
+    {
+      "name": "友链",
+      "icon": "material-symbols:link",
+      "url": "/friends/"
+    },
+    {
+      "name": "关于",
+      "icon": "material-symbols:info",
+      "url": "/about/"
+    }
+  ],
+  "siteStartDate": "2026-09-27",
   "avatar": "/assets/uploads/avatar-1795920427887.jpg",
   "announcementTitle": "公告",
   "announcementContent": "此地收留无定式的思绪与不肯散去的余音。慢慢写，慢慢看。",

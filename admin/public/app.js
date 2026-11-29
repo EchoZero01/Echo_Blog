@@ -46,10 +46,17 @@ function esc(s) {
 $("#nav").addEventListener("click", (e) => {
   const btn = e.target.closest("button[data-tab]");
   if (!btn) return;
-  $$("#nav button").forEach((b) => b.classList.toggle("on", b === btn));
-  $$(".tab").forEach((t) => t.classList.toggle("on", t.id === "tab-" + btn.dataset.tab));
-  if (btn.dataset.tab === "publish") loadStatus();
+  activateTab(btn.dataset.tab);
 });
+
+function activateTab(name) {
+  const btn = $(`#nav button[data-tab="${name}"]`);
+  if (!btn) return;
+  $$("#nav button").forEach((b) => b.classList.toggle("on", b === btn));
+  $$(".tab").forEach((t) => t.classList.toggle("on", t.id === "tab-" + name));
+  if (name === "publish") loadStatus();
+  history.replaceState(null, "", "#" + name);
+}
 
 /* ---------------- 文章 ---------------- */
 
@@ -236,6 +243,7 @@ function fillSettings(s) {
   $("#s-themeHue").value = s.themeHue ?? 210;
   $("#s-profileName").value = s.profileName || "";
   $("#s-profileBio").value = s.profileBio || "";
+  $("#s-siteStartDate").value = String(s.siteStartDate || "").slice(0, 10);
   $("#s-heroTitle").value = s.heroTitle || "";
   $("#s-heroSubtitles").value = (s.heroSubtitles || []).join("\n");
   $("#s-announcementTitle").value = s.announcementTitle || "";
@@ -246,6 +254,7 @@ function fillSettings(s) {
   $("#s-musicServer").value = m.server || "netease";
   $("#s-musicApi").value = m.meting_api || "";
   renderBanners();
+  renderSocialLinks(s.socialLinks);
   $("#avatarPreview").src = s.avatar || "";
 }
 
@@ -259,6 +268,7 @@ function collectSettings() {
     themeHue: Number($("#s-themeHue").value) || 0,
     profileName: $("#s-profileName").value.trim(),
     profileBio: $("#s-profileBio").value.trim(),
+    siteStartDate: $("#s-siteStartDate").value || "",
     heroTitle: $("#s-heroTitle").value.trim(),
     heroSubtitles: $("#s-heroSubtitles").value.split("\n").map((x) => x.trim()).filter(Boolean),
     announcementTitle: $("#s-announcementTitle").value.trim(),
@@ -270,6 +280,7 @@ function collectSettings() {
       server: $("#s-musicServer").value,
       meting_api: $("#s-musicApi").value.trim(),
     },
+    socialLinks: collectSocialLinks(),
   };
 }
 
@@ -279,6 +290,125 @@ async function saveSettings(patch) {
   state.settings = res.settings;
   return res.settings;
 }
+
+/* ---------------- 社交链接 ---------------- */
+
+const SOCIAL_PRESETS = {
+  github: { name: "GitHub", icon: "fa6-brands:github", url: "https://github.com/EchoZero01" },
+  bilibili: { name: "B 站", icon: "fa6-brands:bilibili", url: "https://space.bilibili.com/" },
+  netease: { name: "网易云", icon: "fa6-brands:netease-cloud-music", url: "https://music.163.com/" },
+  mail: { name: "邮箱", icon: "material-symbols:mail-outline-rounded", url: "mailto:hello@example.com" },
+  x: { name: "X", icon: "fa6-brands:x-twitter", url: "https://x.com/" },
+  zhihu: { name: "知乎", icon: "simple-icons:zhihu", url: "https://www.zhihu.com/" },
+  rss: { name: "RSS", icon: "material-symbols:rss-feed", url: "/rss.xml" },
+  about: { name: "关于", icon: "material-symbols:info", url: "/about/" },
+};
+
+// Iconify 的公开预览接口，仅用于后台预览，不影响构建
+function iconPreviewUrl(icon) {
+  const name = String(icon || "").trim();
+  if (!/^[a-z0-9-]+:[a-z0-9-]+$/i.test(name)) return "";
+  return `https://api.iconify.design/${name.replace(":", "/")}.svg`;
+}
+
+function createSocialRow(item = {}) {
+  const row = document.createElement("div");
+  row.className = "social-row";
+  row.innerHTML = `
+    <span class="social-icon"><img alt="" hidden></span>
+    <input class="input" data-k="icon" placeholder="图标名，如 fa6-brands:github">
+    <input class="input" data-k="name" placeholder="名称，如 GitHub">
+    <input class="input" data-k="url" placeholder="链接，站内用 /about/">
+    <button class="btn small danger" type="button" data-rm title="删除这条">×</button>`;
+  row.querySelector('[data-k="icon"]').value = item.icon || "";
+  row.querySelector('[data-k="name"]').value = item.name || "";
+  row.querySelector('[data-k="url"]').value = item.url || "";
+  return row;
+}
+
+function refreshSocialPreview(row) {
+  const img = row.querySelector(".social-icon img");
+  const value = row.querySelector('[data-k="icon"]').value.trim();
+  const src = iconPreviewUrl(value);
+  if (!src) {
+    img.hidden = true;
+    img.removeAttribute("src");
+    return;
+  }
+  img.hidden = false;
+  img.onerror = () => {
+    img.hidden = true;
+  };
+  img.src = src;
+}
+
+function renderSocialLinks(list) {
+  const host = $("#socialLinks");
+  host.innerHTML = "";
+  const items = Array.isArray(list) ? list : [];
+  if (!items.length) {
+    host.innerHTML = '<p class="muted social-empty">还没有社交链接，点右上角「添加一条」，或用下面的快捷按钮。</p>';
+    return;
+  }
+  items.forEach((item) => {
+    const row = createSocialRow(item);
+    host.appendChild(row);
+    refreshSocialPreview(row);
+  });
+}
+
+function collectSocialLinks() {
+  return $$("#socialLinks .social-row")
+    .map((row) => ({
+      icon: row.querySelector('[data-k="icon"]').value.trim(),
+      name: row.querySelector('[data-k="name"]').value.trim(),
+      url: row.querySelector('[data-k="url"]').value.trim(),
+    }))
+    .filter((item) => item.url || item.name)
+    .map((item) => ({
+      name: item.name || item.url,
+      icon: item.icon || "material-symbols:link",
+      url: item.url || "#",
+    }));
+}
+
+$("#addSocial").addEventListener("click", () => {
+  const host = $("#socialLinks");
+  const empty = host.querySelector(".social-empty");
+  if (empty) empty.remove();
+  const row = createSocialRow();
+  host.appendChild(row);
+  row.querySelector('[data-k="icon"]').focus();
+});
+
+$("#socialLinks").addEventListener("input", (e) => {
+  const row = e.target.closest(".social-row");
+  if (row && e.target.matches('[data-k="icon"]')) refreshSocialPreview(row);
+});
+
+$("#socialLinks").addEventListener("click", (e) => {
+  const rm = e.target.closest("[data-rm]");
+  if (!rm) return;
+  rm.closest(".social-row").remove();
+  if (!$("#socialLinks").querySelector(".social-row")) {
+    $("#socialLinks").innerHTML = '<p class="muted social-empty">还没有社交链接，点右上角「添加一条」，或用下面的快捷按钮。</p>';
+  }
+});
+
+$$(".preset-row [data-preset]").forEach((btn) => {
+  btn.addEventListener("click", () => {
+    const preset = SOCIAL_PRESETS[btn.dataset.preset];
+    if (!preset) return;
+    const host = $("#socialLinks");
+    const empty = host.querySelector(".social-empty");
+    if (empty) empty.remove();
+    const row = createSocialRow(preset);
+    host.appendChild(row);
+    refreshSocialPreview(row);
+    toast(`已添加「${preset.name}」，记得改成你自己的地址`);
+    host.lastElementChild.querySelector('[data-k="url"]').focus();
+  });
+});
 
 $("#saveSite").addEventListener("click", async () => {
   try {
@@ -423,4 +553,7 @@ $("#publish").addEventListener("click", async () => {
   } catch (e) {
     toast(e.message, "error");
   }
+  // 支持直接打开某个标签页，例如 http://127.0.0.1:4173/#site
+  const tab = (location.hash || "").replace("#", "");
+  if (tab) activateTab(tab);
 })();

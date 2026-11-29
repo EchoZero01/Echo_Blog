@@ -646,3 +646,15 @@ html {
 }
 .media-card--netease .mc-cover { background: linear-gradient(135deg, #d81e06, #ff6b6b); }
 .media-card--bili .mc-thumb { background: linear-gradient(135deg, #00a1d6, #5ac8fa); }
+
+/* 从旧站迁移过来的视频：卡片化，避免裸 <video> 撑破版心 */
+.post-video {
+  display: block;
+  width: 100%;
+  max-height: 70vh;
+  margin: 1rem 0;
+  border-radius: 0.9rem;
+  background: #000;
+  box-shadow: 0 10px 30px -18px rgba(0, 0, 0, 0.55);
+}
+

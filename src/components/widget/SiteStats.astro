@@ -1,0 +1,230 @@
+---
+import { Icon } from "astro-icon/components";
+import { getCollection } from "astro:content";
+import { siteConfig } from "../../config";
+import WidgetLayout from "./WidgetLayout.astro";
+
+interface Props {
+	class?: string;
+	style?: string;
+}
+const { class: className, style } = Astro.props;
+
+// 与文章列表保持一致的可见性规则：生产环境过滤草稿
+const posts = await getCollection(
+	"posts",
+	({ data }) => !import.meta.env.PROD || data.draft !== true,
+);
+
+const categorySet = new Set<string>();
+const tagSet = new Set<string>();
+let charCount = 0;
+let lastUpdated = 0;
+let earliest = Number.POSITIVE_INFINITY;
+
+for (const post of posts) {
+	const { data } = post;
+
+	if (data.category) categorySet.add(String(data.category).trim());
+	for (const tag of data.tags ?? []) {
+		if (tag) tagSet.add(String(tag).trim());
+	}
+
+	// 粗略统计正文字数：先去掉代码块、图片、链接、HTML 与常见 Markdown 符号
+	const plain = String(post.body ?? "")
+		.replace(/```[\s\S]*?```/g, "")
+		.replace(/!\[[^\]]*\]\([^)]*\)/g, "")
+		.replace(/\[[^\]]*\]\([^)]*\)/g, "")
+		.replace(/<[^>]+>/g, "")
+		.replace(/[#>*_`~|]/g, "")
+		.replace(/\s+/g, "");
+	charCount += plain.length;
+
+	const created = new Date(data.published).getTime();
+	if (Number.isFinite(created) && created < earliest) earliest = created;
+
+	const stamp = new Date(data.updated ?? data.published).getTime();
+	if (Number.isFinite(stamp) && stamp > lastUpdated) lastUpdated = stamp;
+}
+
+// 站点开始日期：优先读 siteConfig.siteStartDate，否则取最早一篇文章
+const fallbackStart = Number.isFinite(earliest) ? earliest : Date.now();
+const startDate = siteConfig.siteStartDate
+	? new Date(`${siteConfig.siteStartDate}T00:00:00`)
+	: new Date(fallbackStart);
+const startStamp = Number.isFinite(startDate.getTime())
+	? startDate.getTime()
+	: fallbackStart;
+const runDays = Math.max(
+	1,
+	Math.floor((Date.now() - startStamp) / 86400000) + 1,
+);
+
+const fmt = new Intl.NumberFormat("zh-CN");
+const prettyNumber = (value: number) => {
+	if (value >= 10000) {
+		return `${(value / 10000).toFixed(value >= 100000 ? 0 : 1)}万`;
+	}
+	return fmt.format(value);
+};
+
+const pad = (value: number) => String(value).padStart(2, "0");
+const lastUpdatedDate = lastUpdated ? new Date(lastUpdated) : null;
+const lastUpdatedShort = lastUpdatedDate
+	? `${pad(lastUpdatedDate.getMonth() + 1)}-${pad(lastUpdatedDate.getDate())}`
+	: "—";
+const lastUpdatedFull = lastUpdatedDate
+	? `${lastUpdatedDate.getFullYear()}-${pad(lastUpdatedDate.getMonth() + 1)}-${pad(lastUpdatedDate.getDate())}`
+	: "暂无文章";
+
+const stats = [
+	{
+		key: "posts",
+		icon: "material-symbols:article-outline-rounded",
+		value: posts.length,
+		display: fmt.format(posts.length),
+		label: "文章",
+		title: `已发布 ${posts.length} 篇文章`,
+	},
+	{
+		key: "categories",
+		icon: "material-symbols:folder-open-rounded",
+		value: categorySet.size,
+		display: fmt.format(categorySet.size),
+		label: "分类",
+		title: `${categorySet.size} 个分类`,
+	},
+	{
+		key: "tags",
+		icon: "material-symbols:tag-rounded",
+		value: tagSet.size,
+		display: fmt.format(tagSet.size),
+		label: "标签",
+		title: `${tagSet.size} 个标签`,
+	},
+	{
+		key: "chars",
+		icon: "material-symbols:edit-note-rounded",
+		value: charCount,
+		display: prettyNumber(charCount),
+		label: "字数",
+		title: `正文约 ${fmt.format(charCount)} 字`,
+	},
+	{
+		key: "days",
+		icon: "material-symbols:calendar-month-rounded",
+		value: runDays,
+		display: fmt.format(runDays),
+		label: "运行天数",
+		title: `自 ${startDate.toISOString().slice(0, 10)} 起`,
+	},
+	{
+		key: "updated",
+		icon: "material-symbols:update-rounded",
+		value: null,
+		display: lastUpdatedShort,
+		label: "最后更新",
+		title: lastUpdatedFull,
+	},
+];
+---
+
+<WidgetLayout name="站点统计" id="site-stats" class={className} style={style}>
+	<div class="grid grid-cols-2 gap-2 pb-1">
+		{stats.map((stat) => (
+			<div class="site-stat group" title={stat.title}>
+				<Icon
+					name={stat.icon}
+					class="text-[1.05rem] text-[var(--primary)] transition-transform duration-300 group-hover:scale-110"
+				/>
+				<span
+					class:list={[
+						"site-stat-value",
+						stat.key === "updated" && "!text-sm tracking-tight",
+					]}
+					data-count={stat.value ?? undefined}
+				>
+					{stat.display}
+				</span>
+				<span class="site-stat-label">{stat.label}</span>
+			</div>
+		))}
+	</div>
+	<p class="mt-2 mb-1 text-center text-[11px] leading-relaxed text-[var(--content-meta)]">
+		数据随文章自动更新
+	</p>
+</WidgetLayout>
+
+<style>
+	.site-stat {
+		display: flex;
+		flex-direction: column;
+		align-items: center;
+		justify-content: center;
+		gap: 0.15rem;
+		padding: 0.55rem 0.35rem 0.5rem;
+		border-radius: 0.85rem;
+		background: var(--btn-regular-bg);
+		transition:
+			background-color 0.25s ease,
+			transform 0.25s ease;
+	}
+
+	.site-stat:hover {
+		background: var(--btn-regular-bg-hover);
+		transform: translateY(-1px);
+	}
+
+	.site-stat-value {
+		font-size: 1.05rem;
+		font-weight: 700;
+		line-height: 1.15;
+		font-variant-numeric: tabular-nums;
+		color: var(--primary);
+	}
+
+	.site-stat-label {
+		font-size: 0.6875rem;
+		line-height: 1.2;
+		color: var(--content-meta);
+	}
+</style>
+
+<script is:inline>
+	function animateSiteStats() {
+		const reduceMotion = window.matchMedia(
+			"(prefers-reduced-motion: reduce)",
+		).matches;
+		document.querySelectorAll("[data-count]").forEach((el) => {
+			const target = Number(el.getAttribute("data-count"));
+			const finalText = el.textContent || "";
+			if (reduceMotion || !Number.isFinite(target) || target <= 0) return;
+			if (el.dataset.counted === "1") return;
+			el.dataset.counted = "1";
+
+			const duration = 700;
+			const start = performance.now();
+			const step = (now) => {
+				const progress = Math.min(1, (now - start) / duration);
+				const eased = 1 - Math.pow(1 - progress, 3);
+				const value = Math.round(target * eased);
+				el.textContent =
+					target >= 10000
+						? `${(value / 10000).toFixed(value >= 100000 ? 0 : 1)}万`
+						: value.toLocaleString("zh-CN");
+				if (progress < 1) requestAnimationFrame(step);
+				else el.textContent = finalText;
+			};
+			requestAnimationFrame(step);
+		});
+	}
+
+	window.__lingyinSiteStats = window.__lingyinSiteStats || animateSiteStats;
+	window.__lingyinSiteStats();
+	if (!window.__lingyinSiteStatsHooked) {
+		window.__lingyinSiteStatsHooked = true;
+		document.addEventListener("swup:contentReplaced", () =>
+			window.__lingyinSiteStats(),
+		);
+	}
+</script>

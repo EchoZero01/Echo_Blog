@@ -6,10 +6,12 @@ import type { WidgetComponentConfig } from "../../types/config";
 // 动态导入所有可能的组件
 import Profile from "./Profile.astro";
 import Announcement from "./Announcement.astro";
+import Calendar from "./Calendar.astro";
 import Categories from "./Categories.astro";
 import Tags from "./Tags.astro";
 import TOC from "./TOC.astro";
 import MusicPlayer from "./MusicPlayer.svelte";
+import SiteStats from "./SiteStats.astro";
 
 interface Props {
 	class?: string;
@@ -31,6 +33,8 @@ const componentMap = {
 	tags: Tags,
 	toc: TOC,
 	"music-player": MusicPlayer,
+	"site-stats": SiteStats,
+	calendar: Calendar,
 	...customComponents, // 合并自定义组件
 };
 

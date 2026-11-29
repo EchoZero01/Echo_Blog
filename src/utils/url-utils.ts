@@ -40,5 +40,18 @@ export function getDir(path: string): string {
 }
 
 export function url(path: string) {
-	return joinUrl("", import.meta.env.BASE_URL, path);
+	const value = String(path ?? "");
+	const base = import.meta.env.BASE_URL || "/";
+
+	// 外链 / 协议相对 / 锚点 原样返回
+	if (value.startsWith("//") || value.startsWith("#")) return value;
+	if (/^[a-z][a-z0-9+.-]*:/i.test(value)) return value;
+
+	// 已经带了 base 的路径不要重复拼接（/Echo_Blog/ 部署时尤其重要）
+	const trimmedBase = base.replace(/\/$/, "");
+	if (trimmedBase && (value === trimmedBase || value.startsWith(`${trimmedBase}/`))) {
+		return value;
+	}
+
+	return joinUrl("", base, value);
 }

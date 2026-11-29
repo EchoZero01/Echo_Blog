@@ -136,6 +136,28 @@ label .input { margin-top: 6px; }
   border: none; background: rgba(0, 0, 0, 0.55); color: #fff; cursor: pointer; line-height: 1;
 }
 
+/* 社交链接 */
+.card-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 14px; margin-bottom: 14px; flex-wrap: wrap; }
+.card-head h2 { margin: 0 0 4px; }
+.card-head p { margin: 0; max-width: 620px; }
+.social-list { display: flex; flex-direction: column; gap: 8px; }
+.social-row {
+  display: grid; grid-template-columns: 34px 1.15fr 0.75fr 1.4fr 34px;
+  gap: 8px; align-items: center;
+}
+.social-icon {
+  width: 34px; height: 34px; border-radius: 10px; display: grid; place-items: center;
+  background: var(--accent-soft); border: 1px solid var(--line);
+}
+.social-icon img { width: 18px; height: 18px; display: block; }
+.social-empty { margin: 2px 0 12px; }
+.preset-row { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; margin-top: 14px; }
+.chip {
+  border: 1px solid var(--line); background: #fff; color: var(--ink-2);
+  border-radius: 999px; padding: 4px 12px; font-size: 12px; cursor: pointer;
+}
+.chip:hover { border-color: var(--accent); color: var(--accent); background: var(--accent-soft); }
+
 /* 发布 */
 .git-status { font-size: 13px; color: var(--ink-2); }
 .git-status .files { margin: 8px 0 0; padding-left: 18px; font-size: 12px; color: var(--ink-3); max-height: 160px; overflow: auto; }
@@ -177,6 +199,8 @@ label .input { margin-top: 6px; }
   .side-foot { display: none; }
   .main { padding: 18px 14px 50px; }
   .grid2 { grid-template-columns: 1fr; }
+  .social-row { grid-template-columns: 1fr 34px; }
+  .social-icon { display: none; }
   .page-head { align-items: flex-start; }
 }
 .btn, .actions .btn { white-space: nowrap; }

@@ -24,6 +24,7 @@ import {
 	BiliCardComponent,
 	NeteaseCardComponent,
 } from "./src/plugins/rehype-component-media-card.mjs";
+import { rehypeBasePath } from "./src/plugins/rehype-base-path.mjs";
 import { rehypeMermaid } from "./src/plugins/rehype-mermaid.mjs";
 import { parseDirectiveNode } from "./src/plugins/remark-directive-rehype.js";
 import { remarkExcerpt } from "./src/plugins/remark-excerpt.js";
@@ -150,6 +151,8 @@ export default defineConfig({
 					},
 				},
 			],
+			// 迁移内容的根路径资源（/assets/...）自动补 base，兼容 GitHub Pages 项目站
+			[rehypeBasePath, { base: process.env.BASE_PATH || "/" }],
 			[
 				rehypeAutolinkHeadings,
 				{

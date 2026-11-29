@@ -26,6 +26,8 @@ const SITE_LANG = "zh_CN"; // 语言代码，例如：'en', 'zh_CN', 'ja' 等。
 export const siteConfig: SiteConfig = {
 	title: SETTINGS.title || "澪音",
 	subtitle: SETTINGS.subtitle || "EchoZero 的想法档案馆",
+	// 「站点统计」组件用它计算运行天数；留空则自动取最早一篇文章的日期
+	siteStartDate: SETTINGS.siteStartDate || "",
 
 	lang: SITE_LANG,
 
@@ -212,6 +214,25 @@ export const fullscreenWallpaperConfig: FullscreenWallpaperConfig = {
 	blur: 1, // 背景模糊程度
 };
 
+// 站内链接补 base：GitHub Pages 项目站部署在 /Echo_Blog/ 下，写死 /about/ 会 404
+const BASE_URL = import.meta.env.BASE_URL || "/";
+const withBase = (value: string) => {
+	const link = String(value || "");
+	if (!link.startsWith("/") || link.startsWith("//")) return link;
+	const base = BASE_URL.replace(/\/$/, "");
+	if (!base || link === base || link.startsWith(`${base}/`)) return link;
+	return `${base}${link}`;
+};
+
+// 递归给导航链接补 base（含下拉子项）
+const withBaseLink = (link: any): any => ({
+	...link,
+	url: withBase(link?.url ?? "/"),
+	...(Array.isArray(link?.children)
+		? { children: link.children.map((child: any) => withBaseLink(child)) }
+		: {}),
+});
+
 export const navBarConfig: NavBarConfig = {
 	links: [
 		LinkPreset.Home,
@@ -239,8 +260,37 @@ export const navBarConfig: NavBarConfig = {
 				},
 			],
 		},
-	],
+	].map(withBaseLink) as NavBarConfig["links"],
 };
+
+const DEFAULT_PROFILE_LINKS: ProfileConfig["links"] = [
+	{
+		name: "RSS",
+		icon: "material-symbols:rss-feed",
+		url: withBase("/rss.xml"),
+	},
+	{
+		name: "友链",
+		icon: "material-symbols:link",
+		url: withBase("/friends/"),
+	},
+	{
+		name: "关于",
+		icon: "material-symbols:info",
+		url: withBase("/about/"),
+	},
+];
+
+// 社交链接：在「博客管家 → 站点设置 → 社交链接」里维护，写入 site-settings.json
+const SOCIAL_LINKS: ProfileConfig["links"] = Array.isArray(SETTINGS.socialLinks)
+	? SETTINGS.socialLinks
+			.filter((item: any) => item && (item.url || item.name))
+			.map((item: any) => ({
+				name: String(item.name || item.url || "链接").trim(),
+				icon: String(item.icon || "material-symbols:link").trim(),
+				url: withBase(String(item.url || "#").trim()),
+			}))
+	: [];
 
 export const profileConfig: ProfileConfig = {
 	avatar: SETTINGS.avatar || "/assets/avatar-ling.png", // 相对于 /src 目录。如果以 '/' 开头，则相对于 /public 目录
@@ -250,23 +300,7 @@ export const profileConfig: ProfileConfig = {
 		enable: true, // 启用个人简介打字机效果
 		speed: 80, // 打字速度（毫秒）
 	},
-	links: [
-		{
-			name: "RSS",
-			icon: "material-symbols:rss-feed",
-			url: "/rss.xml",
-		},
-		{
-			name: "友链",
-			icon: "material-symbols:link",
-			url: "/friends/",
-		},
-		{
-			name: "关于",
-			icon: "material-symbols:info",
-			url: "/about/",
-		},
-	],
+	links: SOCIAL_LINKS.length > 0 ? SOCIAL_LINKS : DEFAULT_PROFILE_LINKS,
 };
 
 export const licenseConfig: LicenseConfig = {
@@ -403,6 +437,24 @@ export const sidebarLayoutConfig: SidebarLayoutConfig = {
 				// 折叠阈值：当标签数量超过20个时自动折叠
 				collapseThreshold: 20,
 			},
+		},
+		{
+			// 组件类型：站点统计（文章/分类/标签/字数/运行天数/最后更新）
+			type: "site-stats",
+			enable: true,
+			order: 6,
+			position: "sticky",
+			class: "onload-animation",
+			animationDelay: 300,
+		},
+		{
+			// 组件类型：日历（高亮有文章的日子，可翻月）
+			type: "calendar",
+			enable: true,
+			order: 7,
+			position: "sticky",
+			class: "onload-animation",
+			animationDelay: 350,
 		},
 	],
 

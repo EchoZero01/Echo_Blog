@@ -309,12 +309,27 @@ async function api(req, res, url) {
 			"bannerDesktop",
 			"bannerMobile",
 			"music",
+			"socialLinks",
+			"siteStartDate",
 		];
 		const next = { ...current };
 		for (const key of allowed) {
 			if (body[key] !== undefined) next[key] = body[key];
 		}
 		next.themeHue = Math.max(0, Math.min(360, Number(next.themeHue) || 0));
+		// 社交链接做一次清洗：只保留 name / icon / url 三个字段
+		if (Array.isArray(next.socialLinks)) {
+			next.socialLinks = next.socialLinks
+				.map((item) => ({
+					name: String(item?.name || "").trim(),
+					icon: String(item?.icon || "material-symbols:link").trim(),
+					url: String(item?.url || "").trim(),
+				}))
+				.filter((item) => item.url || item.name);
+		} else {
+			next.socialLinks = [];
+		}
+		if (typeof next.siteStartDate !== "string") next.siteStartDate = "";
 		fs.writeFileSync(SETTINGS_FILE, JSON.stringify(next, null, 2) + "\n", "utf8");
 		return sendJson(res, 200, { ok: true, settings: next });
 	}

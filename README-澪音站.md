@@ -103,7 +103,7 @@ mizuki-astro/
 | 页面 | 能做什么 |
 | --- | --- |
 | **文章** | 列表、搜索、新建、编辑、删除；支持封面图上传、草稿、置顶；删除的文章进 `admin/trash/`，可手动找回 |
-| **站点设置** | 站名、副标题、顶栏名字、首页大标题/打字机副标题、主题色相、昵称/简介、公告、音乐歌单与接口 |
+| **站点设置** | 站名、副标题、顶栏名字、首页大标题/打字机副标题、主题色相、昵称/简介、站点开始日期、**社交链接**（增删图标/名称/地址）、公告、音乐歌单与接口 |
 | **形象素材** | 上传头像、桌面壁纸、手机壁纸；点 × 移除；立即写入设置 |
 | **发布上线** | 查看 git 改动 → 填提交说明 → 一键 `git add / commit / push`，并显示执行日志 |
 
@@ -134,7 +134,7 @@ mizuki-astro/
 - `siteConfig.themeColor.hue`：0 红、35 橙、120 绿、210 蓝、280 紫、345 粉
 - `siteConfig.navbarTitle.text`：左上角名字
 - `siteConfig.banner.homeText`：首屏大标题与打字机句子
-- `profileConfig`：头像、昵称、简介、社交链接
+- `profileConfig`：头像、昵称、简介、社交链接（推荐用后台改，见 4.4）
 - `announcementConfig`：公告
 - `footerConfig` 与 `src/FooterConfig.html`：备案号、版权
 
@@ -169,6 +169,42 @@ draft: false                 # true 则不出现在列表
 
 支持：`> [!NOTE]` 提示块、LaTeX 公式、Mermaid、代码高亮、`::github{repo="user/repo"}` 卡片、图片灯箱等。
 
+### 4.4 侧边栏：站点统计 + 日历
+
+按 <https://docs.mizuki.mysqil.com/Sidepanel/site-stats/> 与 <https://docs.mizuki.mysqil.com/Sidepanel/calendar/> 的配置说明，把两个新组件做进了本仓库（主题 v6.1 原本没有）。
+
+- **站点统计** `src/components/widget/SiteStats.astro`
+  自动统计：文章数、分类数、标签数、正文字数、运行天数、最后更新。数据随文章自动变化，不用维护。
+  运行天数取自 `siteStartDate`（默认 `2026-09-27`，可在后台「站点设置」里改；留空则自动用最早一篇文章的日期）。
+- **日历** `src/components/widget/Calendar.astro`
+  读所有文章的 `published`，在有文章的日子上打点；可翻月，点「2026 年 11 月」回到本月；点有圆点的日期会列出当天文章。数字是构建时写死的，浏览器用本地时区渲染，不会因为部署机器时区错位。
+
+摆在哪里由 `src/config.ts` 的 `sidebarLayoutConfig.components` 决定：
+
+```ts
+{ type: "site-stats", enable: true, order: 6, position: "sticky", ... },
+{ type: "calendar",   enable: true, order: 7, position: "sticky", ... },
+```
+
+`order` 越小越靠上，`position` 可选 `"top"`（跟随内容滚走）或 `"sticky"`（滚动时吸附）。不想要就把 `enable` 改 `false`。
+
+![站点统计与日历](docs/sidebar-widgets.png)
+
+### 4.5 社交链接（资料卡下方的小图标）
+
+后台 **站点设置 → 社交链接**，每一行三个框：
+
+| 字段 | 说明 | 例子 |
+| --- | --- | --- |
+| 图标 | Iconify 图标名，**冒号格式** | `fa6-brands:github`、`simple-icons:bilibili`、`material-symbols:mail-outline-rounded` |
+| 名称 | 鼠标悬停提示 | `GitHub` |
+| 链接 | 站内写 `/about/`，站外写完整 `https://` | `https://github.com/EchoZero01` |
+
+- 可用图标集：`fa6-brands`、`simple-icons`、`material-symbols`、`mdi`、`fa6-solid`、`fa6-regular`（都是主题里已打包的）。
+- 不知道自己想要的图标叫什么，去 <https://icones.js.org> 搜，复制冒号格式的名字。
+- 站内链接会自动补部署前缀（`/Echo_Blog/`），也不会新开标签页；`http` 开头的才新开。
+- 写入 `src/site-settings.json` 的 `socialLinks`，`config.ts` 里 `profileConfig.links` 从这里读。
+
 ---
 
 ## 5. 数据迁移：旧站 → 这个博客
@@ -187,11 +223,11 @@ draft: false                 # true 则不出现在列表
 | 想法关联（图谱）、评论 | ❌ 不迁 | 新站没有对应概念 |
 | 多账户 | ❌ 不迁 | 新站是单作者博客 |
 
-### 方式 A：ZIP 全量备份（推荐，含图片）
+### 方式 A：ZIP 全量备份（推荐，含图片/视频）
 
-1. 打开旧站（桌面 `index.html`），点左栏 **备份全部**，得到 `澪音全量备份-YYYYMMDD-HHMM.zip`。
+1. 打开旧站（`https://echozero01.github.io/Echo_Web_test/` 或本地 `index.html`），点左栏 **备份全部**，得到 `澪音全量备份-YYYYMMDD-HHMM.zip`。
 2. 右键解压到任意目录，例如 `D:\AI_project\backup-1129`。
-3. 运行导入脚本：
+3. **双击项目根目录的 `导入旧站备份.bat`**，把解压后的文件夹拖进窗口回车即可；或者命令行：
 
 ```powershell
 cd D:\AI_project\mizuki-astro
@@ -201,16 +237,28 @@ node scripts/import-backup.mjs "D:\AI_project\backup-1129"
 脚本会：
 
 - 读取 `notes.json`，按 `createdAt` 生成文章，文件名形如 `2026-11-20-某句话-01.md`
-- 把 `media/` 里的图片/视频复制到 `public/assets/posts/<文件名>/`，并在正文末尾插入 `![](...)` 或 `<video>`
-- 跳过未解锁的时间胶囊
-- 保留标签；网易云 / B 站链接自动转成**静态媒体卡片**（封面下载到本地），普通链接仍是一行 Markdown
+- 把 `media/` 里的**图片和视频**都复制到 `public/assets/posts/<文件名>/`：
+  图片用 `![](…png/jpg/webp)`，视频用 `<video class="post-video" …>`（已配好圆角和最大高度）
+- **一篇只有一张图时**，顺手把这张图写成该文章的 `image:`（列表卡片封面）
+- **整份备份只有一张图时**，默认把这张图设成首页壁纸（桌面 + 手机），前提是你还没自己传过壁纸
+- 跳过未解锁的时间胶囊、跳过已存在的同名文章（加 `--overwrite` 才覆盖）
+- 保留标签；网易云 / B 站链接自动转成**静态媒体卡片**，封面下载到本地
+  （B 站图有防盗链，下载失败时留空而不是留远程直链，卡片会显示占位块而不是破图）
 
 可选参数：
 
 ```powershell
-node scripts/import-backup.mjs "解压目录" --out src/content/posts --assets public/assets/posts --limit 50
-node scripts/import-backup.mjs "解压目录" --no-media   # 只导文字，也不下载卡片封面
+node scripts/import-backup.mjs "解压目录" --overwrite          # 覆盖同名文章
+node scripts/import-backup.mjs "解压目录" --no-wallpaper       # 不自动设壁纸
+node scripts/import-backup.mjs "解压目录" --no-media           # 只导文字，也不下载卡片封面
+node scripts/import-backup.mjs "解压目录" --limit 50 --out src/content/posts
 ```
+
+> **为什么以前图片/视频「迁移不了」？**
+> 文件其实已经复制进仓库了，但 Markdown 里写的是 `/assets/posts/...` 根路径，
+> 而站点部署在 `https://echozero01.github.io/Echo_Blog/`，浏览器会去 `https://echozero01.github.io/assets/...` 找 → 404。
+> 现在 `astro.config.mjs` 里加了 `rehype-base-path` 插件，构建时自动给 `/assets/...`、`/about/` 这类根路径补上 `base`，
+> 图片、视频、卡片封面、导航内链一次修好；以后写 `/assets/xxx` 也不会再错。
 
 ### 媒体卡片（网易云 / B 站）
 
