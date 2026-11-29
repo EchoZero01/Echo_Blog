@@ -1,4 +1,4 @@
-#!/usr/bin/env node
+﻿#!/usr/bin/env node
 /**
  * 图片瘦身：把 public 里的大图压到合适尺寸，顺便修「PNG 内容存成 .jpg」的格式错位。
  *
@@ -44,7 +44,11 @@ function rule(file) {
 	if (/^desktop-banner\//.test(rel)) return { width: 1600, quality: 70, format: "webp" };
 	if (/^mobile-banner\//.test(rel)) return { width: 1080, quality: 70, format: "webp" };
 	if (/^uploads\//.test(rel)) return { width: 1600, quality: 78 };
-	if (/^posts\/.*cover-/.test(rel)) return { width: 600, quality: 75, format: "webp" };
+	if (/^posts\/.*cover-/.test(rel)) {
+		// 扩展名是 .jpg 就老老实实编成 JPEG，别把 webp 塞进 .jpg（会 MIME 错位）
+		const ext = path.extname(rel).toLowerCase();
+		return { width: 600, quality: 75, ...(ext === ".webp" ? { format: "webp" } : {}) };
+	}
 	if (/^posts\//.test(rel)) return { width: 1600, quality: 82 };
 	if (/^(music|home|anime)\//.test(rel)) return { width: 1200, quality: 78 };
 	return null;
@@ -96,7 +100,8 @@ for (const file of files) {
 	const buf = await pipeline.toBuffer();
 	const after = buf.length;
 
-	if (after >= before && !needsFormatFix) {
+	// 收益太小就别重编码了：反复压同一个 jpg 会一点点掉画质
+	if (!needsFormatFix && after >= before * 0.92) {
 		afterTotal += before;
 		continue;
 	}

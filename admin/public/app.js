@@ -1,4 +1,4 @@
-const LIVE = "https://echozero01.github.io/Echo_Blog";
+﻿const LIVE = "https://echozero01.github.io/Echo_Blog";
 const state = { posts: [], settings: null, editingFile: "" };
 
 const $ = (s) => document.querySelector(s);
@@ -294,6 +294,7 @@ $("#runImport").addEventListener("click", async () => {
         data: importState.data,
         overwrite: $("#impOverwrite").checked,
         noMedia: $("#impNoMedia").checked,
+        optimize: $("#impOptimize").checked,
       }),
     });
     log.textContent = `完成：新增 ${r.created} 篇，媒体 ${r.mediaCount} 个，卡片 ${r.cards} 个`;

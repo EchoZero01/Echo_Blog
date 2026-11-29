@@ -1,4 +1,4 @@
-﻿#!/usr/bin/env node
+#!/usr/bin/env node
 /**
  * 澪音博客 · 本地后台
  * 启动：node admin/server.mjs   然后打开 http://127.0.0.1:4173
@@ -214,8 +214,20 @@ function saveUpload(kind, name, dataUrl, slug) {
 
 /* ---------------- git ---------------- */
 
-function git(args) {
+function runNodeScript(script) {
 	return new Promise((resolve) => {
+		execFile(
+			"node",
+			[script],
+			{ cwd: ROOT, windowsHide: true, maxBuffer: 4 * 1024 * 1024 },
+			(err, stdout, stderr) => {
+				resolve({ ok: !err, out: (stdout || "").trim(), err: (stderr || "").trim() });
+			},
+		);
+	});
+}
+
+function git(args) {	return new Promise((resolve) => {
 		execFile("git", ["-c", "core.quotepath=false", ...args], { cwd: ROOT, windowsHide: true, maxBuffer: 10 * 1024 * 1024 }, (err, stdout, stderr) => {
 			resolve({ ok: !err, code: err ? err.code : 0, out: (stdout || "").trim(), err: (stderr || "").trim() });
 		});
@@ -392,6 +404,13 @@ async function api(req, res, url) {
 				noMedia: body.noMedia === true,
 				noWallpaper: body.noWallpaper === true,
 			});
+
+			// 新导入的是原图，顺手压一遍（和 scripts/optimize-images.mjs 同一套规则）
+			if (body.optimize !== false && report.mediaCount > 0) {
+				const opt = await runNodeScript("scripts/optimize-images.mjs");
+				const last = opt.out.split("\n").filter(Boolean).pop() || "";
+				report.optimize = opt.ok ? last : `压缩失败：${opt.err.split("\n")[0] || "未知错误"}`;
+			}
 
 			return sendJson(res, 200, { ok: true, ...report });
 		} catch (err) {
