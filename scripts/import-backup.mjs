@@ -73,6 +73,75 @@ const slugify = (title, date, i) => {
 	return `${date || "undated"}-${ascii || "thought"}-${String(i + 1).padStart(2, "0")}`;
 };
 
+const q = (v) =>
+	String(v == null ? "" : v)
+		.replace(/[\r\n]+/g, " ")
+		.replace(/"/g, "'")
+		.replace(/[{}]/g, "")
+		.trim();
+
+/**
+ * 旧站把链接解析成了结构化数据（song / playlist / bili），
+ * 这里转成 ::netease / ::bili 指令，由 Astro 构建时渲染成静态卡片。
+ * 普通网页链接仍然输出一行 Markdown。
+ */
+async function grabImage(url, dest) {
+	if (!url || !/^https?:/i.test(url)) return "";
+	try {
+		const res = await fetch(url, {
+			headers: { "User-Agent": "Mozilla/5.0", Referer: "https://www.bilibili.com/" },
+			redirect: "follow",
+		});
+		if (!res.ok) return "";
+		const buf = Buffer.from(await res.arrayBuffer());
+		if (buf.length < 500) return "";
+		fs.mkdirSync(path.dirname(dest), { recursive: true });
+		fs.writeFileSync(dest, buf);
+		return dest;
+	} catch {
+		return "";
+	}
+}
+
+/**
+ * 旧站把链接解析成了结构化数据（song / playlist / bili），
+ * 这里转成 ::netease / ::bili 指令，由 Astro 构建时渲染成静态卡片。
+ * 卡片封面会尽量下载到本地（B 站图片有防盗链，远程直链在浏览器里会 403）。
+ * 普通网页链接仍然输出一行 Markdown。
+ */
+async function cardFromLink(link, slug) {
+	const url = String(link.url || "");
+	const b = link.bili;
+	if (b && b.bvid) {
+		let pic = q(b.pic);
+		if (!noMedia && pic) {
+			const local = await grabImage(pic, path.join(assetsDir, slug, `cover-bili-${q(b.bvid)}.jpg`));
+			if (local) pic = `/assets/posts/${slug}/cover-bili-${q(b.bvid)}.jpg`;
+		}
+		return `\n\n::bili{bvid="${q(b.bvid)}" title="${q(link.title)}" pic="${pic}" owner="${q(b.owner)}" duration="${q(b.duration)}" url="${q(url)}"}\n`;
+	}
+	const s = link.song;
+	if (s && s.id) {
+		let cover = q(s.cover);
+		if (!noMedia && cover) {
+			const local = await grabImage(cover, path.join(assetsDir, slug, `cover-song-${q(s.id)}.jpg`));
+			if (local) cover = `/assets/posts/${slug}/cover-song-${q(s.id)}.jpg`;
+		}
+		return `\n\n::netease{type="song" id="${q(s.id)}" title="${q(s.title || link.title)}" artist="${q(s.artist)}" album="${q(s.album)}" cover="${cover}" url="${q(url)}"}\n`;
+	}
+	const p = link.playlist;
+	if (p && p.id) {
+		let cover = (Array.isArray(p.songs) && p.songs[0] && p.songs[0].cover) || "";
+		if (!noMedia && cover) {
+			const local = await grabImage(cover, path.join(assetsDir, slug, `cover-playlist-${q(p.id)}.jpg`));
+			if (local) cover = `/assets/posts/${slug}/cover-playlist-${q(p.id)}.jpg`;
+		}
+		return `\n\n::netease{type="playlist" id="${q(p.id)}" title="${q(p.name || link.title)}" count="${q(p.songCount)}" cover="${q(cover)}" url="${q(url)}"}\n`;
+	}
+	if (url) return `\n\n链接：[${oneLine(link.title) || url}](${url})\n`;
+	return "";
+}
+
 const used = new Set();
 let created = 0;
 let skippedLocked = 0;
@@ -120,10 +189,7 @@ for (const [i, n] of notes.slice(0, limit).entries()) {
 		mediaCount++;
 	}
 
-	if (n.link && n.link.url) {
-		const label = oneLine(n.link.title) || n.link.url;
-		extra += `\n\n链接：[${label}](${n.link.url})\n`;
-	}
+	if (n.link) extra += await cardFromLink(n.link, slug);
 
 	if (n.pinned) extra += "\n\n> 置顶于旧站\n";
 
