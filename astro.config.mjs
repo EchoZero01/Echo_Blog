@@ -1,4 +1,4 @@
-﻿import sitemap from "@astrojs/sitemap";
+import sitemap from "@astrojs/sitemap";
 import svelte from "@astrojs/svelte";
 import tailwind from "@astrojs/tailwind";
 import { pluginCollapsibleSections } from "@expressive-code/plugin-collapsible-sections";
@@ -33,10 +33,11 @@ import { remarkReadingTime } from "./src/plugins/remark-reading-time.mjs";
 // https://astro.build/config
 export default defineConfig({
 	// 部署时通过环境变量 SITE_URL 设置你的正式域名（RSS / sitemap 会用到）
-	// 部署地址：GitHub Actions 传 SITE_URL；Vercel 用自带的环境变量；
+	// 自动识别各家的环境变量：Netlify 的 URL、Vercel 的 VERCEL_*；
 	// 都没有时退回示例域名（只影响 canonical / sitemap，不影响访问）
 	site:
 		process.env.SITE_URL ||
+		(process.env.URL ? `${process.env.URL.replace(/\/+$/, "")}/` : "") ||
 		(process.env.VERCEL_PROJECT_PRODUCTION_URL
 			? `https://${process.env.VERCEL_PROJECT_PRODUCTION_URL}/`
 			: process.env.VERCEL_URL
