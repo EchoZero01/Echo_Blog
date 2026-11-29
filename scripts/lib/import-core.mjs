@@ -101,7 +101,10 @@ export async function runImport(opts) {
 				const local = await grabImage(pic, path.join(assetsDir, slug, name));
 				pic = local ? assetsUrl(slug, name) : "";
 			}
-			return `\n\n::bili{bvid="${q(b.bvid)}" title="${q(link.title)}" pic="${pic}" owner="${q(b.owner)}" duration="${q(b.duration)}" url="${q(url)}"}\n`;
+			return {
+				cover: pic,
+				text: `\n\n::bili{bvid="${q(b.bvid)}" title="${q(link.title)}" pic="${pic}" owner="${q(b.owner)}" duration="${q(b.duration)}" url="${q(url)}"}\n`,
+			};
 		}
 		const s = link.song;
 		if (s && s.id) {
@@ -111,7 +114,10 @@ export async function runImport(opts) {
 				const local = await grabImage(cover, path.join(assetsDir, slug, name));
 				if (local) cover = assetsUrl(slug, name);
 			}
-			return `\n\n::netease{type="song" id="${q(s.id)}" title="${q(s.title || link.title)}" artist="${q(s.artist)}" album="${q(s.album)}" cover="${cover}" url="${q(url)}"}\n`;
+			return {
+				cover,
+				text: `\n\n::netease{type="song" id="${q(s.id)}" title="${q(s.title || link.title)}" artist="${q(s.artist)}" album="${q(s.album)}" cover="${cover}" url="${q(url)}"}\n`,
+			};
 		}
 		const p = link.playlist;
 		if (p && p.id) {
@@ -121,10 +127,13 @@ export async function runImport(opts) {
 				const local = await grabImage(cover, path.join(assetsDir, slug, name));
 				if (local) cover = assetsUrl(slug, name);
 			}
-			return `\n\n::netease{type="playlist" id="${q(p.id)}" title="${q(p.name || link.title)}" count="${q(p.songCount)}" cover="${q(cover)}" url="${q(url)}"}\n`;
+			return {
+				cover,
+				text: `\n\n::netease{type="playlist" id="${q(p.id)}" title="${q(p.name || link.title)}" count="${q(p.songCount)}" cover="${q(cover)}" url="${q(url)}"}\n`,
+			};
 		}
-		if (url) return `\n\n链接：[${oneLine(link.title) || url}](${url})\n`;
-		return "";
+		if (url) return { cover: "", text: `\n\n链接：[${oneLine(link.title) || url}](${url})\n` };
+		return { cover: "", text: "" };
 	}
 
 	const used = new Set();
@@ -170,6 +179,7 @@ export async function runImport(opts) {
 
 		const body = clean(n.body);
 		let extra = "";
+		let cardCover = "";
 
 		const copiedImages = [];
 		const copiedVideos = [];
@@ -200,15 +210,15 @@ export async function runImport(opts) {
 
 		if (n.link) {
 			const card = await cardFromLink(n.link, slug);
-			if (card.includes("::")) cards++;
-			extra += card;
+			if (card.text.includes("::")) cards++;
+			extra += card.text;
+			cardCover = card.cover || "";
 		}
 
 		if (n.pinned) extra += "\n\n> 置顶于旧站\n";
 
-		// 只有一张图 → 顺手当作这篇文章的封面
-		const onlyImage =
-			copiedImages.length === 1 && copiedVideos.length === 0 ? copiedImages[0] : "";
+		// 封面规则：优先用正文里的第一张图；没有图就用链接卡片的封面（B 站/网易云）
+		const coverImage = copiedImages[0] || cardCover || "";
 
 		const desc = oneLine(body).slice(0, 90);
 		const yamlText = [
@@ -218,7 +228,7 @@ export async function runImport(opts) {
 			`description: "${desc.replace(/"/g, '\\"')}"`,
 			`tags: [${tags.map((t) => `"${String(t).replace(/"/g, '\\"')}"`).join(", ")}]`,
 			`category: "${String(tags[0] || "想法").replace(/"/g, '\\"')}"`,
-			...(onlyImage ? [`image: "${onlyImage}"`] : []),
+			...(coverImage ? [`image: "${coverImage}"`] : []),
 			"draft: false",
 			"---",
 			"",
