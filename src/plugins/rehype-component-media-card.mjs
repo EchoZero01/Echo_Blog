@@ -168,6 +168,7 @@ function playlistCard(properties, tracks) {
 }
 
 export function NeteaseCardComponent(properties, children) {
+	properties = properties || {};
 	if (!isLeaf(children))
 		return invalid("netease 指令必须写成 ::netease{...} 形式");
 	const type = properties.type === "playlist" ? "playlist" : "song";
@@ -249,6 +250,7 @@ export function NeteaseCardComponent(properties, children) {
 }
 
 export function BiliCardComponent(properties, children) {
+	properties = properties || {};
 	if (!isLeaf(children)) return invalid("bili 指令必须写成 ::bili{...} 形式");
 	const bvid =
 		esc(properties.bvid).trim() ||
