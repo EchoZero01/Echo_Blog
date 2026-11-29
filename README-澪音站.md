@@ -169,14 +169,29 @@ node scripts/import-backup.mjs "D:\AI_project\backup-1129"
 - 读取 `notes.json`，按 `createdAt` 生成文章，文件名形如 `2026-11-20-某句话-01.md`
 - 把 `media/` 里的图片/视频复制到 `public/assets/posts/<文件名>/`，并在正文末尾插入 `![](...)` 或 `<video>`
 - 跳过未解锁的时间胶囊
-- 保留标签、链接；链接以 Markdown 形式附在末尾
+- 保留标签；网易云 / B 站链接自动转成**静态媒体卡片**（封面下载到本地），普通链接仍是一行 Markdown
 
 可选参数：
 
 ```powershell
 node scripts/import-backup.mjs "解压目录" --out src/content/posts --assets public/assets/posts --limit 50
-node scripts/import-backup.mjs "解压目录" --no-media   # 只导文字
+node scripts/import-backup.mjs "解压目录" --no-media   # 只导文字，也不下载卡片封面
 ```
+
+### 媒体卡片（网易云 / B 站）
+
+迁移时 `link.song` / `link.playlist` / `link.bili` 会被转换成下面两种指令，构建时渲染成静态卡片（纯 HTML+CSS，不请求接口、不嵌 iframe）：
+
+```markdown
+::netease{type="song" id="1864974747" title="纯蓝" artist="COP/洛天依Official" album="纯蓝" cover="/assets/posts/xxx/cover-song-1864974747.jpg"}
+::netease{type="playlist" id="17413812613" title="网易云歌单" count="30" cover="/assets/posts/xxx/cover.jpg"}
+::bili{bvid="BV1XdhJ6sE56" title="视频标题" pic="/assets/posts/xxx/cover-bili-BV1XdhJ6sE56.jpg" owner="UP主" duration="284"}
+```
+
+- 点击整张卡片会跳到对应的网易云 / B 站页面；
+- B 站图片有防盗链，**封面必须本地化**（脚本已自动下载），直接引用远程地址会 403；
+- 没有封面时显示平台色块占位，不会出现破图；
+- 组件源码：`src/plugins/rehype-component-media-card.mjs`，在 `astro.config.mjs` 注册。
 
 ### 方式 B：导出文稿（轻量，不含图片）
 
