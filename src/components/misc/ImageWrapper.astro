@@ -15,6 +15,8 @@ interface Props {
 	// 延后加载：src 先放 1x1 占位图，真实地址写进 data-src，
 	// 由轮播脚本在切到这一张时再换上，省掉首屏几百 KB
 	deferLoad?: boolean;
+	// 横幅有桌面/移动两套图，标记后轮播只加载当前断点那一张
+	variant?: "desktop" | "mobile";
 }
 
 const {
@@ -26,6 +28,7 @@ const {
 	loading = "lazy",
 	fetchpriority,
 	deferLoad = false,
+	variant,
 } = Astro.props;
 const className = Astro.props.class;
 
@@ -72,6 +75,7 @@ const resolvedSrc = isPublic ? url(src) : src;
         <img
             src={PLACEHOLDER}
             data-src={resolvedSrc}
+            data-variant={variant}
             alt={alt || ""}
             class={imageClass}
             style={imageStyle}

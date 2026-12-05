@@ -1,5 +1,6 @@
 ---
 // 只加载最常用的字体权重，减少加载时间
+import "katex/dist/katex.css";
 import "@fontsource/roboto/400.css";
 import "@fontsource/roboto/700.css";
 
@@ -22,7 +23,6 @@ import { defaultFavicons } from "../constants/icon";
 import type { Favicon, SakuraConfig } from "../types/config";
 import { pathsEqual, url } from "../utils/url-utils";
 
-import "katex/dist/katex.css";
 import "../styles/mobile-navbar.css";
 import "../styles/wallpaper-navbar-transparent.css";
 import "../styles/fancybox-custom.css";
@@ -841,7 +841,12 @@ function initCarousel() {
 	// 把 data-src 换成 src：轮播切到这一张时才真正加载图片（首屏只下第一张）
 	function ensureLoaded(item) {
 		if (!item) return;
+		// 一个 slide 里有桌面和移动两张图，只加载当前断点需要的那张
+		const wantMobile = window.matchMedia('(max-width: 1023px)').matches;
 		item.querySelectorAll('img[data-src]').forEach((img) => {
+			const variant = img.getAttribute('data-variant');
+			if (variant === 'mobile' && !wantMobile) return;
+			if (variant === 'desktop' && wantMobile) return;
 			const real = img.getAttribute('data-src');
 			if (real) {
 				img.setAttribute('src', real);

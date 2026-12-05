@@ -176,7 +176,8 @@ export const siteConfig: SiteConfig = {
 	// 字体配置
 	font: {
 		zenMaruGothic: {
-			enable: true, // 启用全局圆体适合日语和英语，对中文适配一般
+			// 字体文件 3.8MB（TTF），会把首屏带宽吃光；系统字体栈在中文下几乎看不出差别
+			enable: false,
 		},
 		hanalei: {
 			enable: false, // 启用 Hanalei 字体作为全局字体，适合中文去使用

@@ -21,6 +21,7 @@ import {
 	MAIN_PANEL_OVERLAPS_BANNER_HEIGHT,
 } from "../constants/constants";
 import { widgetManager } from "../utils/widget-manager";
+import { url } from "../utils/url-utils";
 import Layout from "./Layout.astro";
 
 interface Props {
@@ -177,6 +178,15 @@ const transparentClass = shouldEnableTransparency
 
 <Layout title={title} banner={banner} description={description} lang={lang} setOGTypeArticle={setOGTypeArticle} postSlug={postSlug}>
 
+<Fragment slot="head">
+	{siteConfig.banner.enable && Array.isArray(bannerImages.desktop) && bannerImages.desktop[0] && (
+		<link rel="preload" as="image" href={url(bannerImages.desktop[0])} media="(min-width: 1024px)" fetchpriority="high" />
+	)}
+	{siteConfig.banner.enable && Array.isArray(bannerImages.mobile) && bannerImages.mobile[0] && (
+		<link rel="preload" as="image" href={url(bannerImages.mobile[0])} media="(max-width: 1023px)" fetchpriority="high" />
+	)}
+</Fragment>
+
 
 
 <!-- 全屏壁纸 - 仅在banner关闭且全屏壁纸启用时显示 -->
@@ -233,9 +243,9 @@ const transparentClass = shouldEnableTransparency
                                     class:list={["block lg:hidden object-cover h-full w-full transition-transform duration-500 ease-out"]}
                                     src={Array.isArray(bannerImages.mobile) ? bannerImages.mobile[index] : (typeof bannerImages.mobile === 'string' ? bannerImages.mobile : '')} 
                                     position={siteConfig.banner.position}
-                                    loading={index === 0 ? "eager" : "lazy"}
-                                    fetchpriority={index === 0 ? "high" : "low"}
-                                    deferLoad={index !== 0}
+                                    loading="lazy"
+                                    variant="mobile"
+                                    deferLoad={true}
                                 />
                             )}
                             <!-- Desktop: use desktop-specific images -->
@@ -245,9 +255,9 @@ const transparentClass = shouldEnableTransparency
                                     class:list={["hidden lg:block object-cover h-full w-full transition-transform duration-500 ease-out"]}
                                     src={Array.isArray(bannerImages.desktop) ? bannerImages.desktop[index] : (typeof bannerImages.desktop === 'string' ? bannerImages.desktop : '')} 
                                     position={siteConfig.banner.position}
-                                    loading={index === 0 ? "eager" : "lazy"}
-                                    fetchpriority={index === 0 ? "high" : "low"}
-                                    deferLoad={index !== 0}
+                                    loading="lazy"
+                                    variant="desktop"
+                                    deferLoad={true}
                                 />
                             )}
                         </li>

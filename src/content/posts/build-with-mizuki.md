@@ -2,7 +2,7 @@
 title: 用 Astro + Mizuki 搭一个自己的站
 published: 2026-11-27
 description: 从克隆主题到部署上线，记录一次低成本建站的完整路径。
-image: /assets/desktop-banner/d5.webp
+image: /assets/covers/build-with-mizuki.webp
 tags: ["建站", "Astro", "Mizuki"]
 category: 技术
 draft: false
