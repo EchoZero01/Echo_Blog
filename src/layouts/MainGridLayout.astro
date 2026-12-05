@@ -518,9 +518,10 @@ const transparentClass = shouldEnableTransparency
     
     /* 标题字体优化 */
     .banner-title {
-        font-size: 3.2rem !important; /* 增大字体大小 */
-        line-height: 1.1 !important;
+        font-size: clamp(1.8rem, 9vw, 2.6rem) !important; /* 手机上按屏宽缩放，9 个字刚好一行放下 */
+        line-height: 1.25 !important;
         margin-bottom: 0.5rem !important;
+        padding: 0 0.5rem !important;
         text-shadow: 2px 2px 8px rgba(0, 0, 0, 0.8) !important; /* 增强阴影 */
     }
     
