@@ -461,16 +461,50 @@ Actions 标签页里看 `Deploy to GitHub Pages`，绿色对勾后访问上面�
 - GitHub Actions 对公开仓库免费，私有仓库有额度限制。
 - CI 里 `pnpm install` 会下载 Pagefind 的平台二进制，GitHub 网络正常，本地若失败见「常见问题」。
 
-### Cloudflare Pages（推荐，免费）
+### Cloudflare Pages（免费，全球 CDN）
 
-1. 把项目推到 GitHub / Gitee。
-2. Cloudflare Dashboard → Workers & Pages → Create → Pages → 连接仓库。
-3. 构建设置：
-   - Framework preset：`Astro`
-   - Build command：`pnpm build`
-   - Build output directory：`dist`
-   - 环境变量：`SITE_URL = https://你的域名`、`NODE_VERSION = 22`
-4. 保存部署，绑定自定义域名。
+> 先说结论：`*.pages.dev` 这类域名在国内连通性不稳定（本机实测过 DNS 解析失败），
+> 想给国内看就得绑自定义域名，而且速度也不保证。真要在国内快，见上面 EdgeOne 那节。
+
+**方式一：连 Git 自动部署（推荐）**
+
+1. 仓库已经在 GitHub：`EchoZero01/Echo_Blog`，分支 `main`。
+2. 打开 Cloudflare Dashboard → **Workers & Pages** → **Create** → **Pages** → **Connect to Git**，授权 GitHub，选中这个仓库。
+3. 构建配置照这个填：
+
+   | 项 | 值 |
+   | --- | --- |
+   | Production branch | `main` |
+   | Framework preset | `Astro` |
+   | Build command | `pnpm build` |
+   | Build output directory | `dist` |
+   | Node 版本 | 仓库里有 `.node-version`（22）；想强制就再加环境变量 `NODE_VERSION=22` |
+   | 环境变量 | `SITE_URL=https://<项目名>.pages.dev/`、`BASE_PATH=/` |
+
+   > `BASE_PATH` 必须是 `/`。GitHub Pages 是子路径 `/Echo_Blog/`，Pages 是根路径，少了这个变量所有资源都会 404。
+   > `SITE_URL` 决定 canonical、OG 图和 sitemap 里的绝对地址，绑了自定义域名后要改成新域名再重新部署一次。
+
+4. 点 Deploy，首次构建约 2–4 分钟（装依赖 + pagefind 索引），成功后拿到 `https://<项目名>.pages.dev`。
+5. 之后每次 push 到 `main` 自动重新构建，PR 还会生成预览地址。
+
+**方式二：本地构建后手动上传（不想连 Git）**
+
+```bash
+cd D:/AI_project/mizuki-astro
+BASE_PATH=/ SITE_URL=https://<项目名>.pages.dev/ pnpm build
+npx wrangler pages deploy dist --project-name <项目名>
+```
+
+**仓库里已经为 Pages 准备好的东西**
+
+- `public/_headers`：给 `/_astro/*` 加一年 immutable 缓存、给 `/assets/*` 加一周缓存（图片音频体积大，缓存能省很多流量）。
+- `.node-version`：固定 Node 22，避免构建镜像默认版本漂移。
+
+**注意**
+
+- 免费额度：每月 500 次构建、每次部署最多 20000 个文件、单文件 25MB。当前站点 320 个文件 / 70MB，最大单文件是一首 9.7MB 的 mp3，都在限制内。
+- `pnpm-lock.yaml` 必须和 `package.json` 同步，否则会因 `frozen-lockfile` 失败；报 `ERR_PNPM_OUTDATED_LOCKFILE` 时本地跑一次 `pnpm install` 再提交。
+- Pages 构建环境是 Linux，`preinstall` 里的 `only-allow pnpm` 会正常通过（Cloudflare 用 pnpm 装依赖）。
 
 ### Vercel / Netlify
 
