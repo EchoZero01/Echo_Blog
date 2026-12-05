@@ -1,0 +1,21 @@
+/**
+ * Cloudflare Workers 静态资源部署配置（纯静态，不要 main / adapter）
+ *
+ * 这个文件存在的唯一目的：让 Workers Builds 里的 `npx wrangler deploy`
+ * 直接按「静态资源」上传 dist，而不是去跑 `astro add cloudflare` 框架自动配置
+ * （那一步会执行 pnpm add 并以 “packages field missing or empty” 失败）。
+ *
+ * 如果以后要加 SSR/函数，再加 main 与 @astrojs/cloudflare adapter。
+ */
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "echo-blog",
+  "compatibility_date": "2026-12-01",
+  "assets": {
+    "directory": "./dist",
+    "not_found_handling": "404-page"
+  },
+  "observability": {
+    "enabled": true
+  }
+}
