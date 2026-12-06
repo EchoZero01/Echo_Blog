@@ -197,6 +197,10 @@
 {/if}
 
 <style>
+	/* 气泡默认会被模型盖住，抬到画布之上 */
+	:global(.oml2d-tips) {
+		z-index: 10001 !important;
+	}
 	.model-summon {
 		position: fixed;
 		left: 18px;
