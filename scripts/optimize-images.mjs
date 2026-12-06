@@ -7,11 +7,11 @@
  *   node scripts/optimize-images.mjs --dry      # 只报告，不写文件
  *
  * 规则：
- *   desktop-banner/*  宽 ≤ 1600，webp q70
- *   mobile-banner/*   宽 ≤ 1080，webp q70
- *   uploads/*         宽 ≤ 1600，按原格式（jpg → jpeg q78）
- *   posts/**cover-*   宽 ≤ 600，webp q75
- *   posts/** 其它图    宽 ≤ 1600，按原格式（jpeg q82 / webp q80 / png 压缩）
+ *   desktop-banner/*  宽 ≤ 1920，webp q86
+ *   mobile-banner/*   宽 ≤ 1440，webp q86
+ *   uploads/*         宽 ≤ 1920，按原格式（jpg → jpeg q85~90）
+ *   posts/**cover-*   宽 ≤ 1400，webp q86
+ *   posts/** 其它图    宽 ≤ 1600，按原格式（jpeg q85 / webp q85 / png 压缩）
  *   本身不大、尺寸也达标的文件不动。
  */
 import fs from "node:fs";
@@ -41,22 +41,22 @@ function walk(dir, out = []) {
 
 function rule(file) {
 	const rel = path.relative(ROOT, file).replace(/\\/g, "/");
-	if (/^desktop-banner\//.test(rel)) return { width: 1600, quality: 70, format: "webp" };
-	if (/^mobile-banner\//.test(rel)) return { width: 1080, quality: 70, format: "webp" };
-	// 头像只在小卡片里显示，没必要带 864px 的原图
-	if (/^uploads\/avatar-/.test(rel)) return { width: 256, quality: 82 };
-	// 首页横幅是最大的一张图，宽度 1280 足够
-	if (/^uploads\/banner-/.test(rel)) return { width: 1280, quality: 70 };
-	if (/^uploads\//.test(rel)) return { width: 1600, quality: 78 };
+	if (/^desktop-banner\//.test(rel)) return { width: 1920, quality: 86, format: "webp" };
+	if (/^mobile-banner\//.test(rel)) return { width: 1440, quality: 86, format: "webp" };
+	// 头像在卡片里显示约 120px，留 2 倍屏余量
+	if (/^uploads\/avatar-/.test(rel)) return { width: 320, quality: 90 };
+	// 首页横幅要铺满整屏，宽度和画质都别省
+	if (/^uploads\/banner-/.test(rel)) return { width: 1920, quality: 86 };
+	if (/^uploads\//.test(rel)) return { width: 1920, quality: 85 };
 	// 站点图标只在导航栏显示 32~64px
-	if (/^home\//.test(rel)) return { width: 128, quality: 82 };
+	if (/^home\//.test(rel)) return { width: 256, quality: 90 };
 	if (/^posts\/.*cover-/.test(rel)) {
 		// 扩展名是 .jpg 就老老实实编成 JPEG，别把 webp 塞进 .jpg（会 MIME 错位）
 		const ext = path.extname(rel).toLowerCase();
-		return { width: 600, quality: 75, ...(ext === ".webp" ? { format: "webp" } : {}) };
+		return { width: 1400, quality: 86, ...(ext === ".webp" ? { format: "webp" } : {}) };
 	}
-	if (/^posts\//.test(rel)) return { width: 1600, quality: 82 };
-	if (/^(music|home|anime)\//.test(rel)) return { width: 1200, quality: 78 };
+	if (/^posts\//.test(rel)) return { width: 1600, quality: 85 };
+	if (/^(music|home|anime)\//.test(rel)) return { width: 1200, quality: 82 };
 	return null;
 }
 

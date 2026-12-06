@@ -1,4 +1,4 @@
-﻿{
+{
 	"title": "澪音",
 	"subtitle": "EchoZero 的想法档案馆",
 	"navbarTitle": "澪音",
@@ -29,30 +29,30 @@
 		}
 	],
 	"siteStartDate": "2026-09-27",
-	"avatar": "/assets/uploads/avatar-1795920427887.jpg",
+	"avatar": "/assets/uploads/avatar-1795920427887.jpg?v=2",
 	"announcementTitle": "公告",
 	"announcementContent": "此地收留无定式的思绪与不肯散去的余音。慢慢写，慢慢看。",
 	"bannerDesktop": [
-		"/assets/desktop-banner/d1.webp",
-		"/assets/desktop-banner/d2.webp",
-		"/assets/desktop-banner/d3.webp",
-		"/assets/desktop-banner/d4.webp",
-		"/assets/desktop-banner/d5.webp",
-		"/assets/desktop-banner/d6.webp",
-		"/assets/desktop-banner/d7.webp",
-		"/assets/desktop-banner/d8.webp",
-		"/assets/uploads/banner-1795920440480-微信图片_20261101123652_14_2.jpg",
-		"/assets/uploads/banner-1795920440498-微信图片_20261114190806_30_2.jpg"
+		"/assets/desktop-banner/d1.webp?v=2",
+		"/assets/desktop-banner/d2.webp?v=2",
+		"/assets/desktop-banner/d3.webp?v=2",
+		"/assets/desktop-banner/d4.webp?v=2",
+		"/assets/desktop-banner/d5.webp?v=2",
+		"/assets/desktop-banner/d6.webp?v=2",
+		"/assets/desktop-banner/d7.webp?v=2",
+		"/assets/desktop-banner/d8.webp?v=2",
+		"/assets/uploads/banner-1795920440480-微信图片_20261101123652_14_2.jpg?v=2",
+		"/assets/uploads/banner-1795920440498-微信图片_20261114190806_30_2.jpg?v=2"
 	],
 	"bannerMobile": [
-		"/assets/mobile-banner/m1.webp",
-		"/assets/mobile-banner/m2.webp",
-		"/assets/mobile-banner/m3.webp",
-		"/assets/mobile-banner/m4.webp",
-		"/assets/mobile-banner/m5.webp",
-		"/assets/mobile-banner/m6.webp",
-		"/assets/mobile-banner/m7.webp",
-		"/assets/mobile-banner/m8.webp"
+		"/assets/mobile-banner/m1.webp?v=2",
+		"/assets/mobile-banner/m2.webp?v=2",
+		"/assets/mobile-banner/m3.webp?v=2",
+		"/assets/mobile-banner/m4.webp?v=2",
+		"/assets/mobile-banner/m5.webp?v=2",
+		"/assets/mobile-banner/m6.webp?v=2",
+		"/assets/mobile-banner/m7.webp?v=2",
+		"/assets/mobile-banner/m8.webp?v=2"
 	],
 	"music": {
 		"enable": true,

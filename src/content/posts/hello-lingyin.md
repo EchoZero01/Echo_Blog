@@ -2,7 +2,7 @@
 title: 写在开始：把想法搬进新家
 published: 2026-11-28
 description: 关于这个站点为什么存在，以及它和以前那个「想法档案馆」的关系。
-image: /assets/covers/hello-lingyin.webp
+image: /assets/covers/hello-lingyin.webp?v=2
 tags: ["随笔", "建站"]
 category: 随笔
 pinned: true
