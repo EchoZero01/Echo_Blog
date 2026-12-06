@@ -11,30 +11,36 @@
 
 ## 看板娘（Live2D）
 
-当前用的是主题自带的小模型（**Pio，Cubism 2.1，约 2MB，秒开**），配置在 `src/config.ts` 的 `pioConfig`：
+当前用的是 **ATRI**（Cubism 3，整包 **1.4MB**），引擎 [oh-my-live2d](https://github.com/oh-my-live2d/oh-my-live2d)，进站约 8 秒自动出现，手机上不显示。
+
+配置在 `src/config.ts` 的 `modelLive2DConfig`：
 
 ```ts
-export const pioConfig = {
-	enable: true,        // 关掉就改 false
-	models: [/pio/models/pio/model.json],
-	position: left,    // left / right
-	width: 280,
-	height: 250,
-	mode: draggable,   // draggable 可拖 / fixed 固定
-	hiddenOnMobile: true,
-	dialog: { welcome: ..., touch: [...], home: ..., skin: [...], close: ..., link: /about/ },
+export const modelLive2DConfig = {
+	enable: true,
+	autoLoad: true,        // 载完页面自动出现；false = 先显示左下角按钮
+	mobileDisplay: false,
+	position: left,
+	modelName: ATRI,
+	modelPath: /pio/models/atri/atri.model3.json,
+	scale: 0.2,            // 0.2 全身刚好，0.24 会裁到脚
+	positionXY: [0, 0],
+	stageWidth: 320,
+	stageHeight: 430,
 };
 ```
 
-模型在 `public/pio/models/pio/`，运行时 `l2d.js` / `pio.js` / `pio.css` 也在 `public/pio/static/`，全部本地、不走 CDN。
+素材在 `public/pio/models/atri/`：`atri.moc3` 700KB、`atri.physics3.json`、`atri.cdi3.json`、`atri.model3.json`，纹理 `textures/texture_00.webp`（原始 4096 PNG 7.8MB → 2048 WebP 0.64MB）+ `texture_01.png`。原始模型在 `C:\Users\Administrator\Desktop\atri\`。
 
-### 为什么没有用「大肥鱼」
+浏览器里调比例：打开控制台执行 `oml2d.setModelScale(0.22)` 立刻预览，满意后写回 config。
 
-大肥鱼（DeepSeek-chan）是 Cubism 3 模型，`dafeiyu.moc3` 一个文件就 16.5MB，纹理压到极限后整包仍有 **19MB**。实测从 Cloudflare 拉大文件到国内只有 6–30KB/s（波动很大），**首次加载要 1–20 分钟**，体验不可接受，所以没有启用。
+### 为什么之前的大肥鱼没上
 
-代码还留着，想启用只要三步：①把模型目录放回 `public/pio/models/dafeiyu/`；②`modelLive2DConfig.enable` 改 `true`；③`pioConfig.enable` 改 `false`。引擎是 `oh-my-live2d`（已在依赖里）。本地备份：`D:\AI_project\_dafeiyu_raw\compressed\dafeiyu`。
+大肥鱼（DeepSeek-chan）是 Cubism 3，但 `dafeiyu.moc3` 一个文件 16.5MB，压完整包 19MB。实测 Cloudflare 到国内单文件只有 6–30KB/s（1.1MB 的纹理传了 181 秒），首次加载要 20 分钟，所以放弃。本地备份：`D:\AI_project\_dafeiyu_raw`。
 
-> 大肥鱼使用需署名：DeepSeek-chan（大肥鱼）· 原画及拆分 神宫凉子 · Live2D 建模 霓虹猫_NeonNeko，且禁止二次销售与擅自重新分发模型文件。
+### 换模型
+
+放一个 Cubism 3 模型到 `public/pio/models/<名字>/`，改 `modelPath` 指向它的 `.model3.json` 即可；纹理建议先压到 2048 WebP（`sharp` 一行命令，README 上方 `scripts/optimize-images.mjs` 里有现成写法）。
 
 ## 看板娘（Live2D / Pio）
 

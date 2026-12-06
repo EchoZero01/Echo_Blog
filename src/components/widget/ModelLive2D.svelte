@@ -60,7 +60,8 @@
 				const sized = rect.width > 40 && rect.height > 40;
 				const visible = rect.top < window.innerHeight - 40 && rect.bottom > 40;
 				if (sized && visible) {
-					loaded = true;
+					(window as any).oml2d = api;
+			loaded = true;
 					loading = false;
 					showButton = false;
 					hint = "";

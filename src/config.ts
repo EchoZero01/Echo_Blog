@@ -533,13 +533,13 @@ export const sakuraConfig: SakuraConfig = {
 // 左下角有一个「召唤看板娘」按钮，点了才下载；点过之后会记住，下次自动出现。
 // 想让所有访客一进来就看到，把 autoLoad 改成 true（代价是每次首屏多下 19MB）。
 export const modelLive2DConfig = {
-	enable: false, // 大肥鱼 19MB 在国内从 Cloudflare 拉太慢，先关掉；想开改成 true 并把模型放回 public/pio/models/dafeiyu // 总开关
-	autoLoad: false, // true = 页面加载完自动出现（不推荐，19MB）
+	enable: true, // 总开关
+	autoLoad: true, // true = 页面加载完自动出现
 	mobileDisplay: false, // 手机上不显示
 	position: "left" as "left" | "right", // 左右停靠（右边留给音乐播放器）
-	modelName: "大肥鱼",
-	modelPath: "/pio/models/dafeiyu/dafeiyu.model3.json", // public 下的路径
-	scale: 0.065, // 模型缩放，越大越占地方（这个模型原始尺寸很大）
+	modelName: "ATRI",
+	modelPath: "/pio/models/atri/atri.model3.json", // public 下的路径
+	scale: 0.2, // 模型缩放，越大越占地方（0.2 全身刚好）
 	positionXY: [0, 0] as [number, number], // 模型在舞台里的偏移
 	stageWidth: 320,
 	stageHeight: 430,
@@ -555,7 +555,7 @@ export const modelLive2DConfig = {
 };
 
 export const pioConfig: import("./types/config").PioConfig = {
-	enable: true, // 启用看板娘
+	enable: false, // 启用看板娘
 	models: ["/pio/models/pio/model.json"], // 默认模型路径（public/pio/models 下）
 	position: "left", // 左边，右边留给音乐播放器
 	width: 280, // 默认宽度
