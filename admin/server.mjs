@@ -8,6 +8,7 @@
  */
 import http from "node:http";
 import fs from "node:fs";
+import sharp from "sharp";
 import os from "node:os";
 import path from "node:path";
 import { execFile } from "node:child_process";
@@ -186,12 +187,29 @@ function listPosts() {
 
 /* ---------------- 图片上传 ---------------- */
 
-function saveUpload(kind, name, dataUrl, slug) {
+async function saveUpload(kind, name, dataUrl, slug) {
 	const m = String(dataUrl || "").match(/^data:image\/([a-zA-Z0-9+]+);base64,(.+)$/);
 	if (!m) throw new Error("不是有效的图片数据");
-	const ext = m[1] === "jpeg" ? "jpg" : m[1].replace("+xml", "");
+	let ext = m[1] === "jpeg" ? "jpg" : m[1].replace("+xml", "");
 	const buf = Buffer.from(m[2], "base64");
 	if (buf.length > 20 * 1024 * 1024) throw new Error("图片超过 20MB");
+
+	// 上传即压缩：手机拍的 4MB 原图会变成几百 KB，避免「传一张图整站变慢」
+	let outBuf = buf;
+	if (ext !== "gif") {
+		const limit = kind === "avatar" ? 320 : kind === "banner" ? 1920 : 1400;
+		const quality = kind === "avatar" ? 90 : 86;
+		try {
+			outBuf = await sharp(buf, { failOn: "none" })
+				.rotate()
+				.resize({ width: limit, withoutEnlargement: true })
+				.webp({ quality, effort: 5 })
+				.toBuffer();
+			ext = "webp";
+		} catch {
+			outBuf = buf;
+		}
+	}
 
 	const base = safeName(String(name || "image").replace(/\.[^.]+$/, ""));
 	const stamp = Date.now();
@@ -208,7 +226,7 @@ function saveUpload(kind, name, dataUrl, slug) {
 		file = `cover-${stamp}-${base}.${ext}`;
 	}
 	fs.mkdirSync(dir, { recursive: true });
-	fs.writeFileSync(path.join(dir, file), buf);
+	fs.writeFileSync(path.join(dir, file), outBuf);
 	return "/" + path.relative(PUBLIC_DIR, path.join(dir, file)).split(path.sep).join("/");
 }
 
@@ -351,7 +369,7 @@ async function api(req, res, url) {
 
 	if (p === "/api/upload" && req.method === "POST") {
 		const body = await readBody(req);
-		const urlPath = saveUpload(body.kind, body.name, body.data, body.slug);
+		const urlPath = await saveUpload(body.kind, body.name, body.data, body.slug);
 		return sendJson(res, 200, { ok: true, url: urlPath });
 	}
 

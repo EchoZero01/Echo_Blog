@@ -1,61 +1,61 @@
 {
-  "title": "澪音",
-  "subtitle": "EchoZero 的博客",
-  "navbarTitle": "澪音",
-  "heroTitle": "思无定式，落字成痕。",
-  "heroSubtitles": [
-    "归于空寂，尚有余音。",
-    "把想到的，都留在这里。",
-    "EchoZero 的私人档案馆"
-  ],
-  "themeHue": 210,
-  "profileName": "澪音",
-  "profileBio": "归于空寂，尚有余音。",
-  "socialLinks": [
-    {
-      "name": "GitHub",
-      "icon": "fa6-brands:github",
-      "url": "https://github.com/EchoZero01"
-    },
-    {
-      "name": "B 站",
-      "icon": "fa6-brands:bilibili",
-      "url": "https://space.bilibili.com/3493084000160183?"
-    },
-    {
-      "name": "网易云",
-      "icon": "simple-icons:neteasecloudmusic",
-      "url": "https://music.163.com/#/user/home?id=8193422478"
-    }
-  ],
-  "siteStartDate": "2026-09-27",
-  "avatar": "/assets/uploads/avatar-1795920427887.jpg?v=2",
-  "announcementTitle": "公告",
-  "announcementContent": "此地收留无定式的思绪与不肯散去的余音。慢慢写，慢慢看。",
-  "bannerDesktop": [
-    "/assets/desktop-banner/d2.webp?v=2",
-    "/assets/desktop-banner/d3.webp?v=2",
-    "/assets/desktop-banner/d5.webp?v=2",
-    "/assets/desktop-banner/d6.webp?v=2",
-    "/assets/desktop-banner/d7.webp?v=2",
-    "/assets/uploads/banner-1795920440480-微信图片_20261101123652_14_2.jpg?v=2",
-    "/assets/uploads/banner-1795920440498-微信图片_20261114190806_30_2.jpg?v=2",
-    "/assets/uploads/banner-1796522423329-微信图片_20261206095921_56_2.jpg"
-  ],
-  "bannerMobile": [
-    "/assets/mobile-banner/m5.webp?v=2",
-    "/assets/mobile-banner/m6.webp?v=2",
-    "/assets/mobile-banner/m7.webp?v=2",
-    "/assets/mobile-banner/m8.webp?v=2",
-    "/assets/uploads/banner-1796522463056-微信图片_20261206095916_55_2.png"
-  ],
-  "music": {
-    "enable": true,
-    "mode": "meting",
-    "meting_api": "https://api.injahow.cn/meting/?server=:server&type=:type&id=:id&auth=:auth&r=:r",
-    "id": "18198313169",
-    "server": "netease",
-    "type": "playlist",
-    "auth": ""
-  }
+	"title": "澪音",
+	"subtitle": "EchoZero 的博客",
+	"navbarTitle": "澪音",
+	"heroTitle": "思无定式，落字成痕。",
+	"heroSubtitles": [
+		"归于空寂，尚有余音。",
+		"把想到的，都留在这里。",
+		"EchoZero 的私人档案馆"
+	],
+	"themeHue": 210,
+	"profileName": "澪音",
+	"profileBio": "归于空寂，尚有余音。",
+	"socialLinks": [
+		{
+			"name": "GitHub",
+			"icon": "fa6-brands:github",
+			"url": "https://github.com/EchoZero01"
+		},
+		{
+			"name": "B 站",
+			"icon": "fa6-brands:bilibili",
+			"url": "https://space.bilibili.com/3493084000160183?"
+		},
+		{
+			"name": "网易云",
+			"icon": "simple-icons:neteasecloudmusic",
+			"url": "https://music.163.com/#/user/home?id=8193422478"
+		}
+	],
+	"siteStartDate": "2026-09-27",
+	"avatar": "/assets/uploads/avatar-1795920427887.jpg?v=2",
+	"announcementTitle": "公告",
+	"announcementContent": "此地收留无定式的思绪与不肯散去的余音。慢慢写，慢慢看。",
+	"bannerDesktop": [
+		"/assets/desktop-banner/d2.webp?v=2",
+		"/assets/desktop-banner/d3.webp?v=2",
+		"/assets/desktop-banner/d5.webp?v=2",
+		"/assets/desktop-banner/d6.webp?v=2",
+		"/assets/desktop-banner/d7.webp?v=2",
+		"/assets/uploads/banner-1795920440480-微信图片_20261101123652_14_2.jpg?v=2",
+		"/assets/uploads/banner-1795920440498-微信图片_20261114190806_30_2.jpg?v=2",
+		"/assets/uploads/banner-1796522423329-微信图片_20261206095921_56_2.webp"
+	],
+	"bannerMobile": [
+		"/assets/mobile-banner/m5.webp?v=2",
+		"/assets/mobile-banner/m6.webp?v=2",
+		"/assets/mobile-banner/m7.webp?v=2",
+		"/assets/mobile-banner/m8.webp?v=2",
+		"/assets/uploads/banner-1796522463056-微信图片_20261206095916_55_2.webp"
+	],
+	"music": {
+		"enable": true,
+		"mode": "meting",
+		"meting_api": "https://api.injahow.cn/meting/?server=:server&type=:type&id=:id&auth=:auth&r=:r",
+		"id": "18198313169",
+		"server": "netease",
+		"type": "playlist",
+		"auth": ""
+	}
 }

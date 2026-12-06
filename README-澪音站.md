@@ -1,4 +1,4 @@
-﻿# 澪音 · EchoZero｜Astro + Mizuki 正式站
+# 澪音 · EchoZero｜Astro + Mizuki 正式站
 
 这是**真正的 Mizuki 站**：Astro 5 + Mizuki v6.1，文章是 Markdown，构建产物是纯静态 HTML。
 和之前那个「单文件本地想法站」是两套东西——旧站保留在桌面，作为本地工具；这里负责对外发布。
@@ -365,6 +365,13 @@ export const musicPlayerConfig: MusicPlayerConfig = {
 - 版权：Meting 只解析平台试听链路，公开站点请勿用于商业播放。
 
 ---
+
+### 上传图片的格式与大小
+
+- **后台「形象素材」上传时会自动压缩**：横幅 → 1920px WebP（q86）、头像 → 320px WebP（q90）、文章封面 → 1400px WebP（q86）。手机拍的 4MB 大图传上去会变成几百 KB，不用自己先压。
+- 手动往 `public/assets/` 放图时也建议用 **WebP**（或高质量 JPEG）；PNG 只适合图标/需要透明底的图，照片类 PNG 会大得离谱。
+- 上限 20MB；超过会直接拒绝。
+- 如果发现某张图特别大，跑一次 `node scripts/optimize-images.mjs` 批量处理。
 
 ## 7. 搜索
 
