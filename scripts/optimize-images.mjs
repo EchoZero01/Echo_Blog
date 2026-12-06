@@ -49,7 +49,7 @@ function rule(file) {
 	if (/^uploads\/banner-/.test(rel)) return { width: 1920, quality: 86 };
 	if (/^uploads\//.test(rel)) return { width: 1920, quality: 85 };
 	// 站点图标只在导航栏显示 32~64px
-	if (/^home\//.test(rel)) return { width: 256, quality: 90 };
+	if (/^home\//.test(rel)) return { width: 128, quality: 92 };
 	if (/^posts\/.*cover-/.test(rel)) {
 		// 扩展名是 .jpg 就老老实实编成 JPEG，别把 webp 塞进 .jpg（会 MIME 错位）
 		const ext = path.extname(rel).toLowerCase();
