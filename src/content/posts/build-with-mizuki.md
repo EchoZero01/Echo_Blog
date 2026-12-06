@@ -1,13 +1,13 @@
 ---
-title: 用 Astro + Mizuki 搭一个自己的站
+title: "用 Astro + Mizuki 搭一个自己的站"
 published: 2026-11-27
-description: 从克隆主题到部署上线，记录一次低成本建站的完整路径。
-image: /assets/covers/build-with-mizuki.webp?v=2
-tags: ["建站", "Astro", "Mizuki"]
-category: 技术
+description: "从克隆主题到部署上线，记录一次低成本建站的完整路径。"
+image: "/assets/posts/build-with-mizuki/cover-1796522450053-微信图片_20261206095921_56_2.jpg"
+tags: ["建站","Astro","Mizuki"]
+category: "技术"
 draft: false
+pinned: false
 ---
-
 这个站的技术栈只有三样：**Astro**、**Mizuki 主题**、一个静态托管。
 
 没有数据库，没有后端，也没有服务器。

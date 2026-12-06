@@ -1,6 +1,6 @@
 {
   "title": "澪音",
-  "subtitle": "EchoZero 的想法档案馆",
+  "subtitle": "EchoZero 的博客",
   "navbarTitle": "澪音",
   "heroTitle": "思无定式，落字成痕。",
   "heroSubtitles": [
@@ -39,21 +39,21 @@
     "/assets/desktop-banner/d6.webp?v=2",
     "/assets/desktop-banner/d7.webp?v=2",
     "/assets/uploads/banner-1795920440480-微信图片_20261101123652_14_2.jpg?v=2",
-    "/assets/uploads/banner-1795920440498-微信图片_20261114190806_30_2.jpg?v=2"
+    "/assets/uploads/banner-1795920440498-微信图片_20261114190806_30_2.jpg?v=2",
+    "/assets/uploads/banner-1796522423329-微信图片_20261206095921_56_2.jpg"
   ],
   "bannerMobile": [
-    "/assets/mobile-banner/m1.webp?v=2",
-    "/assets/mobile-banner/m2.webp?v=2",
     "/assets/mobile-banner/m5.webp?v=2",
     "/assets/mobile-banner/m6.webp?v=2",
     "/assets/mobile-banner/m7.webp?v=2",
-    "/assets/mobile-banner/m8.webp?v=2"
+    "/assets/mobile-banner/m8.webp?v=2",
+    "/assets/uploads/banner-1796522463056-微信图片_20261206095916_55_2.png"
   ],
   "music": {
     "enable": true,
     "mode": "meting",
     "meting_api": "https://api.injahow.cn/meting/?server=:server&type=:type&id=:id&auth=:auth&r=:r",
-    "id": "14164869977",
+    "id": "18198313169",
     "server": "netease",
     "type": "playlist",
     "auth": ""
