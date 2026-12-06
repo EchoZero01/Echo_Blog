@@ -22,3 +22,7 @@
 # 站点图片/音频：文件名固定，缓存一周并对后台可见
 /assets/*
   Cache-Control: public, max-age=604800, stale-while-revalidate=86400
+
+# 看板娘（Live2D）的模型与运行时：体积大且基本不变，缓存一周
+/pio/*
+  Cache-Control: public, max-age=604800, stale-while-revalidate=86400

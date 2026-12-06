@@ -529,25 +529,25 @@ export const sakuraConfig: SakuraConfig = {
 
 // Pio 看板娘配置
 export const pioConfig: import("./types/config").PioConfig = {
-	enable: false, // 启用看板娘
-	models: ["/pio/models/pio/model.json"], // 默认模型路径
-	position: "left", // 默认位置在右侧
+	enable: true, // 启用看板娘
+	models: ["/pio/models/pio/model.json"], // 默认模型路径（public/pio/models 下）
+	position: "left", // 左边，右边留给音乐播放器
 	width: 280, // 默认宽度
 	height: 250, // 默认高度
-	mode: "draggable", // 默认为可拖拽模式
-	hiddenOnMobile: true, // 默认在移动设备上隐藏
+	mode: "draggable", // 可拖拽
+	hiddenOnMobile: true, // 手机上隐藏，别挡内容
 	dialog: {
-		welcome: "Welcome to Mizuki Website!", // 欢迎词
+		welcome: "欢迎来到澪音的小站～", // 欢迎词
 		touch: [
-			"What are you doing?",
-			"Stop touching me!",
-			"HENTAI!",
-			"Don't bully me like that!",
+			"摸头要收费的哦",
+			"嘿嘿，痒痒的",
+			"今天也要好好写东西呀",
+			"别戳啦，我在发呆呢",
 		], // 触摸提示
-		home: "Click here to go back to homepage!", // 首页提示
-		skin: ["Want to see my new outfit?", "The new outfit looks great~"], // 换装提示
-		close: "QWQ See you next time~", // 关闭提示
-		link: "https://github.com/matsuzaka-yuki/Mizuki", // 关于链接
+		home: "点这里回到首页～", // 首页提示
+		skin: ["想看我换衣服吗？", "这件新衣服好看吗～"], // 换装提示
+		close: "那我去睡了，晚安～", // 关闭提示
+		link: "/about/", // 关于链接
 	},
 };
 

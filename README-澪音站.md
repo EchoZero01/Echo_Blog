@@ -9,6 +9,28 @@
 
 ---
 
+## 看板娘（Live2D / Pio）
+
+已经打开，配置在 `src/config.ts` 的 `pioConfig`：
+
+```ts
+export const pioConfig = {
+	enable: true,                 // 关掉就改 false
+	models: ["/pio/models/pio/model.json"],
+	position: "left",             // left / right
+	width: 280,
+	height: 250,
+	mode: "draggable",            // draggable 可拖 / fixed 固定
+	hiddenOnMobile: true,         // 手机上隐藏
+	dialog: { welcome: "...", touch: [...], home: "...", skin: [...], close: "...", link: "/about/" },
+};
+```
+
+- 模型放在 `public/pio/models/pio/`（`model.json` + `.moc` + `textures/` + `motions/`），换模型就是换这个目录并把 `models` 指向新的 `model.json`。
+- 运行时 `l2d.js` / `pio.js` 在 `public/pio/static/`，样式 `pio.css` 也是本地文件，不走任何 CDN。
+- 为了不抢首屏带宽，模型是**页面 load 之后 + 浏览器空闲时**才加载（约 2MB），所以首屏不会因为它变慢；`/pio/*` 在 Cloudflare 上缓存一周。
+- 想彻底关掉：把 `enable` 改成 `false` 就行，资源不会加载。
+
 ## 1. 已经做好的定制
 
 | 项目 | 现状 | 改哪里 |

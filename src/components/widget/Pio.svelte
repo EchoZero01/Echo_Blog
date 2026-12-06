@@ -3,11 +3,14 @@ import { onDestroy, onMount } from "svelte";
 import { pioConfig } from "@/config";
 
 // 将配置转换为 Pio 插件需要的格式
+const base = import.meta.env.BASE_URL || "/";
+const withBase = (p) => (p.startsWith(base) ? p : base + p.replace(/^\//, ""));
+
 const pioOptions = {
 	mode: pioConfig.mode,
 	hidden: pioConfig.hiddenOnMobile,
 	content: pioConfig.dialog || {},
-	model: pioConfig.models || ["/pio/models/pio/model.json"],
+	model: (pioConfig.models || ["/pio/models/pio/model.json"]).map(withBase),
 };
 
 // 全局Pio实例引用
@@ -65,8 +68,8 @@ function loadPioAssets() {
 	};
 
 	// 按顺序加载脚本
-	loadScript("/pio/static/l2d.js", "pio-l2d-script")
-		.then(() => loadScript("/pio/static/pio.js", "pio-main-script"))
+	loadScript(withBase("/pio/static/l2d.js"), "pio-l2d-script")
+		.then(() => loadScript(withBase("/pio/static/pio.js"), "pio-main-script"))
 		.then(() => {
 			// 脚本加载完成后初始化
 			setTimeout(initPio, 100);
@@ -81,8 +84,16 @@ function loadPioAssets() {
 onMount(() => {
 	if (!pioConfig.enable) return;
 
-	// 加载资源并初始化
-	loadPioAssets();
+	// 看板娘的模型有两三 MB，等首屏彻底闲下来再加载，别跟首图抢带宽
+	const start = () => {
+		if ("requestIdleCallback" in window) {
+			requestIdleCallback(() => loadPioAssets(), { timeout: 4000 });
+		} else {
+			setTimeout(loadPioAssets, 1200);
+		}
+	};
+	if (document.readyState === "complete") start();
+	else window.addEventListener("load", start, { once: true });
 });
 
 onDestroy(() => {
