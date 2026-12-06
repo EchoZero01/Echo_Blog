@@ -141,9 +141,9 @@
 				tips: {
 					idleTips: {
 						message: cfg.tips && cfg.tips.length ? cfg.tips : ["今天也要好好写东西呀～"],
-						interval: 15000,
+						interval: 45000,
 					},
-					welcomeTips: { duration: 6000 },
+					welcomeTips: { duration: 5000 },
 				},
 				statusBar: { disable: cfg.showStatusBar === false },
 			});

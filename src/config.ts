@@ -539,19 +539,14 @@ export const modelLive2DConfig = {
 	position: "left" as "left" | "right", // 左右停靠（右边留给音乐播放器）
 	modelName: "ATRI",
 	modelPath: "/pio/models/atri/atri.model3.json", // public 下的路径
-	scale: 0.2, // 模型缩放，越大越占地方（0.2 全身刚好）
-	positionXY: [0, 0] as [number, number], // 模型在舞台里的偏移
+	scale: 0.18, // 模型缩放，越大越占地方（0.18 全身+气泡都不挡）
+	positionXY: [0, 12] as [number, number], // 模型在舞台里的偏移
 	stageWidth: 320,
 	stageHeight: 430,
 	primaryColor: "#33a6dc", // 状态条、菜单的主色
 	showStatusBar: false, // 底部那条状态栏
 	aboutLink: "/about/", // 菜单里「关于看板娘」跳到哪
-	tips: [
-		"欢迎来到澪音的小站～",
-		"摸头要收费的哦",
-		"今天也要好好写东西呀",
-		"别戳啦，我在发呆呢",
-	],
+	tips: ["欢迎来澪音～", "今天也要好好写", "摸鱼中…", "别戳啦～"],
 };
 
 export const pioConfig: import("./types/config").PioConfig = {
