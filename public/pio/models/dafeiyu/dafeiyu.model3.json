@@ -1,0 +1,30 @@
+{
+	"Version": 3,
+	"FileReferences": {
+		"Moc": "dafeiyu.moc3",
+		"Textures": [
+			"textures/texture_00.webp",
+			"textures/texture_01.webp",
+			"textures/texture_02.webp",
+			"textures/texture_03.webp",
+			"textures/texture_04.webp"
+		],
+		"Physics": "dafeiyu.physics3.json",
+		"DisplayInfo": "dafeiyu.cdi3.json"
+	},
+	"Groups": [
+		{
+			"Target": "Parameter",
+			"Name": "EyeBlink",
+			"Ids": [
+				"ParamEyeROpen",
+				"ParamEyeLOpen"
+			]
+		},
+		{
+			"Target": "Parameter",
+			"Name": "LipSync",
+			"Ids": []
+		}
+	]
+}

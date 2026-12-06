@@ -9,6 +9,34 @@
 
 ---
 
+## 看板娘（大肥鱼 / Live2D）
+
+看板娘用的是 **DeepSeek-chan（大肥鱼）**，Cubism 3 模型，引擎换成 [oh-my-live2d](https://github.com/oh-my-live2d/oh-my-live2d)（自带 pixi + Cubism 3/4 核心，不依赖任何 CDN）。
+
+配置在 `src/config.ts` 的 `modelLive2DConfig`：
+
+```ts
+export const modelLive2DConfig = {
+	enable: true,          // 总开关
+	autoLoad: false,       // true = 一进页面就出现（会下载 19MB，不推荐）
+	mobileDisplay: false,  // 手机不显示
+	position: left,      // left / right
+	modelPath: /pio/models/dafeiyu/dafeiyu.model3.json,
+	scale: 0.065,          // 这个模型原始尺寸很大，0.065 刚好一屏高
+	positionXY: [0, 0],
+	stageWidth: 320,
+	stageHeight: 430,
+};
+```
+
+**为什么默认要点一下才出现？** 模型 `dafeiyu.moc3` 有 16.5MB，纹理已经压到 2.6MB（2048px WebP），整包 19MB。国内访客拉 19MB 要好几分钟，所以默认左下角放一个「🐳 召唤看板娘」按钮，点了才加载，点过之后记在 localStorage，下次自动出现。想让所有人都自动看到，把 `autoLoad` 改成 `true` 即可。
+
+素材位置：`public/pio/models/dafeiyu/`（moc3 / physics3 / cdi3 / model3.json / textures/*.webp）。
+
+> 模型授权：仅可个人非商业展示，禁止二次销售与擅自重新分发模型文件。署名已放在页脚：**DeepSeek-chan（大肥鱼）· 原画及拆分 神宫凉子 · Live2D 建模 霓虹猫_NeonNeko**。
+
+旧的 Cubism 2.1 看板娘（Pio）还留在仓库里（`pioConfig`，当前 `enable: false`），想换回去把它打开、把 `modelLive2DConfig.enable` 关掉即可。
+
 ## 看板娘（Live2D / Pio）
 
 已经打开，配置在 `src/config.ts` 的 `pioConfig`：

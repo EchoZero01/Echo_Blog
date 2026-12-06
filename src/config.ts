@@ -528,8 +528,34 @@ export const sakuraConfig: SakuraConfig = {
 };
 
 // Pio 看板娘配置
+// 看板娘：大肥鱼（Cubism 3，oh-my-live2d 引擎）
+// 模型 19MB（moc3 16.5MB 无法再压 + 纹理 2.6MB），所以默认不自动加载：
+// 左下角有一个「召唤看板娘」按钮，点了才下载；点过之后会记住，下次自动出现。
+// 想让所有访客一进来就看到，把 autoLoad 改成 true（代价是每次首屏多下 19MB）。
+export const modelLive2DConfig = {
+	enable: true, // 总开关
+	autoLoad: false, // true = 页面加载完自动出现（不推荐，19MB）
+	mobileDisplay: false, // 手机上不显示
+	position: "left" as "left" | "right", // 左右停靠（右边留给音乐播放器）
+	modelName: "大肥鱼",
+	modelPath: "/pio/models/dafeiyu/dafeiyu.model3.json", // public 下的路径
+	scale: 0.065, // 模型缩放，越大越占地方（这个模型原始尺寸很大）
+	positionXY: [0, 0] as [number, number], // 模型在舞台里的偏移
+	stageWidth: 320,
+	stageHeight: 430,
+	primaryColor: "#33a6dc", // 状态条、菜单的主色
+	showStatusBar: false, // 底部那条状态栏
+	aboutLink: "/about/", // 菜单里「关于看板娘」跳到哪
+	tips: [
+		"欢迎来到澪音的小站～",
+		"摸头要收费的哦",
+		"今天也要好好写东西呀",
+		"别戳啦，我在发呆呢",
+	],
+};
+
 export const pioConfig: import("./types/config").PioConfig = {
-	enable: true, // 启用看板娘
+	enable: false, // 启用看板娘
 	models: ["/pio/models/pio/model.json"], // 默认模型路径（public/pio/models 下）
 	position: "left", // 左边，右边留给音乐播放器
 	width: 280, // 默认宽度

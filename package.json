@@ -49,6 +49,7 @@
 		"marked": "^16.4.1",
 		"mdast-util-to-string": "^4.0.0",
 		"node-html-parser": "^7.0.1",
+		"oh-my-live2d": "0.19.3",
 		"overlayscrollbars": "^2.12.0",
 		"pagefind": "^1.4.0",
 		"photoswipe": "^5.4.4",
