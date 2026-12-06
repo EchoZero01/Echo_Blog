@@ -6,13 +6,14 @@
 
 	// 换一个 key：老版本失败时也把标记写进了 localStorage，导致按钮再也不出现
 	const KEY = "lingyin.oml2d.v2";
-	const TIMEOUT = 90000;
+	const TIMEOUT = 240000; // 国内冷启动 19MB 可能要两三分钟，别过早判失败
 
 	let mounted = false;
 	let showButton = false;
 	let loading = false;
 	let loaded = false;
 	let hint = "";
+	let progress = 0;
 	let api: Api | null = null;
 	let pollTimer = 0;
 
@@ -46,6 +47,13 @@
 		clearInterval(pollTimer);
 		pollTimer = window.setInterval(() => {
 			if (loaded) return clearInterval(pollTimer);
+			try {
+				const got = performance
+					.getEntriesByType("resource")
+					.filter((r) => r.name.includes("dafeiyu"))
+					.reduce((a, r: any) => a + (r.transferSize || 0), 0);
+				progress = Math.min(99, Math.round((got / 20000000) * 100));
+			} catch {}
 			const canvas = document.querySelector("canvas");
 			if (canvas) {
 				const rect = canvas.getBoundingClientRect();
@@ -171,7 +179,7 @@
 	{#if loading}
 		<div class="model-summon model-summon--loading" role="status">
 			<span class="model-summon-emoji">🐳</span>
-			<span class="model-summon-text">正在唤醒大肥鱼…（首次约 19MB）</span>
+			<span class="model-summon-text">正在唤醒大肥鱼…{progress > 0 ? ` ${progress}%` : "（首次约 19MB）"}</span>
 		</div>
 	{:else if showButton}
 		<button class="model-summon" type="button" on:click={summon} aria-label="召唤看板娘" title="点我召唤大肥鱼">
