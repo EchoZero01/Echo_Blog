@@ -6,7 +6,7 @@
 
 	// 换一个 key：老版本失败时也把标记写进了 localStorage，导致按钮再也不出现
 	const KEY = "lingyin.oml2d.v2";
-	const TIMEOUT = 240000; // 国内冷启动 19MB 可能要两三分钟，别过早判失败
+	const TIMEOUT = 120000; // 1.4MB 正常几秒就好，留足余量
 
 	let mounted = false;
 	let showButton = false;
@@ -50,9 +50,9 @@
 			try {
 				const got = performance
 					.getEntriesByType("resource")
-					.filter((r) => r.name.includes("dafeiyu"))
+					.filter((r) => r.name.includes("atri"))
 					.reduce((a, r: any) => a + (r.transferSize || 0), 0);
-				progress = Math.min(99, Math.round((got / 20000000) * 100));
+				progress = Math.min(99, Math.round((got / 1500000) * 100));
 			} catch {}
 			const canvas = document.querySelector("canvas");
 			if (canvas) {
@@ -82,7 +82,7 @@
 			}
 			if (Date.now() - started > TIMEOUT) {
 				clearInterval(pollTimer);
-				fail("大肥鱼没能出来：可能是网络太慢、或者浏览器把脚本拦了（广告拦截插件）。再点一次试试？");
+				fail("看板娘没能出来：可能是网络太慢、或者浏览器把脚本拦了（广告拦截插件）。再点一次试试？");
 			}
 		}, 500);
 	}
@@ -179,11 +179,11 @@
 {#if mounted}
 	{#if loading}
 		<div class="model-summon model-summon--loading" role="status">
-			<span class="model-summon-emoji">🐳</span>
-			<span class="model-summon-text">正在唤醒大肥鱼…{progress > 0 ? ` ${progress}%` : "（首次约 19MB）"}</span>
+			<span class="model-summon-emoji">🌊</span>
+			<span class="model-summon-text">正在唤醒 ATRI…{progress > 0 ? ` ${progress}%` : "（首次约 1.4MB）"}</span>
 		</div>
 	{:else if showButton}
-		<button class="model-summon" type="button" on:click={summon} aria-label="召唤看板娘" title="点我召唤大肥鱼">
+		<button class="model-summon" type="button" on:click={summon} aria-label="召唤看板娘" title="点我召唤看板娘">
 			<span class="model-summon-emoji">🐳</span>
 			<span class="model-summon-text">{loaded ? "再召唤一次" : "召唤看板娘"}</span>
 		</button>
