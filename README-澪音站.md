@@ -11,36 +11,41 @@
 
 ## 看板娘（Live2D）
 
-当前用的是 **ATRI**（Cubism 3，整包 **1.4MB**），引擎 [oh-my-live2d](https://github.com/oh-my-live2d/oh-my-live2d)，进站约 8 秒自动出现，手机上不显示。
-
-配置在 `src/config.ts` 的 `modelLive2DConfig`：
+**当前用的是主题自带的 Pio 小模型**（Cubism 2.1，约 2MB，进站约 8 秒自动出现在左下角，手机不显示）。配置在 `src/config.ts` 的 `pioConfig`：
 
 ```ts
-export const modelLive2DConfig = {
-	enable: true,
-	autoLoad: true,        // 载完页面自动出现；false = 先显示左下角按钮
-	mobileDisplay: false,
-	position: left,
-	modelName: ATRI,
-	modelPath: /pio/models/atri/atri.model3.json,
-	scale: 0.2,            // 0.2 全身刚好，0.24 会裁到脚
-	positionXY: [0, 0],
-	stageWidth: 320,
-	stageHeight: 430,
+export const pioConfig: import("./types/config").PioConfig = {
+	enable: true,                    // 总开关；关掉改 false
+	models: ["/pio/models/pio/model.json"], // 可以放多个，会多出一个「换装」按钮
+	position: "left",                // left / right
+	width: 280,
+	height: 250,
+	mode: "draggable",               // draggable 可拖 / fixed 固定
+	hiddenOnMobile: true,
+	dialog: {
+		welcome: "欢迎来到澪音的小站～",
+		touch: ["摸头要收费的哦", "嘿嘿，痒痒的", "今天也要好好写东西呀", "别戳啦，我在发呆呢"],
+		home: "点这里回到首页～",
+		skin: ["想看我换衣服吗？", "这件新衣服好看吗～"],
+		close: "那我去睡了，晚安～",
+		link: "/about/",
+	},
 };
 ```
 
-素材在 `public/pio/models/atri/`：`atri.moc3` 700KB、`atri.physics3.json`、`atri.cdi3.json`、`atri.model3.json`，纹理 `textures/texture_00.webp`（原始 4096 PNG 7.8MB → 2048 WebP 0.64MB）+ `texture_01.png`。原始模型在 `C:\Users\Administrator\Desktop\atri\`。
+- 模型：`public/pio/models/pio/`（`model.json` + `model.moc` + textures + motions）
+- 运行时：`public/pio/static/l2d.js`（Cubism 2.1 渲染）、`pio.js`（Paul_Pio 插件，负责气泡/按钮/触摸）、`pio.css`
+- 组件：`src/components/widget/Pio.svelte`（等页面 load 之后用 `requestIdleCallback` 才加载脚本，不抢首屏）
 
-浏览器里调比例：打开控制台执行 `oml2d.setModelScale(0.22)` 立刻预览，满意后写回 config。
+想改互动，改的是 `dialog` 里的文案（最简单），或者 `public/pio/static/pio.js` 里的 `action.touch / buttons / welcome`；组件里 `new Paul_Pio(pioOptions)` 就是唯一入口。
+
+### 另一个可用的模型：ATRI（当前关闭）
+
+`modelLive2DConfig.enable` 现在是 `false`。它用 oh-my-live2d 引擎（Cubism 3），模型放在 `public/pio/models/atri/`，整包 1.4MB。想换回去：`pioConfig.enable = false`、`modelLive2DConfig.enable = true`。三个模型都留在仓库里，随时可以切。
 
 ### 为什么之前的大肥鱼没上
 
-大肥鱼（DeepSeek-chan）是 Cubism 3，但 `dafeiyu.moc3` 一个文件 16.5MB，压完整包 19MB。实测 Cloudflare 到国内单文件只有 6–30KB/s（1.1MB 的纹理传了 181 秒），首次加载要 20 分钟，所以放弃。本地备份：`D:\AI_project\_dafeiyu_raw`。
-
-### 换模型
-
-放一个 Cubism 3 模型到 `public/pio/models/<名字>/`，改 `modelPath` 指向它的 `.model3.json` 即可；纹理建议先压到 2048 WebP（`sharp` 一行命令，README 上方 `scripts/optimize-images.mjs` 里有现成写法）。
+大肥鱼（DeepSeek-chan）是 Cubism 3，`dafeiyu.moc3` 一个文件 16.5MB，压完整包 19MB，从 Cloudflare 到国内只有 6–30KB/s，首次加载要 20 分钟，已下线。本地备份在 `D:\AI_project\_dafeiyu_raw`。
 
 ## 看板娘（Live2D / Pio）
 
