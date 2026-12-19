@@ -27,6 +27,9 @@ function initPio() {
 		try {
 			// 确保DOM元素存在
 			if (pioContainer && pioCanvas && !pioInitialized) {
+				// 旧版插件点了「关闭」会把 posterGirl 记成 0 存进 localStorage，
+				// 之后换成别的模型再换回来就永远被当成隐藏状态 —— 每次启用都把它清掉，重新出现。
+				try { localStorage.removeItem("posterGirl"); } catch {}
 				pioInstance = new Paul_Pio(pioOptions);
 				pioInitialized = true;
 				console.log("Pio initialized successfully (Svelte)");
@@ -116,5 +119,13 @@ onDestroy(() => {
 {/if}
 
 <style>
+  /* 收起状态的小圆按钮原本有一半在屏幕外，拉回屏内好看见 */
+  :global(.pio-container.left .pio-show) {
+    left: 0.6em;
+  }
+  :global(.pio-container.right .pio-show) {
+    right: 0.6em;
+    left: auto;
+  }
   /* Pio 相关样式将通过外部CSS文件加载 */
 </style>
