@@ -87,8 +87,16 @@ function loadPioAssets() {
 onMount(() => {
 	if (!pioConfig.enable) return;
 
-	// 看板娘的模型有两三 MB，等首屏彻底闲下来再加载，别跟首图抢带宽
+	// 看板娘模型有两三 MB，等首屏闲下来再加载，别跟首图抢带宽。
+	// 不能只挂 window load：网络慢时整页 load 可能几十秒都不触发（图片还在下），
+	// 那样脚本永远不会注入，看板娘就一直不出来。这里用定时器兜底，load 来了也能提前开始。
+	let started = false;
+	let fallbackTimer = null;
 	const start = () => {
+		if (started) return;
+		started = true;
+		if (fallbackTimer) clearTimeout(fallbackTimer);
+		window.removeEventListener("load", start);
 		if ("requestIdleCallback" in window) {
 			requestIdleCallback(() => loadPioAssets(), { timeout: 4000 });
 		} else {
@@ -96,7 +104,10 @@ onMount(() => {
 		}
 	};
 	if (document.readyState === "complete") start();
-	else window.addEventListener("load", start, { once: true });
+	else {
+		window.addEventListener("load", start, { once: true });
+		fallbackTimer = setTimeout(start, 3000); // PIO_FALLBACK
+	}
 });
 
 onDestroy(() => {
