@@ -52,9 +52,11 @@ export class WidgetManager {
 
 	/**
 	 * 根据位置获取组件列表
-	 * @param position 组件位置：'top' | 'sticky'
+	 * @param position 组件位置：'top' | 'sticky' | 'right'
 	 */
-	getComponentsByPosition(position: "top" | "sticky"): WidgetComponentConfig[] {
+	getComponentsByPosition(
+		position: "top" | "sticky" | "right",
+	): WidgetComponentConfig[] {
 		return this.enabledComponents.filter(
 			(component) => component.position === position,
 		);

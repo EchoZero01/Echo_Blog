@@ -252,7 +252,7 @@ export type WidgetComponentConfig = {
 	type: WidgetComponentType; // 组件类型
 	enable: boolean; // 是否启用该组件
 	order: number; // 显示顺序，数字越小越靠前
-	position: "top" | "sticky"; // 组件位置：顶部固定区域或粘性区域
+	position: "top" | "sticky" | "right"; // 组件位置：顶部固定区域 / 左侧粘性区域 / 右侧栏（宽屏显示）
 	class?: string; // 自定义CSS类名
 	style?: string; // 自定义内联样式
 	animationDelay?: number; // 动画延迟时间（毫秒）

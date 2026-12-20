@@ -6,8 +6,9 @@ import WidgetLayout from "./WidgetLayout.astro";
 interface Props {
 	class?: string;
 	style?: string;
+	id?: string;
 }
-const { class: className, style } = Astro.props;
+const { class: className, style, id = "calendar" } = Astro.props;
 
 const posts = await getCollection(
 	"posts",
@@ -31,7 +32,7 @@ const entries = posts
 	.sort((a, b) => (a?.d < b?.d ? 1 : -1));
 ---
 
-<WidgetLayout name="日历" id="calendar" class={className} style={style}>
+<WidgetLayout name="日历" id={id} class={className} style={style}>
 	<div
 		class="mz-cal"
 		data-posts={JSON.stringify(entries)}

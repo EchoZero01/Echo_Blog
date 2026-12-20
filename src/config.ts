@@ -468,7 +468,8 @@ export const sidebarLayoutConfig: SidebarLayoutConfig = {
 			type: "site-stats",
 			enable: true,
 			order: 6,
-			position: "sticky",
+			// "right" = 放到右侧栏（桌面宽屏显示；窄屏时会回到左侧栏底部）
+			position: "right",
 			class: "onload-animation",
 			animationDelay: 300,
 		},
@@ -477,7 +478,8 @@ export const sidebarLayoutConfig: SidebarLayoutConfig = {
 			type: "calendar",
 			enable: true,
 			order: 7,
-			position: "sticky",
+			// "right" = 放到右侧栏（桌面宽屏显示；窄屏时会回到左侧栏底部）
+			position: "right",
 			class: "onload-animation",
 			animationDelay: 350,
 		},

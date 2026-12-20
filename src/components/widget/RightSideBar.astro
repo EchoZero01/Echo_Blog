@@ -1,0 +1,40 @@
+---
+import { widgetManager } from "../../utils/widget-manager";
+import Calendar from "./Calendar.astro";
+import SiteStats from "./SiteStats.astro";
+
+interface Props {
+	class?: string;
+}
+
+const { class: className } = Astro.props;
+
+// 右侧栏只渲染 position: "right" 的组件（在 config.ts 的 sidebarLayoutConfig.components 里设置）
+const rightComponents = widgetManager.getComponentsByPosition("right");
+
+// 右侧栏支持的组件
+const rightComponentMap: Record<string, any> = {
+	"site-stats": SiteStats,
+	calendar: Calendar,
+};
+---
+
+{rightComponents.length > 0 && (
+	<aside id="right-sidebar" class:list={[className, "w-full"]}>
+		<div id="right-sidebar-sticky" class="sticky top-4 flex flex-col w-full gap-4">
+			{rightComponents.map((component, index) => {
+				const ComponentToRender = rightComponentMap[component.type];
+				if (!ComponentToRender) return null;
+				const componentClass = widgetManager.getComponentClass(component, index);
+				const componentStyle = widgetManager.getComponentStyle(component, index);
+				return (
+					<ComponentToRender
+						class={componentClass}
+						style={componentStyle}
+						id={`${component.type}-right`}
+					/>
+				);
+			})}
+		</div>
+	</aside>
+)}

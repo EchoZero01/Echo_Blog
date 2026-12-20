@@ -1,8 +1,9 @@
-﻿---
+---
 import BackToTop from "@components/control/BackToTop.astro";
 import Footer from "@components/Footer.astro";
 import Navbar from "@components/Navbar.astro";
 import SideBar from "@components/widget/SideBar.astro";
+import RightSideBar from "@components/widget/RightSideBar.astro";
 import type { MarkdownHeading } from "astro";
 import { Icon } from "astro-icon/components";
 import FullscreenWallpaper from "../components/misc/FullscreenWallpaper.astro";
@@ -136,12 +137,22 @@ const tabletShowSidebar =
 	globalSidebarEnabled && widgetManager.shouldShowSidebar("tablet");
 const desktopShowSidebar =
 	globalSidebarEnabled && widgetManager.shouldShowSidebar("desktop");
+// 右侧栏：配置里 position: "right" 的组件（现在是「站点统计」和「日历」）
+// 只在宽屏（>= 1280px / Tailwind xl）显示；窄屏时这些组件会回到左侧栏底部
+const rightComponents = globalSidebarEnabled
+	? widgetManager.getComponentsByPosition("right")
+	: [];
+const showRightSidebar =
+	rightComponents.length > 0 &&
+	desktopShowSidebar &&
+	sidebarPosition !== "right";
 
 // 动态网格布局类名 - 根据侧边栏位置调整列宽
 const gridCols = `
 	${mobileShowSidebar ? "grid-cols-1" : "grid-cols-1"}
 	${tabletShowSidebar ? (sidebarPosition === "right" ? "md:grid-cols-[1fr_17.5rem]" : "md:grid-cols-[17.5rem_1fr]") : "md:grid-cols-1"}
 	${desktopShowSidebar ? (sidebarPosition === "right" ? "lg:grid-cols-[1fr_17.5rem]" : "lg:grid-cols-[17.5rem_1fr]") : "lg:grid-cols-1"}
+	${showRightSidebar ? "xl:grid-cols-[17.5rem_minmax(0,1fr)_17.5rem]" : ""}
 `
 	.trim()
 	.replace(/\s+/g, " ");
@@ -162,6 +173,14 @@ const mainContentClass = `
 	${mobileShowSidebar ? "col-span-2" : "col-span-1"}
 	${tabletShowSidebar ? `${sidebarPosition === "right" ? "md:col-start-1 md:col-end-2" : "md:col-start-2 md:col-end-3"}` : "md:col-span-1"}
 	${desktopShowSidebar ? `${sidebarPosition === "right" ? "lg:col-start-1 lg:col-end-2" : "lg:col-start-2 lg:col-end-3"}` : "lg:col-span-1"}
+`
+	.trim()
+	.replace(/\s+/g, " ");
+
+// 右侧栏容器类名（宽屏显示，第三列）
+const rightSidebarClass = `
+	hidden xl:block xl:col-start-3 xl:col-end-4 xl:row-start-1 xl:row-end-2 xl:max-w-[17.5rem]
+	onload-animation
 `
 	.trim()
 	.replace(/\s+/g, " ");
@@ -407,6 +426,8 @@ const transparentClass = shouldEnableTransparency
                     </div>
                 </div>
             </main>
+
+            {showRightSidebar && <RightSideBar class={`${rightSidebarClass} ${transparentClass}`} />}
 
             <div class="footer col-span-2 onload-animation block lg:hidden">
                 <Footer></Footer>

@@ -276,11 +276,13 @@ draft: false                 # true 则不出现在列表
 摆在哪里由 `src/config.ts` 的 `sidebarLayoutConfig.components` 决定：
 
 ```ts
-{ type: "site-stats", enable: true, order: 6, position: "sticky", ... },
-{ type: "calendar",   enable: true, order: 7, position: "sticky", ... },
+{ type: "site-stats", enable: true, order: 6, position: "right", ... },
+{ type: "calendar",   enable: true, order: 7, position: "right", ... },
 ```
 
-`order` 越小越靠上，`position` 可选 `"top"`（跟随内容滚走）或 `"sticky"`（滚动时吸附）。不想要就把 `enable` 改 `false`。
+`order` 越小越靠上，`position` 可选 `"top"`（跟随内容滚走）、`"sticky"`（留在左侧栏，滚动时吸附）或 `"right"`（单独放到**右侧栏**，滚动时吸附）。不想要就把 `enable` 改 `false`。
+
+> 现在站点统计和日历放在 `"right"`：电脑宽屏（≥1280px）时右侧会多出一列放它们，和左侧栏的公告 / 分类 / 标签左右对称；窗口较窄时右栏收起，它们仍会出现在左侧栏底部。想换回左侧只需把 `position` 改回 `"sticky"`。改完要重新构建 / 发布上线才会生效。
 
 ![站点统计与日历](docs/sidebar-widgets.png)
 

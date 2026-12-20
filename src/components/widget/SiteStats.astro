@@ -7,8 +7,9 @@ import WidgetLayout from "./WidgetLayout.astro";
 interface Props {
 	class?: string;
 	style?: string;
+	id?: string;
 }
-const { class: className, style } = Astro.props;
+const { class: className, style, id = "site-stats" } = Astro.props;
 
 // 与文章列表保持一致的可见性规则：生产环境过滤草稿
 const posts = await getCollection(
@@ -129,7 +130,7 @@ const stats = [
 ];
 ---
 
-<WidgetLayout name="站点统计" id="site-stats" class={className} style={style}>
+<WidgetLayout name="站点统计" id={id} class={className} style={style}>
 	<div class="grid grid-cols-2 gap-2 pb-1">
 		{stats.map((stat) => (
 			<div class="site-stat group" title={stat.title}>
