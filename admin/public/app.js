@@ -900,6 +900,28 @@ const LEVEL_STATUS = {
 };
 const LEVEL_STATUS_OPTIONS = ["cleared", "in-progress", "dropped", "todo"];
 
+// 难度分档（和 src/data/games.ts 的 difficultyTiers 保持一致：1–100 的数字，100 是「离谱」）
+const DIFFICULTY_TIERS = [
+  { min: 1, max: 9, label: "新手", color: "#15803d" },
+  { min: 10, max: 19, label: "简单", color: "#16a34a" },
+  { min: 20, max: 29, label: "中等", color: "#65a30d" },
+  { min: 30, max: 39, label: "进阶", color: "#ca8a04" },
+  { min: 40, max: 49, label: "挑战", color: "#d97706" },
+  { min: 50, max: 59, label: "历练", color: "#ea580c" },
+  { min: 60, max: 69, label: "受苦", color: "#dc2626" },
+  { min: 70, max: 79, label: "噩梦", color: "#b91c1c" },
+  { min: 80, max: 89, label: "地狱", color: "#991b1b" },
+  { min: 90, max: 99, label: "炼狱", color: "#7f1d1d" },
+  { min: 100, max: 100, label: "离谱", color: "#ec4899" },
+];
+function difficultyTier(value) {
+  const n = Number(value);
+  if (!Number.isFinite(n) || n < 1 || n > 100) return null;
+  return DIFFICULTY_TIERS.find((t) => n >= t.min && n <= t.max) || null;
+}
+const BLANK_COVER =
+  "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='68'%3E%3Crect width='100%25' height='100%25' fill='%23eef3fb'/%3E%3Ctext x='50%25' y='55%25' font-size='11' fill='%238b98ab' text-anchor='middle'%3E封面%3C/text%3E%3C/svg%3E";
+
 function fmtMinutes(min) {
   const t = Math.round(Number(min) || 0);
   if (t <= 0) return "";
@@ -1003,9 +1025,19 @@ function levelRow(level = {}) {
     </div>
     <div class="grid2">
       <label>关卡名 *<input class="input lv-name" value="${esc(level.name || "")}" placeholder="第一章 · 被遗忘的城市"></label>
-      <label>难度<input class="input lv-difficulty" list="difficultyOptions" value="${esc(
-        level.difficulty || ""
-      )}" placeholder="普通 / 困难 / 自定义"></label>
+      <label>难度（1–100 的数字）
+        <span class="lv-diff-wrap">
+          <input class="input lv-difficulty" type="number" min="1" max="100" step="1" placeholder="85" value="${esc(
+            typeof level.difficulty === "number" ? String(level.difficulty) : level.difficulty || ""
+          )}">
+          <span class="lv-diff-badge" hidden></span>
+        </span>
+        <span class="lv-diff-quick" aria-label="快捷难度">
+          ${[10, 20, 30, 40, 50, 60, 70, 80, 90, 100]
+            .map((n) => `<button class="lv-diff-preset" type="button" data-diff="${n}" title="设为 ${n}">${n}</button>`)
+            .join("")}
+        </span>
+      </label>
     </div>
     <div class="grid4">
       <label>通关状态<select class="input lv-status">${options}</select></label>
@@ -1017,7 +1049,17 @@ function levelRow(level = {}) {
       )}"></label>
       <label>日期<input class="input lv-date" type="date" value="${esc(level.date || "")}"></label>
     </div>
-    <label>备注<input class="input lv-note" value="${esc(level.note || "")}" placeholder="草莓没拿全"></label>`;
+    <label>备注<input class="input lv-note" value="${esc(level.note || "")}" placeholder="草莓没拿全"></label>
+    <div class="lv-extra">
+      <label>这一关的封面（可空，外链或上传）</label>
+      <div class="lv-cover-row">
+        <img class="cover lv-cover-img" alt="" src="${esc(level.cover || BLANK_COVER)}">
+        <input class="input lv-cover" value="${esc(level.cover || "")}" placeholder="https://.../cover.jpg">
+        <button class="btn small lv-cover-pick" type="button">上传封面</button>
+        <input class="lv-cover-file" type="file" accept="image/*" hidden>
+      </div>
+      <label>B 站视频链接（可空）<input class="input lv-video" value="${esc(level.video || "")}" placeholder="https://www.bilibili.com/video/BV..."></label>
+    </div>`;
   return el;
 }
 
@@ -1026,21 +1068,41 @@ function levelDraftFromRow(row) {
     const v = row.querySelector(sel).value.trim();
     return v === "" ? undefined : Number(v);
   };
-  return {
+  const draft = {
     name: row.querySelector(".lv-name").value.trim(),
-    difficulty: row.querySelector(".lv-difficulty").value.trim(),
+    difficulty: numVal(".lv-difficulty"),
     clearTime: numVal(".lv-time"),
     deaths: numVal(".lv-deaths"),
     status: row.querySelector(".lv-status").value,
     date: row.querySelector(".lv-date").value,
     note: row.querySelector(".lv-note").value.trim(),
   };
+  const cover = row.querySelector(".lv-cover").value.trim();
+  if (cover) draft.cover = cover;
+  const video = row.querySelector(".lv-video").value.trim();
+  if (video) draft.video = video;
+  return draft;
 }
 
 function refreshLevelsUi() {
   const rows = $$("#gameLevels .level-edit");
   rows.forEach((row, i) => {
     row.querySelector(".lv-no").textContent = String(i + 1);
+    const badge = row.querySelector(".lv-diff-badge");
+    const score = Number(row.querySelector(".lv-difficulty").value);
+    const tier = difficultyTier(score);
+    if (tier) {
+      badge.hidden = false;
+      badge.textContent = `${tier.label} · ${Math.round(score)}`;
+      badge.style.color = tier.color;
+      badge.style.background = tier.color + "1f";
+      badge.style.borderColor = tier.color + "55";
+    } else {
+      badge.hidden = true;
+      badge.textContent = "";
+    }
+    const coverUrl = row.querySelector(".lv-cover").value.trim();
+    row.querySelector(".lv-cover-img").src = coverUrl || BLANK_COVER;
   });
   const levels = rows.map(levelDraftFromRow);
   const total = levels.length;
@@ -1078,6 +1140,7 @@ function openGameEditor(index) {
   $("#g-cover").value = g.cover || "";
   $("#g-linkName").value = g.link?.name || "";
   $("#g-linkUrl").value = g.link?.url || "";
+  $("#g-video").value = g.video || "";
   $("#g-desc").value = g.description || "";
   $("#g-highlights").value = Array.isArray(g.highlights) ? g.highlights.join("\n") : "";
   const host = $("#gameLevels");
@@ -1115,6 +1178,38 @@ $("#gameLevels").addEventListener("click", (e) => {
     }
   }
   refreshLevelsUi();
+});
+
+$("#gameLevels").addEventListener("click", (e) => {
+  const preset = e.target.closest(".lv-diff-preset");
+  if (preset) {
+    const row = preset.closest(".level-edit");
+    row.querySelector(".lv-difficulty").value = preset.dataset.diff;
+    refreshLevelsUi();
+    return;
+  }
+  const pick = e.target.closest(".lv-cover-pick");
+  if (!pick) return;
+  const fileInput = pick.closest(".level-edit").querySelector(".lv-cover-file");
+  if (fileInput) fileInput.click();
+});
+$("#gameLevels").addEventListener("change", async (e) => {
+  const input = e.target.closest(".lv-cover-file");
+  if (!input || !input.files || !input.files[0]) return;
+  const file = input.files[0];
+  const row = input.closest(".level-edit");
+  try {
+    const data = await readFileAsDataURL(file);
+    const slug = $("#g-id").value.trim() || slugify($("#g-title").value.trim()) || "game";
+    const r = await api("/api/upload", { method: "POST", body: JSON.stringify({ kind: "game", name: file.name, data, slug }) });
+    row.querySelector(".lv-cover").value = r.url;
+    refreshLevelsUi();
+    toast("关卡封面上传成功");
+  } catch (err) {
+    toast(err.message, "error");
+  } finally {
+    input.value = "";
+  }
 });
 
 $("#gameList").addEventListener("click", async (e) => {
@@ -1174,6 +1269,7 @@ $("#saveGame").addEventListener("click", async () => {
       .map((x) => x.trim())
       .filter(Boolean),
     cover: $("#g-cover").value.trim(),
+    video: $("#g-video").value.trim(),
     levels: $$("#gameLevels .level-edit").map(levelDraftFromRow),
   };
   const id = $("#g-id").value.trim();

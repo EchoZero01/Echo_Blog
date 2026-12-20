@@ -239,4 +239,14 @@ export const zh_TW: Translation = {
 	[Key.hour]: "小時",
 	[Key.minute]: "分",
 	[Key.second]: "秒",
+
+	// Share
+	[Key.shareOnSocial]: "分享這篇文章",
+	[Key.shareOnSocialDescription]: "把此刻的想法分享給朋友，或存成一張海報。",
+	[Key.shareArticle]: "分享文章",
+	[Key.generatingPoster]: "正在生成海報…",
+	[Key.copied]: "已複製",
+	[Key.copyLink]: "複製連結",
+	[Key.savePoster]: "儲存海報",
+	[Key.scanToRead]: "掃碼閱讀",
 };

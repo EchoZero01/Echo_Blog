@@ -13,6 +13,7 @@ import {
 	getGamesByYear,
 	formatClearTime,
 	type GameStatus,
+	toVideoUrl,
 } from "../data/games";
 
 if (!siteConfig.featurePages.games) {
@@ -48,6 +49,7 @@ const preloadIcons = [
 		"material-symbols:calendar-month-rounded",
 		"material-symbols:open-in-new-rounded",
 		"material-symbols:videogame-asset",
+		"simple-icons:bilibili",
 	]),
 ];
 
@@ -260,6 +262,18 @@ const endLabel: Record<GameStatus, string> = {
 															#{genre}
 														</span>
 													))}
+													{toVideoUrl(game.video) && (
+														<a
+															href={toVideoUrl(game.video)}
+															target="_blank"
+															rel="noopener noreferrer"
+															title="在 B 站打开这个游戏的视频"
+															class="inline-flex items-center gap-1 rounded-full border border-pink-400/40 bg-pink-500/10 px-2.5 py-1 text-xs font-semibold text-pink-600 hover:bg-pink-500/20 dark:text-pink-300"
+														>
+															<Icon icon="simple-icons:bilibili" class="text-sm" loading="eager" />
+															B站视频
+														</a>
+													)}
 													{game.link && (
 														<a
 															href={game.link.url}
@@ -398,6 +412,18 @@ const endLabel: Record<GameStatus, string> = {
 																	#{genre}
 																</span>
 															))}
+															{toVideoUrl(game.video) && (
+																<a
+																	href={toVideoUrl(game.video)}
+																	target="_blank"
+																	rel="noopener noreferrer"
+																	title="在 B 站打开这个游戏的视频"
+																	class="inline-flex items-center gap-1 rounded-full border border-pink-400/40 bg-pink-500/10 px-2.5 py-1 text-xs font-semibold text-pink-600 hover:bg-pink-500/20 dark:text-pink-300"
+																>
+																	<Icon icon="simple-icons:bilibili" class="text-sm" loading="eager" />
+																	B站视频
+																</a>
+															)}
 															{game.link && (
 																<a
 																	href={game.link.url}

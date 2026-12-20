@@ -263,3 +263,25 @@ label .input { margin-top: 6px; }
   .photo-row { grid-template-columns: 1fr; }
   .photo-no { display: none; }
 }
+
+
+/* 关卡难度分档 + 关卡封面 / 视频 */
+.lv-diff-wrap { display: flex; align-items: center; gap: 8px; margin-top: 6px; }
+.lv-diff-wrap .input { margin-top: 0; flex: 1; min-width: 0; }
+.lv-diff-badge {
+  flex: none; font-size: 11.5px; font-weight: 700; padding: 4px 10px;
+  border-radius: 999px; border: 1px solid transparent; white-space: nowrap;
+}
+.lv-extra { border-top: 1px dashed var(--line); margin-top: 2px; padding-top: 12px; }
+.lv-cover-row { display: flex; gap: 8px; align-items: center; margin: 0 0 12px; }
+.lv-cover-img {
+  width: 86px; height: 48px; flex: none; border-radius: 8px; object-fit: cover;
+  border: 1px solid var(--line); background: var(--accent-soft);
+}
+.lv-cover-row .input { flex: 1; min-width: 0; margin-top: 0; }
+.lv-cover-row .btn { flex: none; }
+
+/* 难度快捷按钮 */
+.lv-diff-quick { display: flex; flex-wrap: wrap; gap: 4px; margin-top: 6px; }
+.lv-diff-preset { border: 1px solid var(--line); background: #fff; color: var(--ink-2); font-size: 11px; line-height: 1; padding: 4px 8px; border-radius: 999px; cursor: pointer; }
+.lv-diff-preset:hover { border-color: var(--accent); color: var(--accent); }

@@ -231,4 +231,14 @@ export const zh_CN: Translation = {
 		"推荐使用 Feedly、Inoreader 或其他 Atom 阅读器来订阅本站。",
 	[Key.atomCopied]: "Atom 链接已复制到剪贴板！",
 	[Key.atomCopyFailed]: "复制失败，请手动复制链接",
+
+	// Share
+	[Key.shareOnSocial]: "分享这篇文章",
+	[Key.shareOnSocialDescription]: "把此刻的想法分享给朋友，或存成一张海报。",
+	[Key.shareArticle]: "分享文章",
+	[Key.generatingPoster]: "正在生成海报…",
+	[Key.copied]: "已复制",
+	[Key.copyLink]: "复制链接",
+	[Key.savePoster]: "保存海报",
+	[Key.scanToRead]: "扫码阅读",
 };

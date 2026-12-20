@@ -370,13 +370,14 @@
         <label>链接名称<input id="g-linkName" class="input" placeholder="Steam 商店页"></label>
         <label>链接地址<input id="g-linkUrl" class="input" placeholder="https://store.steampowered.com/..."></label>
       </div>
+      <label>游戏视频链接（B 站，可空；填了会在卡片上显示「B站视频」按钮）<input id="g-video" class="input" placeholder="https://www.bilibili.com/video/BV..."></label>
       <label>一句话感想<input id="g-desc" class="input" placeholder="一句话介绍或感想"></label>
       <label>难忘的瞬间（每行一条）<textarea id="g-highlights" class="input" rows="2"></textarea></label>
 
       <div class="card-head" style="margin-top:18px">
         <div>
           <h2>关卡记录</h2>
-          <p class="muted">一个游戏下可以加任意多关：难度、通关时长（分钟）、死亡数、通关状态、日期、备注。</p>
+          <p class="muted">一个游戏下可以加任意多关：难度（1–100 的数字，自动显示分档和颜色）、通关时长（分钟）、死亡数、通关状态、日期、备注；每一关还可以单独放封面图和 B 站视频链接。</p>
         </div>
         <button class="btn small" type="button" id="addLevel">＋ 添加关卡</button>
       </div>
@@ -391,14 +392,6 @@
     </footer>
   </div>
 </div>
-
-<datalist id="difficultyOptions">
-  <option value="简单"></option>
-  <option value="普通"></option>
-  <option value="困难"></option>
-  <option value="极难"></option>
-  <option value="自定义"></option>
-</datalist>
 
 <!-- 编辑器 -->
 <div class="modal" id="editor" hidden>

@@ -242,4 +242,14 @@ export const en: Translation = {
 	[Key.hour]: "h",
 	[Key.minute]: "min",
 	[Key.second]: "s",
+
+	// Share
+	[Key.shareOnSocial]: "Share this post",
+	[Key.shareOnSocialDescription]: "Share this thought with friends, or save it as a poster.",
+	[Key.shareArticle]: "Share Article",
+	[Key.generatingPoster]: "Generating poster…",
+	[Key.copied]: "Copied",
+	[Key.copyLink]: "Copy Link",
+	[Key.savePoster]: "Save Poster",
+	[Key.scanToRead]: "Scan to read",
 };

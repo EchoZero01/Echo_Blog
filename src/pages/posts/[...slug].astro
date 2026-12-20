@@ -2,19 +2,20 @@
 import path from "node:path";
 import Comment from "@components/comment/index.astro";
 import License from "@components/misc/License.astro";
+import ShareCard from "@components/misc/ShareCard.astro";
 import Markdown from "@components/misc/Markdown.astro";
 import PasswordProtection from "@components/PasswordProtection.astro";
 import I18nKey from "@i18n/i18nKey";
 import { i18n } from "@i18n/translation";
 import MainGridLayout from "@layouts/MainGridLayout.astro";
 import { getSortedPosts } from "@utils/content-utils";
-import { getDir, getPostUrlBySlug } from "@utils/url-utils";
+import { getDir, getPostUrlBySlug, url as withBase } from "@utils/url-utils";
 import { Icon } from "astro-icon/components";
 import bcryptjs from "bcryptjs";
 import CryptoJS from "crypto-js";
 import dayjs from "dayjs";
 import utc from "dayjs/plugin/utc";
-import { licenseConfig } from "src/config";
+import { licenseConfig, shareConfig } from "src/config";
 import ImageWrapper from "../../components/misc/ImageWrapper.astro";
 import PostMetadata from "../../components/PostMeta.astro";
 import { profileConfig, siteConfig } from "../../config";
@@ -75,6 +76,13 @@ const jsonLd = {
 		: siteConfig.lang.replace("_", "-"),
 	// TODO include cover image here
 };
+
+// 分享卡片 / 海报需要绝对地址（海报里的二维码要能扫）
+const shareBase = Astro.site ?? Astro.url;
+const shareUrl = new URL(getPostUrlBySlug(entry.slug), shareBase).toString();
+const shareCover = entry.data.image ? new URL(withBase(entry.data.image), shareBase).toString() : undefined;
+const shareAvatar = new URL(withBase(profileConfig.avatar), shareBase).toString();
+
 ---
 
 <MainGridLayout
@@ -199,6 +207,19 @@ const jsonLd = {
                         <Markdown class="mb-6 markdown-content onload-animation">
                             <Content />
                         </Markdown>
+                        {shareConfig.enable && (
+                            <ShareCard
+                                title={entry.data.title}
+                                author={entry.data.author}
+                                description={entry.data.description || ""}
+                                pubDate={formatDateToYYYYMMDD(entry.data.published)}
+                                coverImage={shareCover}
+                                url={shareUrl}
+                                siteTitle={siteConfig.title}
+                                avatar={shareAvatar}
+                                class="mb-6 onload-animation"
+                            />
+                        )}
                         {licenseConfig.enable && (
                             <License
                                 title={entry.data.title}

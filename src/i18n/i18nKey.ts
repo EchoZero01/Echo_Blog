@@ -225,6 +225,15 @@ enum I18nKey {
 	atomHowToUse = "atomHowToUse",
 	atomCopied = "atomCopied",
 	atomCopyFailed = "atomCopyFailed",
+	// Share
+	shareOnSocial = "shareOnSocial",
+	shareOnSocialDescription = "shareOnSocialDescription",
+	shareArticle = "shareArticle",
+	generatingPoster = "generatingPoster",
+	copied = "copied",
+	copyLink = "copyLink",
+	savePoster = "savePoster",
+	scanToRead = "scanToRead",
 }
 
 export default I18nKey;

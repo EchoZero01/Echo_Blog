@@ -391,7 +391,7 @@ draft: false                 # true 则不出现在列表
 
 文章页最底部、版权块上面会显示一个「分享」卡片（开关：`src/config.ts` 里的 `shareConfig.enable`，设为 `false` 就整块消失；无需其它配置）：
 
-- **生成海报**：在前端画一张 850px 宽的分享长图（站点名、标题、摘要、封面、日期、作者头像、二维码），生成后可以**保存 PNG**；重复点开不会重新画。
+- 点卡片右侧的「**分享文章**」按钮开始生成海报。**生成海报**：在前端画一张 850px 宽的分享长图（站点名、标题、摘要、封面、日期、作者头像、二维码），生成后可以**保存 PNG**；重复点开不会重新画。
 - **复制链接**：复制当前文章地址并提示「已复制」。
 - 适配深色模式（重新生成会换成暗色海报）；二维码是用 `qrcode` 在浏览器里现算的，**不依赖任何外部二维码服务**。
 - 相关文件：`src/components/misc/ShareCard.astro`（外观）、`SharePoster.svelte`（交互）、`utils/poster-renderer.ts`（绘制，`calculateDimensions`/`drawDecorativeCircles`/`drawDateBadge`）、i18n 键在 `src/i18n/`。

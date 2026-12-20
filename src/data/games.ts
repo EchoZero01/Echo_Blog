@@ -19,8 +19,8 @@ export type LevelStatus = "cleared" | "in-progress" | "dropped" | "todo";
 export interface GameLevel {
 	/** 关卡名，比如「第一章 · 被遗忘的城市」 */
 	name: string;
-	/** 难度设置：自由文字，比如 简单 / 普通 / 困难 / 极难 / 自定义 */
-	difficulty?: string;
+	/** 难度：1–100 的数字，按 difficultyTiers 分档显示称号和颜色（100 是「离谱」） */
+	difficulty?: number;
 	/** 通关时长，单位：分钟（65 = 1 小时 5 分） */
 	clearTime?: number;
 	/** 死亡次数 */
@@ -31,6 +31,10 @@ export interface GameLevel {
 	date?: string;
 	/** 备注（可选） */
 	note?: string;
+	/** 这一关自己的封面小图（外链或 /assets/... 本地图，可选） */
+	cover?: string;
+	/** 这一关的 B 站视频链接（可选） */
+	video?: string;
 }
 
 export interface GameRecord {
@@ -61,8 +65,54 @@ export interface GameRecord {
 	highlights?: string[];
 	/** 外部链接（Steam / 官网 / 攻略等） */
 	link?: { name: string; url: string };
+	/** B 站视频链接（可选，实况 / 回顾） */
+	video?: string;
 	/** 关卡记录（可选）：一个游戏下可以记录多关 */
 	levels?: GameLevel[];
+}
+
+/** 难度分档：分数从低到高，颜色从绿一路过渡到红；100 分单独是粉色 */
+export interface DifficultyTier {
+	label: string;
+	min: number;
+	max: number;
+	color: string;
+}
+
+export const difficultyTiers: DifficultyTier[] = [
+	{ label: "新手", min: 1, max: 9, color: "#15803d" },
+	{ label: "简单", min: 10, max: 19, color: "#16a34a" },
+	{ label: "中等", min: 20, max: 29, color: "#65a30d" },
+	{ label: "进阶", min: 30, max: 39, color: "#ca8a04" },
+	{ label: "挑战", min: 40, max: 49, color: "#d97706" },
+	{ label: "历练", min: 50, max: 59, color: "#ea580c" },
+	{ label: "受苦", min: 60, max: 69, color: "#dc2626" },
+	{ label: "噩梦", min: 70, max: 79, color: "#b91c1c" },
+	{ label: "地狱", min: 80, max: 89, color: "#991b1b" },
+	{ label: "炼狱", min: 90, max: 99, color: "#7f1d1d" },
+	{ label: "离谱", min: 100, max: 100, color: "#ec4899" },
+];
+
+/**
+ * 把数据里的难度转成 1–100 的分数。
+ * 兼容早期写成字符串的旧数据（"85" → 85）；填的不是数字（如 "困难"）就当没填，返回 undefined。
+ */
+export function getDifficultyScore(value: unknown): number | undefined {
+	if (typeof value === "number") {
+		return Number.isFinite(value) && value >= 1 && value <= 100 ? Math.round(value) : undefined;
+	}
+	if (typeof value === "string" && value.trim() !== "") {
+		const n = Number(value);
+		if (Number.isFinite(n) && n >= 1 && n <= 100) return Math.round(n);
+	}
+	return undefined;
+}
+
+/** 根据分数（1–100）拿到对应的难度档位（称号 + 颜色）；分数无效时返回 null */
+export function getDifficultyTier(value: unknown): DifficultyTier | null {
+	const score = getDifficultyScore(value);
+	if (score === undefined) return null;
+	return difficultyTiers.find((t) => score >= t.min && score <= t.max) || null;
 }
 
 export const gameStatusMeta: Record<GameStatus, { label: string; icon: string; color: string }> = {
@@ -115,6 +165,7 @@ export function getLevelStats(levels?: GameLevel[]) {
 	let todo = 0;
 	let deaths = 0;
 	let clearMinutes = 0;
+	let maxDifficulty = 0;
 	for (const level of list) {
 		if (level.status === "cleared") cleared++;
 		else if (level.status === "in-progress") inProgress++;
@@ -122,8 +173,10 @@ export function getLevelStats(levels?: GameLevel[]) {
 		else if (level.status === "todo") todo++;
 		if (typeof level.deaths === "number") deaths += level.deaths;
 		if (typeof level.clearTime === "number") clearMinutes += level.clearTime;
+		const score = getDifficultyScore(level.difficulty);
+		if (score !== undefined && score > maxDifficulty) maxDifficulty = score;
 	}
-	return { total: list.length, cleared, inProgress, dropped, todo, deaths, clearMinutes };
+	return { total: list.length, cleared, inProgress, dropped, todo, deaths, clearMinutes, maxDifficulty };
 }
 
 export function getGameStats() {
@@ -181,4 +234,18 @@ export function getGamesByYear(): { year: number; games: GameRecord[] }[] {
 
 export function getGameAnchorDate(game: GameRecord): string {
 	return anchorDate(game);
+}
+
+/**
+ * 把视频字段整理成能点的链接（只写了 BV 号或 b23.tv 短链也能用）：
+ *   "BV1xx411c7mD" → https://www.bilibili.com/video/BV1xx411c7mD
+ *   "b23.tv/xxxx" / "bili2233.cn/xxxx" → 自动补 https://
+ *   已经是 http(s) 链接的原样返回
+ */
+export function toVideoUrl(value: unknown): string | undefined {
+	const raw = String(value ?? "").trim();
+	if (!raw) return undefined;
+	if (/^BV[0-9A-Za-z]{10}$/i.test(raw)) return `https://www.bilibili.com/video/${raw}`;
+	if (/^(?:b23\.tv|bili2233\.cn)\//i.test(raw)) return `https://${raw}`;
+	return raw;
 }

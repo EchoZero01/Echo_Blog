@@ -250,4 +250,14 @@ export const ja: Translation = {
 	[Key.hour]: "時間",
 	[Key.minute]: "分",
 	[Key.second]: "秒",
+
+	// Share
+	[Key.shareOnSocial]: "この記事をシェア",
+	[Key.shareOnSocialDescription]: "この想いを友達にシェアしたり、ポスターとして残そう。",
+	[Key.shareArticle]: "記事をシェア",
+	[Key.generatingPoster]: "ポスターを生成中…",
+	[Key.copied]: "コピーしました",
+	[Key.copyLink]: "リンクをコピー",
+	[Key.savePoster]: "ポスターを保存",
+	[Key.scanToRead]: "スキャンして読む",
 };

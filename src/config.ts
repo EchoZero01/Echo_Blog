@@ -1,4 +1,4 @@
-﻿import siteSettings from "./site-settings.json";
+import siteSettings from "./site-settings.json";
 import type {
 	AnnouncementConfig,
 	CommentConfig,
@@ -326,6 +326,12 @@ export const licenseConfig: LicenseConfig = {
 	enable: true,
 	name: "CC BY-NC-SA 4.0",
 	url: "https://creativecommons.org/licenses/by-nc-sa/4.0/",
+};
+
+// 文章底部的「分享」卡片（生成海报 / 复制链接）。
+// enable 设为 false 就整块不显示。海报在浏览器里用 canvas 现画，二维码用 qrcode 现算，不依赖外部服务。
+export const shareConfig = {
+	enable: true,
 };
 
 export const expressiveCodeConfig: ExpressiveCodeConfig = {

@@ -199,8 +199,8 @@ async function saveUpload(kind, name, dataUrl, slug) {
 	// 上传即压缩：手机拍的 4MB 原图会变成几百 KB，避免「传一张图整站变慢」
 	let outBuf = buf;
 	if (ext !== "gif") {
-		const limit = kind === "avatar" ? 320 : kind === "banner" ? 1920 : 1400;
-		const quality = kind === "avatar" ? 90 : 86;
+		const limit = kind === "avatar" ? 320 : kind === "banner" ? 1920 : kind === "game" ? 960 : 1400;
+		const quality = kind === "avatar" ? 90 : kind === "game" ? 84 : 86;
 		try {
 			outBuf = await sharp(buf, { failOn: "none" })
 				.rotate()
@@ -223,6 +223,9 @@ async function saveUpload(kind, name, dataUrl, slug) {
 	} else if (kind === "banner") {
 		dir = path.join(PUBLIC_DIR, "assets", "uploads");
 		file = `banner-${stamp}-${base}.${ext}`;
+	} else if (kind === "game") {
+		dir = path.join(PUBLIC_DIR, "assets", "games", safeName(slug || "game"));
+		file = `level-${stamp}-${base}.${ext}`;
 	} else {
 		dir = path.join(PUBLIC_DIR, "assets", "posts", safeName(slug || "post"));
 		file = `cover-${stamp}-${base}.${ext}`;
@@ -423,6 +426,13 @@ function normalizeGames(input) {
 		if (highlights.length) game.highlights = highlights;
 		const cover = String(g.cover || "").trim();
 		if (cover) game.cover = cover;
+		let video = String(g.video || "").trim();
+		if (video) {
+			if (/^BV[0-9A-Za-z]{10}$/i.test(video)) video = `https://www.bilibili.com/video/${video}`;
+			else if (/^(?:b23\.tv|bili2233\.cn)\//i.test(video)) video = `https://${video}`;
+			if (!/^https?:\/\//i.test(video)) throw new Error(`${label}的视频链接要以 http:// 或 https:// 开头`);
+			game.video = video;
+		}
 		if (g.link && typeof g.link === "object") {
 			const url = String(g.link.url || "").trim();
 			const name = String(g.link.name || "").trim();
@@ -444,8 +454,8 @@ function normalizeGames(input) {
 					throw new Error(`${lvLabel}的通关状态只能填 ${LEVEL_STATUSES.join(" / ")}`);
 				}
 				const level = { name };
-				const difficulty = String(lv.difficulty || "").trim();
-				if (difficulty) level.difficulty = difficulty;
+				const difficulty = toNumber(lv.difficulty, `${lvLabel}的难度`, { min: 1, max: 100 });
+				if (difficulty !== undefined) level.difficulty = Math.round(difficulty);
 				const clearTime = toNumber(lv.clearTime, `${lvLabel}的通关时长`, { min: 0, max: 1000000 });
 				if (clearTime !== undefined) level.clearTime = clearTime;
 				const deaths = toNumber(lv.deaths, `${lvLabel}的死亡次数`, { min: 0, max: 100000000 });
@@ -458,6 +468,15 @@ function normalizeGames(input) {
 				}
 				const note = String(lv.note || "").trim();
 				if (note) level.note = note;
+				const lvCover = String(lv.cover || "").trim();
+				if (lvCover) level.cover = lvCover;
+				let lvVideo = String(lv.video || "").trim();
+				if (lvVideo) {
+					if (/^BV[0-9A-Za-z]{10}$/i.test(lvVideo)) lvVideo = `https://www.bilibili.com/video/${lvVideo}`;
+					else if (/^(?:b23\.tv|bili2233\.cn)\//i.test(lvVideo)) lvVideo = `https://${lvVideo}`;
+					if (!/^https?:\/\//i.test(lvVideo)) throw new Error(`${lvLabel}的视频链接要以 http:// 或 https:// 开头`);
+					level.video = lvVideo;
+				}
 				return level;
 			});
 		}

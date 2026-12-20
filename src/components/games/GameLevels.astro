@@ -8,7 +8,10 @@ import Icon from "../misc/Icon.astro";
 import {
 	formatClearTime,
 	gameLevelStatusMeta,
+	getDifficultyScore,
+	getDifficultyTier,
 	getLevelStats,
+	toVideoUrl,
 	type GameLevel,
 } from "../../data/games";
 
@@ -40,13 +43,24 @@ const stats = getLevelStats(list);
 				{list.map((level, index) => {
 					const meta = gameLevelStatusMeta[level.status] || gameLevelStatusMeta.todo;
 					const time = formatClearTime(level.clearTime);
+					const score = getDifficultyScore(level.difficulty);
+					const tier = getDifficultyTier(level.difficulty);
 					return (
 						<li class="game-level">
 							<span class="game-level-no">{index + 1}</span>
+							{level.cover && (
+								<span class="game-level-cover">
+									<img src={level.cover} alt={`${level.name} 封面`} loading="lazy" decoding="async" />
+								</span>
+							)}
 							<div class="game-level-main">
 								<div class="game-level-top">
 									<span class="game-level-name">{level.name}</span>
-									{level.difficulty && <span class="game-level-diff">难度 · {level.difficulty}</span>}
+									{tier && score !== undefined && (
+										<span class="game-level-diff" style={`--tier-color:${tier.color}`}>
+											{tier.label} · {score}
+										</span>
+									)}
 									<span
 										class="game-level-badge"
 										style={`color:${meta.color};background:${meta.color}1f;border-color:${meta.color}55`}
@@ -54,6 +68,18 @@ const stats = getLevelStats(list);
 										<Icon icon={meta.icon} class="text-sm" loading="eager" />
 										{meta.label}
 									</span>
+									{toVideoUrl(level.video) && (
+										<a
+											class="game-level-video"
+											href={toVideoUrl(level.video)}
+											target="_blank"
+											rel="noopener noreferrer"
+											title="在 B 站打开这个关卡的视频"
+										>
+											<Icon icon="simple-icons:bilibili" class="text-sm" loading="eager" />
+											B站视频
+										</a>
+									)}
 								</div>
 								<div class="game-level-meta">
 									{time && (
@@ -96,6 +122,12 @@ const stats = getLevelStats(list);
 		border-radius: 0.75rem;
 		border: 1px solid rgba(127, 127, 127, 0.16);
 		background: rgba(127, 127, 127, 0.045);
+		/* 主题在深色模式下 body 文字仍是黑色，这里必须自己声明两套文字颜色 */
+		color: rgba(0, 0, 0, 0.86);
+	}
+
+	:global(html.dark) .game-levels {
+		color: rgba(255, 255, 255, 0.86);
 	}
 
 	.game-levels-head {
@@ -112,7 +144,7 @@ const stats = getLevelStats(list);
 		gap: 0.35rem;
 		font-size: 0.9rem;
 		font-weight: 700;
-		color: color-mix(in srgb, currentColor 82%, transparent);
+		color: inherit;
 	}
 
 	.game-levels-count {
@@ -164,6 +196,25 @@ const stats = getLevelStats(list);
 		margin-top: 0.1rem;
 	}
 
+	.game-level-cover {
+		flex: none;
+		display: block;
+		width: 6rem;
+		height: 3.5rem;
+		border-radius: 0.45rem;
+		overflow: hidden;
+		background: rgba(127, 127, 127, 0.12);
+	}
+
+	.game-level-cover img {
+		display: block;
+		width: 100%;
+		height: 100%;
+		object-fit: cover;
+		margin: 0;
+		max-width: none;
+	}
+
 	.game-level-main {
 		flex: 1;
 		min-width: 0;
@@ -180,16 +231,24 @@ const stats = getLevelStats(list);
 		font-size: 0.9rem;
 		font-weight: 600;
 		line-height: 1.5;
+		color: inherit;
 	}
 
 	.game-level-diff {
 		font-size: 0.72rem;
+		font-weight: 700;
 		line-height: 1.5;
-		padding: 0 0.5rem;
+		padding: 0 0.55rem;
 		border-radius: 999px;
-		background: color-mix(in srgb, var(--primary) 11%, transparent);
-		color: var(--primary);
 		white-space: nowrap;
+		border: 1px solid color-mix(in srgb, var(--tier-color, var(--primary)) 38%, transparent);
+		background: color-mix(in srgb, var(--tier-color, var(--primary)) 14%, transparent);
+		color: var(--tier-color, var(--primary));
+	}
+
+	:global(html.dark) .game-level-diff {
+		/* 深色底上把暗红档位提亮，保证看得清 */
+		color: color-mix(in srgb, var(--tier-color, var(--primary)) 62%, white);
 	}
 
 	.game-level-badge {
@@ -203,6 +262,31 @@ const stats = getLevelStats(list);
 		line-height: 1.45rem;
 		font-weight: 600;
 		white-space: nowrap;
+	}
+
+	.game-level-video {
+		display: inline-flex;
+		align-items: center;
+		gap: 0.22rem;
+		padding: 0 0.55rem;
+		border-radius: 999px;
+		font-size: 0.72rem;
+		font-weight: 600;
+		line-height: 1.5;
+		white-space: nowrap;
+		text-decoration: none;
+		color: #db2777;
+		background: rgba(236, 72, 153, 0.1);
+		border: 1px solid rgba(236, 72, 153, 0.32);
+		transition: background 0.15s ease;
+	}
+
+	.game-level-video:hover {
+		background: rgba(236, 72, 153, 0.2);
+	}
+
+	:global(html.dark) .game-level-video {
+		color: #f9a8d4;
 	}
 
 	.game-level-meta {
