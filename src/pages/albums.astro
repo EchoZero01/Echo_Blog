@@ -111,6 +111,13 @@ const albumsData = await scanAlbums();
           <p class="text-neutral-600 dark:text-neutral-400">
             {i18n(I18nKey.albumsEmptyDesc)}
           </p>
+          <p class="mt-4 text-sm leading-relaxed text-neutral-500 dark:text-neutral-400">
+            添加相册：在 <code class="px-1 py-0.5 rounded bg-black/5 dark:bg-white/10">public/images/albums/</code> 下新建一个文件夹，放入
+            <code class="px-1 py-0.5 rounded bg-black/5 dark:bg-white/10">info.json</code>，填上外链图片地址，重新发布即可。
+          </p>
+          <p class="mt-1 text-xs text-neutral-400 dark:text-neutral-500">
+            详细写法见项目里的 <code class="px-1 py-0.5 rounded bg-black/5 dark:bg-white/5">docs/相册与游戏记录-添加指南.md</code>
+          </p>
         </div>
       )}
     </div>

@@ -320,10 +320,10 @@ draft: false                 # true 则不出现在列表
 - 多选几张时 `columns` 填 3 或 4；`layout` 可写 `grid` / `masonry`；想让相册暂时不出现，加 `"hidden": true`。
 - 支持 gif / jpg / png / webp / avif 等浏览器能显示的格式；图片在外站，**图床要允许外链**（别开 Referer 白名单）。
 - 点开相册可以点图放大、左右翻（主题自带的 Fancybox）。
-- 相册文件夹名就是网址：`Scenery2026` → `/albums/Scenery2026/`，改文件夹名等于改链接。
+- 相册文件夹名就是网址：`winter-2026` → `/albums/winter-2026/`，改文件夹名等于改链接。
 - 想用本地图（放仓库里）：`mode` 写 `"local"`，把图片放进同一个文件夹即可——不过这样仓库会变大，外链更省。
-- 当前示例相册「光影拾遗」用的是 picsum.photos 随机图，你可以直接改 `Scenery2026/info.json` 的 `src` 换成自己的图床链接。
-- 模板自带的 `AcgExample` / `ExternalExample` 示例相册已设为 `hidden`，不会出现在前台。
+- **示例已经清空**：`public/images/albums/` 现在只剩一份说明，相册页显示空状态，等你放第一本相册。
+- 一步步的添加教程（怎么选图床、每个字段什么意思、常见报错）：见 [docs/相册与游戏记录-添加指南.md](docs/相册与游戏记录-添加指南.md)。
 
 ### 4.8 游戏记录（参考时间线做的页面）
 
@@ -351,8 +351,8 @@ draft: false                 # true 则不出现在列表
 
 - 状态 `playing` 的游戏会出现在页面顶部「现在在玩」区块；其余按**结束日期（没有就按开始日期）的年份**进年份时间线。
 - 页面上方的统计（共几款、已通关、累计时长、平均分）和年份都是自动算的，不用手动改。
-- 目前 8 条记录里的游戏名、评分、感想都是示例内容，请按你自己的实际记录改。
-- 封面目前用的是 Steam 商店的公开头图地址（`https://cdn.cloudflare.steamstatic.com/steam/apps/<appid>/header.jpg`）。Steam CDN 在国内偶尔会慢，如果某张加载不出来，换成自己的图床地址或放本地 `public/` 后写 `/xxx/cover.jpg` 即可。
+- **示例已经清空**：`gamesData` 现在是空数组，游戏页显示空状态。照着文件里的注释模板，或 [docs/相册与游戏记录-添加指南.md](docs/相册与游戏记录-添加指南.md) 里的示例，加上第一条就行。
+- 封面可以外链（例如 Steam 公开头图 `https://cdn.cloudflare.steamstatic.com/steam/apps/<appid>/header.jpg`），也可以放本地 `public/` 后写 `/xxx/cover.jpg`；不写封面就显示占位图标。
 - 参考时间线的文件是 `src/pages/timeline.astro`，游戏页是 `src/pages/games.astro`。
 
 ---

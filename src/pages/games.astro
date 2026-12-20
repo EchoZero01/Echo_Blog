@@ -105,7 +105,7 @@ const endLabel: Record<GameStatus, string> = {
 					class="bg-gradient-to-br from-orange-50 to-orange-100 dark:from-orange-900/20 dark:to-orange-800/20 rounded-xl p-5 border border-orange-100 dark:border-orange-900/30 hover:shadow-lg transition-shadow duration-300"
 				>
 					<div class="text-2xl font-bold text-orange-600 dark:text-orange-400 mb-1">
-						{stats.averageRating.toFixed(1)}
+						{stats.total > 0 ? stats.averageRating.toFixed(1) : "—"}
 					</div>
 					<div class="text-sm text-orange-600/70 dark:text-orange-400/70">平均评分（10 分制）</div>
 				</div>
@@ -391,14 +391,27 @@ const endLabel: Record<GameStatus, string> = {
 				hidden
 				class="rounded-xl border border-dashed border-black/10 dark:border-white/15 py-12 text-center text-black/45 dark:text-white/45"
 			>
-				这个分类下暂时还没有游戏记录～
+				{
+					stats.total === 0 ? (
+						<div class="mx-auto max-w-xl px-4">
+							<p class="text-base font-medium text-black/65 dark:text-white/65">还没有游戏记录</p>
+							<p class="mt-2 text-sm leading-relaxed">
+								打开 <code class="px-1 py-0.5 rounded bg-black/5 dark:bg-white/10">src/data/games.ts</code>，在
+								<code class="px-1 py-0.5 rounded bg-black/5 dark:bg-white/10">gamesData</code> 里加上第一条记录，重新发布后就会出现在这里。
+							</p>
+							<p class="mt-1 text-xs">写法见 <code class="px-1 py-0.5 rounded bg-black/5 dark:bg-white/10">docs/相册与游戏记录-添加指南.md</code></p>
+						</div>
+					) : (
+						"这个分类下暂时还没有游戏记录～"
+					)
+				}
 			</div>
 
 			<!-- 底部说明 -->
 			<p class="mt-10 pt-6 border-t border-black/5 dark:border-white/10 text-xs leading-relaxed text-black/35 dark:text-white/35">
 				数据在 <code class="px-1 py-0.5 rounded bg-black/5 dark:bg-white/10">src/data/games.ts</code> 的
-				<code class="px-1 py-0.5 rounded bg-black/5 dark:bg-white/10">gamesData</code> 里手动维护：照抄一条记录改内容，页面会自动按年份归位、统计也会跟着变。封面图同样是外链，加载时带了
-				<code class="px-1 py-0.5 rounded bg-black/5 dark:bg-white/10">referrerpolicy="no-referrer"</code>。
+				<code class="px-1 py-0.5 rounded bg-black/5 dark:bg-white/10">gamesData</code> 里手动维护：照抄一条记录改内容，页面会自动按年份归位、统计也会跟着变。添加方法见
+				<code class="px-1 py-0.5 rounded bg-black/5 dark:bg-white/10">docs/相册与游戏记录-添加指南.md</code>。
 			</p>
 		</div>
 	</div>
