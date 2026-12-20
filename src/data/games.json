@@ -1,1 +1,27 @@
-[]
+[
+  {
+    "id": "913550",
+    "title": "I wanna be the creator",
+    "status": "playing",
+    "genres": [
+      "平台跳跃"
+    ],
+    "rating": 9,
+    "startDate": "2022-12-20",
+    "cover": "https://shared.st.dl.eccdnx.com/store_item_assets/steam/apps/913550/header.jpg?t=1784104545",
+    "link": {
+      "name": "外部链接",
+      "url": "https://store.steampowered.com/app/913550/I_wanna_be_the_Creator/"
+    },
+    "levels": [
+      {
+        "name": "DRSA cide",
+        "difficulty": "85",
+        "clearTime": 1969,
+        "deaths": 37025,
+        "status": "cleared",
+        "note": "首张80+难图"
+      }
+    ]
+  }
+]
