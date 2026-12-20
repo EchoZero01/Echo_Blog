@@ -164,7 +164,7 @@ mizuki-astro/
 | --- | --- |
 | **文章** | 列表、搜索、新建、编辑、删除；支持封面图上传、草稿、置顶；删除的文章进 `admin/trash/`，可手动找回 |
 | **相册** | 新建 / 编辑 / 删除外链相册：相册名、简介、日期、地点、标签、布局（网格/瀑布流）、列数、隐藏、封面，以及逐行增删的照片（地址、标题、替代文字）。删除的相册移到 `admin/trash/albums/` |
-| **游戏记录** | 新建 / 编辑 / 删除游戏，上下调整顺序；带 **关卡记录**（关卡名、难度、通关时长、死亡数、通关状态、日期、备注）逐关填写和汇总。统计与年份由页面自动算 |
+| **游戏记录** | 新建 / 编辑 / 删除游戏，上下调整顺序；带 **关卡记录**（关卡名、**难度 1–100 分级**、通关时长、死亡数、通关状态、日期、备注、**关卡封面上传**、**B 站视频链接**）逐关填写和汇总。游戏本身也能填 B 站视频。统计与年份由页面自动算 |
 | **导入旧站** | 拖入旧站「备份全部」的 ZIP，自动生成文章 + 图片 + 视频 + 网易云/B站卡片；可勾选覆盖同名文章 |
 | **站点设置** | 站名、副标题、顶栏名字、首页大标题/打字机副标题、主题色相、昵称/简介、站点开始日期、**社交链接**（增删图标/名称/地址）、公告、音乐歌单与接口 |
 | **形象素材** | 上传头像、桌面壁纸、手机壁纸；点 × 移除；立即写入设置 |
@@ -178,7 +178,7 @@ mizuki-astro/
 - 相册 → `public/images/albums/<相册文件夹>/info.json`（外链模式；本地模式相册只读）
 - 游戏记录 → `src/data/games.json`（类型和统计函数在 `src/data/games.ts`）
 - 设置 → `src/site-settings.json`（`config.ts` 从这里取值，构建时注入）
-- 上传的图 → `public/assets/uploads/`（封面在 `public/assets/posts/<文章>/`）
+- 上传的图 → `public/assets/uploads/`（封面在 `public/assets/posts/<文章>/`，关卡封面在 `public/assets/games/<游戏 id>/`）
 
 注意事项：
 
@@ -357,15 +357,18 @@ draft: false                 # true 则不出现在列表
     "highlights": ["最难忘的瞬间"],
     "cover": "https://.../header.jpg",
     "link": { "name": "Steam 商店页", "url": "https://store.steampowered.com/app/xxx/" },
+    "video": "https://www.bilibili.com/video/BVxxxxxxxxxx",
     "levels": [
       {
         "name": "第一章 · 序章",
-        "difficulty": "普通",
+        "difficulty": 25,
         "clearTime": 34,
         "deaths": 118,
         "status": "cleared",
         "date": "2026-01-12",
-        "note": "草莓没拿全"
+        "note": "草莓没拿全",
+        "cover": "https://your-image-host.example/ch1.jpg",
+        "video": "https://www.bilibili.com/video/BVxxxxxxxxxx"
       }
     ]
   }
@@ -373,13 +376,30 @@ draft: false                 # true 则不出现在列表
 ```
 
 - 游戏 `status` 五个值：`playing` 在玩 / `completed` 已通关 / `shelved` 搁置 / `wishlist` 想玩 / `dropped` 弃坑。
-- **关卡 `levels`（可选）**：一个游戏下可以写多条，每条有 `name`（必填）、`status`（必填：`cleared` 已通关 / `in-progress` 挑战中 / `dropped` 已放弃 / `todo` 待挑战）、`difficulty`（自由文字：简单/普通/困难/极难…）、`clearTime`（**分钟**，数字）、`deaths`（死亡次数，数字）、`date`、`note`。
+- **关卡 `levels`（可选）**：一个游戏下可以写多条，每条有 `name`（必填）、`status`（必填：`cleared` 已通关 / `in-progress` 挑战中 / `dropped` 已放弃 / `todo` 待挑战）、**`difficulty`（1–100 的数字）**、`clearTime`（**分钟**，数字）、`deaths`（死亡次数，数字）、`date`、`note`，以及可选的两项：`cover`（这一关的封面小图，外链或 `/assets/...`）、`video`（这一关的 B 站视频链接）。
+- **难度 1–100 分档**：1–9 新手 · 10–19 简单 · 20–29 中等 · 30–39 进阶 · 40–49 挑战 · 50–59 历练 · 60–69 受苦 · 70–79 噩梦 · 80–89 地狱 · 90–99 炼狱 · 100 离谱。页面上显示「称号 · 分数」，颜色从绿一路过渡到红，100 分单独是粉色（定义在 `src/data/games.ts` 的 `difficultyTiers`，一改全站生效）。旧数据里写的文字难度（如 `"85"` 会被当作数字 85，`"困难"` 这种则不再显示）请换成数字。
+- **视频 `video`**：游戏和关卡都可以填。写 `https://www.bilibili.com/video/BV…` 或 `b23.tv` 短链，也可以只写 `BV…`（管家保存时会补全）。页面上显示成粉色的「B站视频」按钮，点了新窗口打开。不支持封面自动抓取。
 - 状态 `playing` 的游戏会出现在页面顶部「现在在玩」区块；其余按**结束日期（没有就按开始日期）的年份**进年份时间线。
 - 页面上方的统计（共几款、已通关、累计时长、平均分）和年份都是自动算的，不用手动改。有关卡记录的还会多一行「关卡记录 N 条 · 已通关 M 条 · 累计死亡 D 次 · 通关时长」汇总；每个有 `levels` 的游戏卡片里会显示关卡表（关卡名 / 难度 / 通关时长 / 死亡数 / 通关状态 / 日期 / 备注）和该游戏的小汇总。
 - **示例已经清空**：`src/data/games.json` 现在是空数组 `[]`，游戏页显示空状态。照着 [docs/相册与游戏记录-添加指南.md](docs/相册与游戏记录-添加指南.md) 的示例加上第一条就行（或直接用管家点「新建游戏」）。
 - 封面可以外链（例如 Steam 公开头图 `https://cdn.cloudflare.steamstatic.com/steam/apps/<appid>/header.jpg`），也可以放本地 `public/` 后写 `/xxx/cover.jpg`；不写封面就显示占位图标。
 - 参考时间线的文件是 `src/pages/timeline.astro`，游戏页是 `src/pages/games.astro`，关卡表组件是 `src/components/games/GameLevels.astro`。
 - 从旧写法迁移：之前数据写在 `src/data/games.ts` 的 `gamesData` 数组里，现在只要把那个数组搬到 `src/data/games.json` 即可（内容格式不变，`levels` 是新增的可选字段）。
+- 深色模式下关卡文字看不清的问题已修（`.game-levels` 自己声明了明暗两套文字颜色，不再继承到黑字）。
+
+### 4.9 文章分享（生成海报 + 复制链接）
+
+文章页最底部、版权块上面会显示一个「分享」卡片（开关：`src/config.ts` 里的 `shareConfig.enable`，设为 `false` 就整块消失；无需其它配置）：
+
+- **生成海报**：在前端画一张 850px 宽的分享长图（站点名、标题、摘要、封面、日期、作者头像、二维码），生成后可以**保存 PNG**；重复点开不会重新画。
+- **复制链接**：复制当前文章地址并提示「已复制」。
+- 适配深色模式（重新生成会换成暗色海报）；二维码是用 `qrcode` 在浏览器里现算的，**不依赖任何外部二维码服务**。
+- 相关文件：`src/components/misc/ShareCard.astro`（外观）、`SharePoster.svelte`（交互）、`utils/poster-renderer.ts`（绘制，`calculateDimensions`/`drawDecorativeCircles`/`drawDateBadge`）、i18n 键在 `src/i18n/`。
+- 另有 `src/components/misc/SharePoster.svelte` 使用 `client:visible`，首屏文章不会立刻加载分享 JS。
+
+### 4.10 时间线（示例已清空）
+
+「更多 → 时间线」（`/timeline/`，开关 `featurePages.timeline`）原本带着主题自带的英文示例（学校、实习、项目经历）。现在 `src/data/timeline.ts` 的 `timelineData` 已清空为 `[]`，页面显示空状态提示，不再展示别人的经历。想写自己的经历时，在 `timelineData` 里按原来的 `TimelineItem` 接口填条目即可；页面的统计卡和时间轴只在有数据时显示。
 
 ---
 
