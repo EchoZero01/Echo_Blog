@@ -158,19 +158,25 @@ mizuki-astro/
 
 ![博客管家](docs/admin.png)
 
-四个页面：
+七个页面（六个内容页 + 发布）：
 
 | 页面 | 能做什么 |
 | --- | --- |
 | **文章** | 列表、搜索、新建、编辑、删除；支持封面图上传、草稿、置顶；删除的文章进 `admin/trash/`，可手动找回 |
+| **相册** | 新建 / 编辑 / 删除外链相册：相册名、简介、日期、地点、标签、布局（网格/瀑布流）、列数、隐藏、封面，以及逐行增删的照片（地址、标题、替代文字）。删除的相册移到 `admin/trash/albums/` |
+| **游戏记录** | 新建 / 编辑 / 删除游戏，上下调整顺序；带 **关卡记录**（关卡名、难度、通关时长、死亡数、通关状态、日期、备注）逐关填写和汇总。统计与年份由页面自动算 |
 | **导入旧站** | 拖入旧站「备份全部」的 ZIP，自动生成文章 + 图片 + 视频 + 网易云/B站卡片；可勾选覆盖同名文章 |
 | **站点设置** | 站名、副标题、顶栏名字、首页大标题/打字机副标题、主题色相、昵称/简介、站点开始日期、**社交链接**（增删图标/名称/地址）、公告、音乐歌单与接口 |
 | **形象素材** | 上传头像、桌面壁纸、手机壁纸；点 × 移除；立即写入设置 |
 | **发布上线** | 查看 git 改动 → 填提交说明 → 一键 `git add / commit / push`，并显示执行日志 |
 
+> **更新提示**：管家是本地程序，升级后要**关掉运行它的黑色窗口，再双击一次 `启动博客后台.bat`**，新标签页才会出现。
+
 它直接读写本仓库文件：
 
 - 文章 → `src/content/posts/*.md`
+- 相册 → `public/images/albums/<相册文件夹>/info.json`（外链模式；本地模式相册只读）
+- 游戏记录 → `src/data/games.json`（类型和统计函数在 `src/data/games.ts`）
 - 设置 → `src/site-settings.json`（`config.ts` 从这里取值，构建时注入）
 - 上传的图 → `public/assets/uploads/`（封面在 `public/assets/posts/<文章>/`）
 
@@ -295,6 +301,9 @@ draft: false                 # true 则不出现在列表
 
 ### 4.7 相册（外链图床，不用往仓库传图）
 
+> **现在可以直接用博客管家的「相册」标签来管**（新建 / 编辑 / 删除，带封面预览和照片逐行增删）——见 3.5。下面是手动改文件的写法，两种方式写的是同一个 `info.json`。
+> 管家新建的相册文件夹名只能用英文小写、数字、`-`、`_`；它只编辑外链模式（`mode: "external"`）的相册，本地模式相册在列表里显示为只读（可删除，不能改照片）。保存后记得点「发布上线」。
+
 入口在导航的 **更多 → 相册**（`/albums/`）。每本相册是 `public/images/albums/<相册文件夹名>/info.json` 一个文件，图片直接写外链地址（图床 / 自己服务器都行），仓库里只有文字。
 
 最小可用的 `info.json`：
@@ -325,35 +334,52 @@ draft: false                 # true 则不出现在列表
 - **示例已经清空**：`public/images/albums/` 现在只剩一份说明，相册页显示空状态，等你放第一本相册。
 - 一步步的添加教程（怎么选图床、每个字段什么意思、常见报错）：见 [docs/相册与游戏记录-添加指南.md](docs/相册与游戏记录-添加指南.md)。
 
-### 4.8 游戏记录（参考时间线做的页面）
+### 4.8 游戏记录（参考时间线做的页面，支持一游戏多关卡）
 
-入口在 **更多 → 游戏记录**（`/games/`）。数据全部在 `src/data/games.ts` 的 `gamesData` 数组里，**复制一条改内容**即可，页面会自动按年份分组、重新统计。
+入口在 **更多 → 游戏记录**（`/games/`）。**推荐用博客管家的「游戏记录」标签**（新建 / 编辑 / 删除 / 排序，一个游戏下面可以逐关填写关卡记录）——见 3.5。
 
-```ts
-{
-	id: "my-game",
-	title: "游戏名",
-	originalTitle: "Original Name",
-	status: "completed",          // playing 在玩 / completed 已通关 / shelved 搁置 / wishlist 想玩 / dropped 弃坑
-	platform: "PC · Steam",
-	genres: ["动作", "独立"],
-	rating: 9.0,                  // 可删
-	hours: 40,                    // 可删
-	startDate: "2026-01-10",
-	endDate: "2026-02-20",        // 没有结束日期 = 还在玩/搁置
-	developer: "作者/工作室",
-	description: "一句话感想",
-	highlights: ["最难忘的瞬间"],  // 可删
-	cover: "https://.../header.jpg", // 可删（没有就显示占位图标）
-	link: { name: "Steam 商店页", url: "https://store.steampowered.com/app/xxx/" }, // 可删
-}
+数据文件是 **`src/data/games.json`**（一个 JSON 数组，一个游戏一项），`src/data/games.ts` 只放类型、状态说明和统计函数，不用改它。手动改的话，照下面的结构写：
+
+```json
+[
+  {
+    "id": "my-game",
+    "title": "游戏名",
+    "originalTitle": "Original Name",
+    "status": "completed",
+    "platform": "PC · Steam",
+    "genres": ["动作", "独立"],
+    "rating": 9.0,
+    "hours": 40,
+    "startDate": "2026-01-10",
+    "endDate": "2026-02-20",
+    "description": "一句话感想",
+    "highlights": ["最难忘的瞬间"],
+    "cover": "https://.../header.jpg",
+    "link": { "name": "Steam 商店页", "url": "https://store.steampowered.com/app/xxx/" },
+    "levels": [
+      {
+        "name": "第一章 · 序章",
+        "difficulty": "普通",
+        "clearTime": 34,
+        "deaths": 118,
+        "status": "cleared",
+        "date": "2026-01-12",
+        "note": "草莓没拿全"
+      }
+    ]
+  }
+]
 ```
 
+- 游戏 `status` 五个值：`playing` 在玩 / `completed` 已通关 / `shelved` 搁置 / `wishlist` 想玩 / `dropped` 弃坑。
+- **关卡 `levels`（可选）**：一个游戏下可以写多条，每条有 `name`（必填）、`status`（必填：`cleared` 已通关 / `in-progress` 挑战中 / `dropped` 已放弃 / `todo` 待挑战）、`difficulty`（自由文字：简单/普通/困难/极难…）、`clearTime`（**分钟**，数字）、`deaths`（死亡次数，数字）、`date`、`note`。
 - 状态 `playing` 的游戏会出现在页面顶部「现在在玩」区块；其余按**结束日期（没有就按开始日期）的年份**进年份时间线。
-- 页面上方的统计（共几款、已通关、累计时长、平均分）和年份都是自动算的，不用手动改。
-- **示例已经清空**：`gamesData` 现在是空数组，游戏页显示空状态。照着文件里的注释模板，或 [docs/相册与游戏记录-添加指南.md](docs/相册与游戏记录-添加指南.md) 里的示例，加上第一条就行。
+- 页面上方的统计（共几款、已通关、累计时长、平均分）和年份都是自动算的，不用手动改。有关卡记录的还会多一行「关卡记录 N 条 · 已通关 M 条 · 累计死亡 D 次 · 通关时长」汇总；每个有 `levels` 的游戏卡片里会显示关卡表（关卡名 / 难度 / 通关时长 / 死亡数 / 通关状态 / 日期 / 备注）和该游戏的小汇总。
+- **示例已经清空**：`src/data/games.json` 现在是空数组 `[]`，游戏页显示空状态。照着 [docs/相册与游戏记录-添加指南.md](docs/相册与游戏记录-添加指南.md) 的示例加上第一条就行（或直接用管家点「新建游戏」）。
 - 封面可以外链（例如 Steam 公开头图 `https://cdn.cloudflare.steamstatic.com/steam/apps/<appid>/header.jpg`），也可以放本地 `public/` 后写 `/xxx/cover.jpg`；不写封面就显示占位图标。
-- 参考时间线的文件是 `src/pages/timeline.astro`，游戏页是 `src/pages/games.astro`。
+- 参考时间线的文件是 `src/pages/timeline.astro`，游戏页是 `src/pages/games.astro`，关卡表组件是 `src/components/games/GameLevels.astro`。
+- 从旧写法迁移：之前数据写在 `src/data/games.ts` 的 `gamesData` 数组里，现在只要把那个数组搬到 `src/data/games.json` 即可（内容格式不变，`levels` 是新增的可选字段）。
 
 ---
 
