@@ -3,12 +3,15 @@ import Icon from "../components/misc/Icon.astro";
 import IconifyLoader from "../components/misc/IconifyLoader.astro";
 import MainGridLayout from "../layouts/MainGridLayout.astro";
 import { siteConfig } from "../config";
+import GameLevels from "../components/games/GameLevels.astro";
 import {
 	gameStatusMeta,
+	gameLevelStatusMeta,
 	gamesData,
 	getGameAnchorDate,
 	getGameStats,
 	getGamesByYear,
+	formatClearTime,
 	type GameStatus,
 } from "../data/games";
 
@@ -34,6 +37,10 @@ const filters = [
 const preloadIcons = [
 	...new Set([
 		...gamesData.map((game) => gameStatusMeta[game.status].icon),
+		...Object.values(gameLevelStatusMeta).map((meta) => meta.icon),
+		"material-symbols:flag-rounded",
+		"material-symbols:timer-rounded",
+		"material-symbols:skull-rounded",
 		"material-symbols:sports-esports",
 		"material-symbols:star-rounded",
 		"material-symbols:schedule-rounded",
@@ -110,6 +117,33 @@ const endLabel: Record<GameStatus, string> = {
 					<div class="text-sm text-orange-600/70 dark:text-orange-400/70">平均评分（10 分制）</div>
 				</div>
 			</div>
+
+			<!-- 关卡记录汇总：有任意一条关卡记录才显示 -->
+			{
+				stats.totalLevels > 0 && (
+					<div
+						class="mb-10 -mt-3 flex flex-wrap items-center gap-x-5 gap-y-1 rounded-xl border border-black/5 dark:border-white/10 bg-black/[0.025] dark:bg-white/[0.03] px-4 py-3 text-sm text-black/60 dark:text-white/60"
+						data-level-summary
+					>
+						<span class="inline-flex items-center gap-1.5 font-semibold text-black/75 dark:text-white/75">
+							<Icon icon="material-symbols:flag-rounded" class="text-base text-[var(--primary)]" loading="eager" />
+							关卡记录
+						</span>
+						<span>{stats.totalLevels} 条</span>
+						<span>
+							已通关 <b class="font-semibold text-green-600 dark:text-green-400">{stats.clearedLevels}</b> 条
+						</span>
+						<span>
+							累计死亡 <b class="font-semibold">{stats.totalLevelDeaths}</b> 次
+						</span>
+						{stats.totalClearMinutes > 0 && (
+							<span>
+								通关时长 <b class="font-semibold">{formatClearTime(stats.totalClearMinutes)}</b>
+							</span>
+						)}
+					</div>
+				)
+			}
 
 			<!-- 状态筛选 -->
 			<div class="mb-10 flex flex-wrap items-center gap-2" role="group" aria-label="按状态筛选游戏">
@@ -219,6 +253,7 @@ const endLabel: Record<GameStatus, string> = {
 														))}
 													</ul>
 												)}
+												<GameLevels levels={game.levels} />
 												<div class="mt-4 flex flex-wrap items-center gap-2">
 													{game.genres?.map((genre) => (
 														<span class="px-2.5 py-1 text-xs rounded-full bg-black/5 dark:bg-white/10 text-black/55 dark:text-white/55">
@@ -355,6 +390,8 @@ const endLabel: Record<GameStatus, string> = {
 															</ul>
 														)}
 
+														<GameLevels levels={game.levels} />
+
 														<div class="mt-3 flex flex-wrap items-center gap-2">
 															{game.genres?.map((genre) => (
 																<span class="px-2.5 py-1 text-xs rounded-full bg-black/5 dark:bg-white/10 text-black/55 dark:text-white/55">
@@ -396,8 +433,8 @@ const endLabel: Record<GameStatus, string> = {
 						<div class="mx-auto max-w-xl px-4">
 							<p class="text-base font-medium text-black/65 dark:text-white/65">还没有游戏记录</p>
 							<p class="mt-2 text-sm leading-relaxed">
-								打开 <code class="px-1 py-0.5 rounded bg-black/5 dark:bg-white/10">src/data/games.ts</code>，在
-								<code class="px-1 py-0.5 rounded bg-black/5 dark:bg-white/10">gamesData</code> 里加上第一条记录，重新发布后就会出现在这里。
+								打开「博客管家」的「游戏记录」标签，点「新建游戏」加上第一条；也可以手动编辑
+								<code class="px-1 py-0.5 rounded bg-black/5 dark:bg-white/10">src/data/games.json</code>，重新发布后就会出现在这里。
 							</p>
 							<p class="mt-1 text-xs">写法见 <code class="px-1 py-0.5 rounded bg-black/5 dark:bg-white/10">docs/相册与游戏记录-添加指南.md</code></p>
 						</div>
@@ -409,8 +446,8 @@ const endLabel: Record<GameStatus, string> = {
 
 			<!-- 底部说明 -->
 			<p class="mt-10 pt-6 border-t border-black/5 dark:border-white/10 text-xs leading-relaxed text-black/35 dark:text-white/35">
-				数据在 <code class="px-1 py-0.5 rounded bg-black/5 dark:bg-white/10">src/data/games.ts</code> 的
-				<code class="px-1 py-0.5 rounded bg-black/5 dark:bg-white/10">gamesData</code> 里手动维护：照抄一条记录改内容，页面会自动按年份归位、统计也会跟着变。添加方法见
+				数据在 <code class="px-1 py-0.5 rounded bg-black/5 dark:bg-white/10">src/data/games.json</code>
+				里维护（推荐用博客管家的「游戏记录」标签增删改，一个游戏下可记录多条关卡）：页面会自动按年份归位、统计也会跟着变。添加方法见
 				<code class="px-1 py-0.5 rounded bg-black/5 dark:bg-white/10">docs/相册与游戏记录-添加指南.md</code>。
 			</p>
 		</div>

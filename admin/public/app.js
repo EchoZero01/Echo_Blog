@@ -1,5 +1,5 @@
-﻿const LIVE = "https://echozero01.github.io/Echo_Blog";
-const state = { posts: [], settings: null, editingFile: "" };
+const LIVE = "https://echozero-blog.cc.cd";
+const state = { posts: [], settings: null, editingFile: "", albums: [], games: [], editingAlbum: "", editingGame: "" };
 
 const $ = (s) => document.querySelector(s);
 const $$ = (s) => [...document.querySelectorAll(s)];
@@ -55,6 +55,8 @@ function activateTab(name) {
   $$("#nav button").forEach((b) => b.classList.toggle("on", b === btn));
   $$(".tab").forEach((t) => t.classList.toggle("on", t.id === "tab-" + name));
   if (name === "publish") loadStatus();
+  if (name === "albums") loadAlbums();
+  if (name === "games") loadGames();
   history.replaceState(null, "", "#" + name);
 }
 
@@ -697,6 +699,497 @@ $("#publish").addEventListener("click", async () => {
   } finally {
     btn.disabled = false;
     btn.textContent = "提交并发布";
+  }
+});
+
+/* ---------------- 相册 ---------------- */
+
+function albumPublicUrl(id) {
+  return `${LIVE}/albums/${encodeURIComponent(id)}/`;
+}
+
+async function loadAlbums() {
+  const host = $("#albumList");
+  if (!host) return;
+  try {
+    const { albums } = await api("/api/albums");
+    state.albums = albums || [];
+    renderAlbums();
+  } catch (e) {
+    host.innerHTML = `<div class="card muted">${esc(e.message)}</div>`;
+    toast(e.message, "error");
+  }
+}
+
+function renderAlbums() {
+  const host = $("#albumList");
+  if (!state.albums.length) {
+    host.innerHTML =
+      '<div class="card muted">还没有相册。点右上角「新建相册」创建第一本吧；外链图片地址怎么写见 docs/相册与游戏记录-添加指南.md。</div>';
+    return;
+  }
+  host.innerHTML = state.albums
+    .map((a) => {
+      const info = a.info || {};
+      const local = a.mode !== "external";
+      const cover = info.cover
+        ? `<img class="thumb" src="${esc(info.cover)}" alt="" loading="lazy">`
+        : `<span class="thumb thumb-empty">册</span>`;
+      const badges = [
+        local ? '<span class="badge">本地模式 · 只读</span>' : "",
+        info.hidden ? '<span class="badge">隐藏</span>' : "",
+        a.error ? `<span class="badge warn">${esc(a.error)}</span>` : "",
+      ].join("");
+      return `<div class="post-row">
+        ${cover}
+        <div class="post-main">
+          <div class="post-title">${esc(info.title || a.id)}</div>
+          <div class="post-meta">
+            <span>/albums/${esc(a.id)}/</span>
+            <span>${a.photoCount} 张</span>
+            ${info.date ? `<span>${esc(info.date)}</span>` : ""}
+            ${info.layout ? `<span>${esc(info.layout)} · ${esc(info.columns || 3)} 列</span>` : ""}
+            ${badges}
+          </div>
+        </div>
+        <div class="post-actions">
+          <button class="btn small" data-album-edit="${esc(a.id)}" ${a.editable ? "" : "disabled"}>编辑</button>
+          <a class="btn small" href="${albumPublicUrl(a.id)}" target="_blank" rel="noopener">查看</a>
+          <button class="btn small danger" data-album-del="${esc(a.id)}">删除</button>
+        </div>
+      </div>`;
+    })
+    .join("");
+}
+
+function showAlbumEditor(show) {
+  $("#albumEditor").hidden = !show;
+  document.body.style.overflow = show ? "hidden" : "";
+}
+
+function albumPhotoRow(photo = {}) {
+  const row = document.createElement("div");
+  row.className = "photo-row";
+  row.innerHTML = `<span class="photo-no">1</span>
+    <input class="input ph-src" placeholder="图片地址 https://..." value="${esc(photo.src || "")}" spellcheck="false">
+    <input class="input ph-title" placeholder="标题（可选）" value="${esc(photo.title || "")}">
+    <input class="input ph-alt" placeholder="替代文字 alt（可选）" value="${esc(photo.alt || "")}">
+    <button class="btn small danger" type="button" data-remove-photo title="删除这张">×</button>`;
+  row.querySelector("[data-remove-photo]").addEventListener("click", () => {
+    row.remove();
+    renumberAlbumPhotos();
+  });
+  return row;
+}
+
+function renumberAlbumPhotos() {
+  $$("#albumPhotos .photo-row").forEach((row, i) => {
+    row.querySelector(".photo-no").textContent = String(i + 1);
+  });
+}
+
+function syncAlbumCoverPreview() {
+  const v = $("#a-cover").value.trim();
+  const img = $("#a-coverPreview");
+  if (v) img.src = v;
+  else img.removeAttribute("src");
+  $("#albumIdPreview").textContent = $("#a-id").value.trim() || "…";
+}
+
+function openAlbumEditor(id) {
+  const album = id ? state.albums.find((a) => a.id === id) : null;
+  state.editingAlbum = album ? album.id : "";
+  const info = album?.info || {};
+  $("#albumEditorTitle").textContent = album ? `编辑相册 · ${info.title || album.id}` : "新建相册";
+  $("#a-id").value = album ? album.id : "";
+  $("#a-id").readOnly = !!album;
+  $("#a-title").value = info.title || "";
+  $("#a-desc").value = info.description || "";
+  $("#a-date").value = info.date || "";
+  $("#a-location").value = info.location || "";
+  $("#a-tags").value = Array.isArray(info.tags) ? info.tags.join(", ") : "";
+  $("#a-layout").value = info.layout === "masonry" ? "masonry" : "grid";
+  const cols = Number(info.columns);
+  $("#a-columns").value = String([2, 3, 4].includes(cols) ? cols : 3);
+  $("#a-hidden").checked = !!info.hidden;
+  $("#a-cover").value = info.cover || "";
+  const host = $("#albumPhotos");
+  host.innerHTML = "";
+  const photos = Array.isArray(info.photos) ? info.photos : [];
+  photos.forEach((p) => host.appendChild(albumPhotoRow(p)));
+  if (!photos.length) host.appendChild(albumPhotoRow({}));
+  renumberAlbumPhotos();
+  syncAlbumCoverPreview();
+  showAlbumEditor(true);
+}
+
+$("#newAlbum").addEventListener("click", () => openAlbumEditor(null));
+$("#refreshAlbums").addEventListener("click", loadAlbums);
+$$("[data-album-close]").forEach((el) => el.addEventListener("click", () => showAlbumEditor(false)));
+$("#addAlbumPhoto").addEventListener("click", () => {
+  $("#albumPhotos").appendChild(albumPhotoRow({}));
+  renumberAlbumPhotos();
+});
+$("#a-cover").addEventListener("input", syncAlbumCoverPreview);
+$("#a-id").addEventListener("input", () => {
+  $("#albumIdPreview").textContent = $("#a-id").value.trim() || "…";
+});
+
+$("#albumList").addEventListener("click", async (e) => {
+  const edit = e.target.closest("[data-album-edit]");
+  const del = e.target.closest("[data-album-del]");
+  if (edit) return openAlbumEditor(edit.dataset.albumEdit);
+  if (del) {
+    const id = del.dataset.albumDel;
+    if (!confirm(`删除相册「${id}」？\n整个文件夹会移到 admin/trash/albums/，可以找回。`)) return;
+    try {
+      await api("/api/album?id=" + encodeURIComponent(id), { method: "DELETE" });
+      toast("已删除（可在 admin/trash/albums 找回）");
+      loadAlbums();
+    } catch (err) {
+      toast(err.message, "error");
+    }
+  }
+});
+
+$("#saveAlbum").addEventListener("click", async () => {
+  const id = state.editingAlbum || $("#a-id").value.trim();
+  const info = {
+    title: $("#a-title").value.trim(),
+    description: $("#a-desc").value.trim(),
+    date: $("#a-date").value,
+    location: $("#a-location").value.trim(),
+    tags: $("#a-tags")
+      .value.split(/[,，]/)
+      .map((x) => x.trim())
+      .filter(Boolean),
+    layout: $("#a-layout").value,
+    columns: Number($("#a-columns").value),
+    hidden: $("#a-hidden").checked,
+    cover: $("#a-cover").value.trim(),
+    photos: $$("#albumPhotos .photo-row").map((row) => ({
+      src: row.querySelector(".ph-src").value.trim(),
+      title: row.querySelector(".ph-title").value.trim(),
+      alt: row.querySelector(".ph-alt").value.trim(),
+    })),
+  };
+  try {
+    await api("/api/album", { method: "POST", body: JSON.stringify({ id, info }) });
+    showAlbumEditor(false);
+    toast("相册已保存，记得去「发布上线」");
+    loadAlbums();
+  } catch (err) {
+    toast(err.message, "error");
+  }
+});
+
+/* ---------------- 游戏记录 ---------------- */
+
+const GAME_STATUS = {
+  playing: { label: "在玩", color: "#22c55e" },
+  completed: { label: "已通关", color: "#f59e0b" },
+  shelved: { label: "搁置", color: "#94a3b8" },
+  wishlist: { label: "想玩", color: "#8b5cf6" },
+  dropped: { label: "弃坑", color: "#ef4444" },
+};
+const LEVEL_STATUS = {
+  cleared: { label: "已通关", color: "#22c55e" },
+  "in-progress": { label: "挑战中", color: "#3b82f6" },
+  dropped: { label: "已放弃", color: "#ef4444" },
+  todo: { label: "待挑战", color: "#94a3b8" },
+};
+const LEVEL_STATUS_OPTIONS = ["cleared", "in-progress", "dropped", "todo"];
+
+function fmtMinutes(min) {
+  const t = Math.round(Number(min) || 0);
+  if (t <= 0) return "";
+  const h = Math.floor(t / 60);
+  const m = t % 60;
+  if (h > 0 && m > 0) return `${h} 小时 ${m} 分`;
+  if (h > 0) return `${h} 小时`;
+  return `${m} 分钟`;
+}
+
+async function saveGames(games) {
+  const r = await api("/api/games", { method: "POST", body: JSON.stringify({ games }) });
+  state.games = r.games || games;
+  renderGames();
+}
+
+async function loadGames() {
+  const host = $("#gameList");
+  if (!host) return;
+  try {
+    const r = await api("/api/games");
+    state.games = r.games || [];
+    renderGames();
+  } catch (e) {
+    state.games = [];
+    host.innerHTML = `<div class="card muted">读取失败：${esc(e.message)}</div>`;
+    toast(e.message, "error");
+  }
+}
+
+function gameLevelsBrief(game) {
+  const levels = Array.isArray(game.levels) ? game.levels : [];
+  if (!levels.length) return "";
+  const cleared = levels.filter((lv) => lv.status === "cleared").length;
+  return `关卡 ${levels.length} 条 · 已通关 ${cleared} 条`;
+}
+
+function renderGames() {
+  const host = $("#gameList");
+  if (!state.games.length) {
+    host.innerHTML =
+      '<div class="card muted">还没有游戏记录。点右上角「新建游戏」添加第一款吧；一个游戏下可以加任意多个关卡记录。</div>';
+    return;
+  }
+  host.innerHTML = state.games
+    .map((g, i) => {
+      const st = GAME_STATUS[g.status] || { label: g.status, color: "#94a3b8" };
+      const cover = g.cover
+        ? `<img class="thumb" src="${esc(g.cover)}" alt="" loading="lazy">`
+        : `<span class="thumb thumb-empty">游</span>`;
+      const meta = [
+        `<span class="badge" style="color:${st.color};border-color:${st.color}66">${esc(st.label)}</span>`,
+      ];
+      if (g.startDate) meta.push(`<span>${esc(g.startDate)}${g.endDate ? " → " + esc(g.endDate) : ""}</span>`);
+      if (typeof g.rating === "number") meta.push(`<span>★ ${g.rating}</span>`);
+      if (typeof g.hours === "number") meta.push(`<span>${g.hours} 小时</span>`);
+      if (g.platform) meta.push(`<span>${esc(g.platform)}</span>`);
+      const brief = gameLevelsBrief(g);
+      if (brief) meta.push(`<span class="lv-brief">${esc(brief)}</span>`);
+      return `<div class="post-row" data-game-idx="${i}">
+        ${cover}
+        <div class="post-main">
+          <div class="post-title">${esc(g.title)}${
+            g.originalTitle ? ` <span class="muted">· ${esc(g.originalTitle)}</span>` : ""
+          }</div>
+          <div class="post-meta">${meta.join("")}</div>
+        </div>
+        <div class="post-actions">
+          <button class="btn small" data-game-move="-1" title="上移" ${i === 0 ? "disabled" : ""}>↑</button>
+          <button class="btn small" data-game-move="1" title="下移" ${
+            i === state.games.length - 1 ? "disabled" : ""
+          }>↓</button>
+          <button class="btn small" data-game-edit="${i}">编辑</button>
+          <a class="btn small" href="${LIVE}/games/" target="_blank" rel="noopener">查看</a>
+          <button class="btn small danger" data-game-del="${i}">删除</button>
+        </div>
+      </div>`;
+    })
+    .join("");
+}
+
+function showGameEditor(show) {
+  $("#gameEditor").hidden = !show;
+  document.body.style.overflow = show ? "hidden" : "";
+}
+
+function levelRow(level = {}) {
+  const el = document.createElement("div");
+  el.className = "level-edit";
+  const status = level.status || "cleared";
+  const num = (v) => (typeof v === "number" && Number.isFinite(v) ? String(v) : "");
+  const options = LEVEL_STATUS_OPTIONS.map(
+    (k) => `<option value="${k}" ${status === k ? "selected" : ""}>${LEVEL_STATUS[k].label}（${k}）</option>`
+  ).join("");
+  el.innerHTML = `<div class="level-edit-head">
+      <b>关卡 <span class="lv-no">1</span></b>
+      <span class="spacer"></span>
+      <button class="btn small" type="button" data-lv-move="-1" title="上移">↑</button>
+      <button class="btn small" type="button" data-lv-move="1" title="下移">↓</button>
+      <button class="btn small danger" type="button" data-lv-remove title="删除这一关">×</button>
+    </div>
+    <div class="grid2">
+      <label>关卡名 *<input class="input lv-name" value="${esc(level.name || "")}" placeholder="第一章 · 被遗忘的城市"></label>
+      <label>难度<input class="input lv-difficulty" list="difficultyOptions" value="${esc(
+        level.difficulty || ""
+      )}" placeholder="普通 / 困难 / 自定义"></label>
+    </div>
+    <div class="grid4">
+      <label>通关状态<select class="input lv-status">${options}</select></label>
+      <label>通关时长（分钟）<input class="input lv-time" type="number" min="0" step="1" value="${num(
+        level.clearTime
+      )}"></label>
+      <label>死亡次数<input class="input lv-deaths" type="number" min="0" step="1" value="${num(
+        level.deaths
+      )}"></label>
+      <label>日期<input class="input lv-date" type="date" value="${esc(level.date || "")}"></label>
+    </div>
+    <label>备注<input class="input lv-note" value="${esc(level.note || "")}" placeholder="草莓没拿全"></label>`;
+  return el;
+}
+
+function levelDraftFromRow(row) {
+  const numVal = (sel) => {
+    const v = row.querySelector(sel).value.trim();
+    return v === "" ? undefined : Number(v);
+  };
+  return {
+    name: row.querySelector(".lv-name").value.trim(),
+    difficulty: row.querySelector(".lv-difficulty").value.trim(),
+    clearTime: numVal(".lv-time"),
+    deaths: numVal(".lv-deaths"),
+    status: row.querySelector(".lv-status").value,
+    date: row.querySelector(".lv-date").value,
+    note: row.querySelector(".lv-note").value.trim(),
+  };
+}
+
+function refreshLevelsUi() {
+  const rows = $$("#gameLevels .level-edit");
+  rows.forEach((row, i) => {
+    row.querySelector(".lv-no").textContent = String(i + 1);
+  });
+  const levels = rows.map(levelDraftFromRow);
+  const total = levels.length;
+  const cleared = levels.filter((lv) => lv.status === "cleared").length;
+  const deaths = levels.reduce((sum, lv) => sum + (Number(lv.deaths) || 0), 0);
+  const minutes = levels.reduce((sum, lv) => sum + (Number(lv.clearTime) || 0), 0);
+  $("#levelSummary").textContent = total
+    ? `共 ${total} 关 · 已通关 ${cleared} 关 · 累计死亡 ${deaths} 次 · 通关时长 ${fmtMinutes(minutes) || "0 分钟"}`
+    : "还没有关卡记录。点右上角「＋ 添加关卡」可以给这个游戏加关卡。";
+}
+
+function syncGameCoverPreview() {
+  const v = $("#g-cover").value.trim();
+  const img = $("#g-coverPreview");
+  if (v) img.src = v;
+  else img.removeAttribute("src");
+}
+
+function openGameEditor(index) {
+  const game = index === null || index === undefined ? null : state.games[index];
+  state.editingGame = game ? String(index) : "";
+  const g = game || { status: "completed", startDate: today() };
+  $("#gameEditorTitle").textContent = game ? `编辑游戏 · ${game.title}` : "新建游戏";
+  $("#g-title").value = g.title || "";
+  $("#g-originalTitle").value = g.originalTitle || "";
+  $("#g-id").value = g.id || "";
+  $("#g-id").readOnly = !!game;
+  $("#g-status").value = g.status || "completed";
+  $("#g-platform").value = g.platform || "";
+  $("#g-startDate").value = g.startDate || today();
+  $("#g-endDate").value = g.endDate || "";
+  $("#g-rating").value = typeof g.rating === "number" ? String(g.rating) : "";
+  $("#g-hours").value = typeof g.hours === "number" ? String(g.hours) : "";
+  $("#g-genres").value = Array.isArray(g.genres) ? g.genres.join(", ") : "";
+  $("#g-cover").value = g.cover || "";
+  $("#g-linkName").value = g.link?.name || "";
+  $("#g-linkUrl").value = g.link?.url || "";
+  $("#g-desc").value = g.description || "";
+  $("#g-highlights").value = Array.isArray(g.highlights) ? g.highlights.join("\n") : "";
+  const host = $("#gameLevels");
+  host.innerHTML = "";
+  (Array.isArray(g.levels) ? g.levels : []).forEach((lv) => host.appendChild(levelRow(lv)));
+  refreshLevelsUi();
+  syncGameCoverPreview();
+  showGameEditor(true);
+}
+
+$("#newGame").addEventListener("click", () => openGameEditor(null));
+$("#refreshGames").addEventListener("click", loadGames);
+$$("[data-game-close]").forEach((el) => el.addEventListener("click", () => showGameEditor(false)));
+$("#g-cover").addEventListener("input", syncGameCoverPreview);
+$("#addLevel").addEventListener("click", () => {
+  $("#gameLevels").appendChild(levelRow({ status: "cleared" }));
+  refreshLevelsUi();
+});
+$("#gameLevels").addEventListener("input", refreshLevelsUi);
+$("#gameLevels").addEventListener("change", refreshLevelsUi);
+$("#gameLevels").addEventListener("click", (e) => {
+  const remove = e.target.closest("[data-lv-remove]");
+  const move = e.target.closest("[data-lv-move]");
+  if (!remove && !move) return;
+  const row = e.target.closest(".level-edit");
+  if (!row) return;
+  if (remove) {
+    row.remove();
+  } else if (move) {
+    const dir = Number(move.dataset.lvMove);
+    const sibling = dir < 0 ? row.previousElementSibling : row.nextElementSibling;
+    if (sibling) {
+      if (dir < 0) sibling.before(row);
+      else sibling.after(row);
+    }
+  }
+  refreshLevelsUi();
+});
+
+$("#gameList").addEventListener("click", async (e) => {
+  const edit = e.target.closest("[data-game-edit]");
+  const del = e.target.closest("[data-game-del]");
+  const move = e.target.closest("[data-game-move]");
+  if (edit) return openGameEditor(Number(edit.dataset.gameEdit));
+  if (move) {
+    const i = Number(move.closest("[data-game-idx]").dataset.gameIdx);
+    const j = i + Number(move.dataset.gameMove);
+    if (j < 0 || j >= state.games.length) return;
+    const next = [...state.games];
+    [next[i], next[j]] = [next[j], next[i]];
+    try {
+      await saveGames(next);
+      toast("顺序已保存");
+    } catch (err) {
+      toast(err.message, "error");
+    }
+    return;
+  }
+  if (del) {
+    const i = Number(del.dataset.gameDel);
+    const game = state.games[i];
+    if (!game) return;
+    if (!confirm(`删除游戏记录「${game.title}」？\n这会直接改写 src/data/games.json（该游戏下的关卡记录也会一起删掉）。`)) return;
+    try {
+      await saveGames(state.games.filter((_, idx) => idx !== i));
+      toast("已删除");
+    } catch (err) {
+      toast(err.message, "error");
+    }
+  }
+});
+
+$("#saveGame").addEventListener("click", async () => {
+  const numOrUndef = (sel) => {
+    const v = $(sel).value.trim();
+    return v === "" ? undefined : Number(v);
+  };
+  const game = {
+    title: $("#g-title").value.trim(),
+    originalTitle: $("#g-originalTitle").value.trim(),
+    status: $("#g-status").value,
+    platform: $("#g-platform").value.trim(),
+    genres: $("#g-genres")
+      .value.split(/[,，]/)
+      .map((x) => x.trim())
+      .filter(Boolean),
+    rating: numOrUndef("#g-rating"),
+    hours: numOrUndef("#g-hours"),
+    startDate: $("#g-startDate").value,
+    endDate: $("#g-endDate").value,
+    description: $("#g-desc").value.trim(),
+    highlights: $("#g-highlights")
+      .value.split(/\r?\n/)
+      .map((x) => x.trim())
+      .filter(Boolean),
+    cover: $("#g-cover").value.trim(),
+    levels: $$("#gameLevels .level-edit").map(levelDraftFromRow),
+  };
+  const id = $("#g-id").value.trim();
+  if (id) game.id = id;
+  const linkName = $("#g-linkName").value.trim();
+  const linkUrl = $("#g-linkUrl").value.trim();
+  if (linkName || linkUrl) game.link = { name: linkName, url: linkUrl };
+  const games = [...state.games];
+  if (state.editingGame !== "") games[Number(state.editingGame)] = game;
+  else games.push(game);
+  try {
+    await saveGames(games);
+    showGameEditor(false);
+    toast("游戏记录已保存，记得去「发布上线」");
+  } catch (err) {
+    toast(err.message, "error");
   }
 });
 

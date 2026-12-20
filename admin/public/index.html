@@ -1,4 +1,4 @@
-﻿<!doctype html>
+<!doctype html>
 <html lang="zh-CN">
 <head>
 <meta charset="utf-8">
@@ -19,6 +19,8 @@
 
     <nav class="nav" id="nav">
       <button class="on" data-tab="posts"><span>文</span>文章</button>
+      <button data-tab="albums"><span>册</span>相册</button>
+      <button data-tab="games"><span>游</span>游戏记录</button>
       <button data-tab="import"><span>导</span>导入旧站</button>
       <button data-tab="site"><span>站</span>站点设置</button>
       <button data-tab="look"><span>形</span>形象素材</button>
@@ -26,7 +28,7 @@
     </nav>
 
     <div class="side-foot">
-      <a class="ghost" id="openLive" href="https://echozero01.github.io/Echo_Blog/" target="_blank" rel="noopener">打开线上博客 ↗</a>
+      <a class="ghost" id="openLive" href="https://echozero-blog.cc.cd/" target="_blank" rel="noopener">打开线上博客 ↗</a>
       <a class="ghost" id="openDev" href="http://localhost:4321/" target="_blank" rel="noopener">打开本地预览 ↗</a>
       <p class="hint">本地工具，只监听 127.0.0.1。<br>改完记得去「发布上线」。</p>
     </div>
@@ -48,6 +50,38 @@
       </header>
 
       <div id="postList" class="post-list"></div>
+    </section>
+
+    <!-- 相册 -->
+    <section class="tab" id="tab-albums">
+      <header class="page-head">
+        <div>
+          <h1>相册</h1>
+          <p>管理「更多 → 相册」里的相册，写入 <code>public/images/albums/&lt;文件夹&gt;/info.json</code>；图片用外链地址，仓库里只放文字。</p>
+        </div>
+        <div class="actions">
+          <button class="btn" id="refreshAlbums">刷新</button>
+          <button class="btn primary" id="newAlbum">新建相册</button>
+        </div>
+      </header>
+
+      <div id="albumList" class="post-list"></div>
+    </section>
+
+    <!-- 游戏记录 -->
+    <section class="tab" id="tab-games">
+      <header class="page-head">
+        <div>
+          <h1>游戏记录</h1>
+          <p>管理「更多 → 游戏记录」。一个游戏下面可以记录多个关卡（难度、通关时长、死亡数、通关状态…），写入 <code>src/data/games.json</code>。</p>
+        </div>
+        <div class="actions">
+          <button class="btn" id="refreshGames">刷新</button>
+          <button class="btn primary" id="newGame">新建游戏</button>
+        </div>
+      </header>
+
+      <div id="gameList" class="post-list"></div>
     </section>
 
     <!-- 导入旧站 -->
@@ -225,6 +259,146 @@
     </section>
   </main>
 </div>
+
+<!-- 相册编辑器 -->
+<div class="modal" id="albumEditor" hidden>
+  <div class="modal-mask" data-album-close></div>
+  <div class="modal-panel">
+    <header class="modal-head">
+      <h2 id="albumEditorTitle">新建相册</h2>
+      <button class="icon" data-album-close aria-label="关闭">×</button>
+    </header>
+
+    <div class="modal-body">
+      <div class="grid2">
+        <label>文件夹名（会变成网址 /albums/<span id="albumIdPreview">…</span>/）
+          <input id="a-id" class="input mono" placeholder="winter-2026" autocomplete="off" spellcheck="false">
+        </label>
+        <label>相册名 *<input id="a-title" class="input" placeholder="冬日随手拍"></label>
+      </div>
+      <label>简介<input id="a-desc" class="input" placeholder="一句话描述这本相册"></label>
+      <div class="grid2">
+        <label>日期<input id="a-date" class="input" type="date"></label>
+        <label>地点<input id="a-location" class="input" placeholder="四处走走"></label>
+      </div>
+      <div class="grid2">
+        <label>标签（逗号分隔）<input id="a-tags" class="input" placeholder="风景, 随拍"></label>
+        <label>布局
+          <select id="a-layout" class="input">
+            <option value="grid">grid 网格</option>
+            <option value="masonry">masonry 瀑布流</option>
+          </select>
+        </label>
+        <label>电脑上几列
+          <select id="a-columns" class="input">
+            <option value="2">2</option>
+            <option value="3" selected>3</option>
+            <option value="4">4</option>
+          </select>
+        </label>
+        <label class="check"><input id="a-hidden" type="checkbox"> 隐藏这本相册（不显示在相册页）</label>
+      </div>
+
+      <label>封面地址 cover *（外链，或站内 / 开头的路径）
+        <div class="cover-row">
+          <img id="a-coverPreview" class="cover" alt="">
+          <input id="a-cover" class="input" placeholder="https://你的图床/cover.jpg">
+        </div>
+      </label>
+
+      <div class="card-head" style="margin-top:18px">
+        <div>
+          <h2>照片</h2>
+          <p class="muted">按这里的顺序展示；每张至少填图片地址 src。</p>
+        </div>
+        <button class="btn small" type="button" id="addAlbumPhoto">＋ 添加照片</button>
+      </div>
+      <div id="albumPhotos" class="album-photos"></div>
+      <p class="muted" id="albumHint">文件夹名保存后不能修改。保存只是写文件，要上线记得去「发布上线」。</p>
+    </div>
+
+    <footer class="modal-foot">
+      <button class="btn" data-album-close>取消</button>
+      <button class="btn primary" id="saveAlbum">保存相册</button>
+    </footer>
+  </div>
+</div>
+
+<!-- 游戏编辑器 -->
+<div class="modal" id="gameEditor" hidden>
+  <div class="modal-mask" data-game-close></div>
+  <div class="modal-panel wide">
+    <header class="modal-head">
+      <h2 id="gameEditorTitle">新建游戏</h2>
+      <button class="icon" data-game-close aria-label="关闭">×</button>
+    </header>
+
+    <div class="modal-body">
+      <div class="grid2">
+        <label>游戏名 *<input id="g-title" class="input" placeholder="游戏名"></label>
+        <label>原名<input id="g-originalTitle" class="input" placeholder="Original Name"></label>
+      </div>
+      <div class="grid3">
+        <label>标识 id（留空自动生成）<input id="g-id" class="input mono" placeholder="my-game" autocomplete="off" spellcheck="false"></label>
+        <label>状态
+          <select id="g-status" class="input">
+            <option value="playing">playing 在玩</option>
+            <option value="completed" selected>completed 已通关</option>
+            <option value="shelved">shelved 搁置</option>
+            <option value="wishlist">wishlist 想玩</option>
+            <option value="dropped">dropped 弃坑</option>
+          </select>
+        </label>
+        <label>平台<input id="g-platform" class="input" placeholder="PC · Steam"></label>
+      </div>
+      <div class="grid2">
+        <label>开始日期 *<input id="g-startDate" class="input" type="date"></label>
+        <label>结束日期（在玩就不填）<input id="g-endDate" class="input" type="date"></label>
+      </div>
+      <div class="grid2">
+        <label>评分（0–10，可空）<input id="g-rating" class="input" type="number" min="0" max="10" step="0.1"></label>
+        <label>游玩时长（小时，可空）<input id="g-hours" class="input" type="number" min="0" step="0.5"></label>
+      </div>
+      <label>类型标签（逗号分隔）<input id="g-genres" class="input" placeholder="动作, 独立"></label>
+      <label>封面地址 cover
+        <div class="cover-row">
+          <img id="g-coverPreview" class="cover" alt="">
+          <input id="g-cover" class="input" placeholder="https://.../header.jpg">
+        </div>
+      </label>
+      <div class="grid2">
+        <label>链接名称<input id="g-linkName" class="input" placeholder="Steam 商店页"></label>
+        <label>链接地址<input id="g-linkUrl" class="input" placeholder="https://store.steampowered.com/..."></label>
+      </div>
+      <label>一句话感想<input id="g-desc" class="input" placeholder="一句话介绍或感想"></label>
+      <label>难忘的瞬间（每行一条）<textarea id="g-highlights" class="input" rows="2"></textarea></label>
+
+      <div class="card-head" style="margin-top:18px">
+        <div>
+          <h2>关卡记录</h2>
+          <p class="muted">一个游戏下可以加任意多关：难度、通关时长（分钟）、死亡数、通关状态、日期、备注。</p>
+        </div>
+        <button class="btn small" type="button" id="addLevel">＋ 添加关卡</button>
+      </div>
+      <div id="gameLevels" class="game-levels-edit"></div>
+      <p class="muted" id="levelSummary">还没有关卡记录。</p>
+      <p class="muted">保存只是写文件，要上线记得去「发布上线」。</p>
+    </div>
+
+    <footer class="modal-foot">
+      <button class="btn" data-game-close>取消</button>
+      <button class="btn primary" id="saveGame">保存游戏</button>
+    </footer>
+  </div>
+</div>
+
+<datalist id="difficultyOptions">
+  <option value="简单"></option>
+  <option value="普通"></option>
+  <option value="困难"></option>
+  <option value="极难"></option>
+  <option value="自定义"></option>
+</datalist>
 
 <!-- 编辑器 -->
 <div class="modal" id="editor" hidden>

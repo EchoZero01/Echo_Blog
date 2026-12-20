@@ -1,0 +1,231 @@
+---
+/**
+ * 一个游戏下面的「关卡记录」小表格。
+ * levels 为空时不渲染任何东西。
+ * 字段说明：docs/相册与游戏记录-添加指南.md
+ */
+import Icon from "../misc/Icon.astro";
+import {
+	formatClearTime,
+	gameLevelStatusMeta,
+	getLevelStats,
+	type GameLevel,
+} from "../../data/games";
+
+interface Props {
+	levels?: GameLevel[];
+}
+
+const { levels = [] } = Astro.props;
+const list = Array.isArray(levels) ? levels : [];
+const stats = getLevelStats(list);
+---
+
+{
+	list.length > 0 && (
+		<section class="game-levels" aria-label="关卡记录">
+			<div class="game-levels-head">
+				<span class="game-levels-title">
+					<Icon icon="material-symbols:flag-rounded" class="text-base" loading="eager" />
+					关卡记录
+					<span class="game-levels-count">{stats.total} 关</span>
+				</span>
+				<span class="game-levels-sum">
+					已通关 {stats.cleared} / {stats.total} 关
+					{stats.deaths > 0 && <> · 累计死亡 {stats.deaths} 次</>}
+					{stats.clearMinutes > 0 && <> · 通关时长 {formatClearTime(stats.clearMinutes)}</>}
+				</span>
+			</div>
+			<ol class="game-level-list">
+				{list.map((level, index) => {
+					const meta = gameLevelStatusMeta[level.status] || gameLevelStatusMeta.todo;
+					const time = formatClearTime(level.clearTime);
+					return (
+						<li class="game-level">
+							<span class="game-level-no">{index + 1}</span>
+							<div class="game-level-main">
+								<div class="game-level-top">
+									<span class="game-level-name">{level.name}</span>
+									{level.difficulty && <span class="game-level-diff">难度 · {level.difficulty}</span>}
+									<span
+										class="game-level-badge"
+										style={`color:${meta.color};background:${meta.color}1f;border-color:${meta.color}55`}
+									>
+										<Icon icon={meta.icon} class="text-sm" loading="eager" />
+										{meta.label}
+									</span>
+								</div>
+								<div class="game-level-meta">
+									{time && (
+										<span class="game-level-meta-item">
+											<Icon icon="material-symbols:timer-rounded" class="text-sm" loading="eager" />
+											通关时长 {time}
+										</span>
+									)}
+									{typeof level.deaths === "number" && (
+										<span class="game-level-meta-item">
+											<Icon icon="material-symbols:skull-rounded" class="text-sm" loading="eager" />
+											死亡 {level.deaths} 次
+										</span>
+									)}
+									{level.date && (
+										<span class="game-level-meta-item">
+											<Icon
+												icon="material-symbols:calendar-month-rounded"
+												class="text-sm"
+												loading="eager"
+											/>
+											{level.date}
+										</span>
+									)}
+								</div>
+								{level.note && <p class="game-level-note">{level.note}</p>}
+							</div>
+						</li>
+					);
+				})}
+			</ol>
+		</section>
+	)
+}
+
+<style>
+	.game-levels {
+		margin-top: 1rem;
+		padding: 0.85rem 1rem;
+		border-radius: 0.75rem;
+		border: 1px solid rgba(127, 127, 127, 0.16);
+		background: rgba(127, 127, 127, 0.045);
+	}
+
+	.game-levels-head {
+		display: flex;
+		flex-wrap: wrap;
+		align-items: baseline;
+		gap: 0.35rem 0.75rem;
+		margin-bottom: 0.55rem;
+	}
+
+	.game-levels-title {
+		display: inline-flex;
+		align-items: center;
+		gap: 0.35rem;
+		font-size: 0.9rem;
+		font-weight: 700;
+		color: color-mix(in srgb, currentColor 82%, transparent);
+	}
+
+	.game-levels-count {
+		font-size: 0.75rem;
+		font-weight: 400;
+		opacity: 0.6;
+	}
+
+	.game-levels-sum {
+		font-size: 0.78rem;
+		opacity: 0.62;
+		line-height: 1.5;
+	}
+
+	.game-level-list {
+		list-style: none;
+		margin: 0;
+		padding: 0;
+		display: flex;
+		flex-direction: column;
+		gap: 0.5rem;
+	}
+
+	.game-level {
+		display: flex;
+		align-items: flex-start;
+		gap: 0.65rem;
+		padding: 0.55rem 0.65rem;
+		border-radius: 0.6rem;
+		background: rgba(255, 255, 255, 0.55);
+	}
+
+	:global(html.dark) .game-level {
+		background: rgba(255, 255, 255, 0.05);
+	}
+
+	.game-level-no {
+		flex: none;
+		width: 1.35rem;
+		height: 1.35rem;
+		border-radius: 999px;
+		display: inline-flex;
+		align-items: center;
+		justify-content: center;
+		font-size: 0.72rem;
+		font-weight: 700;
+		background: color-mix(in srgb, var(--primary) 15%, transparent);
+		color: var(--primary);
+		margin-top: 0.1rem;
+	}
+
+	.game-level-main {
+		flex: 1;
+		min-width: 0;
+	}
+
+	.game-level-top {
+		display: flex;
+		flex-wrap: wrap;
+		align-items: center;
+		gap: 0.3rem 0.55rem;
+	}
+
+	.game-level-name {
+		font-size: 0.9rem;
+		font-weight: 600;
+		line-height: 1.5;
+	}
+
+	.game-level-diff {
+		font-size: 0.72rem;
+		line-height: 1.5;
+		padding: 0 0.5rem;
+		border-radius: 999px;
+		background: color-mix(in srgb, var(--primary) 11%, transparent);
+		color: var(--primary);
+		white-space: nowrap;
+	}
+
+	.game-level-badge {
+		display: inline-flex;
+		align-items: center;
+		gap: 0.2rem;
+		padding: 0 0.5rem;
+		border-radius: 999px;
+		border: 1px solid transparent;
+		font-size: 0.7rem;
+		line-height: 1.45rem;
+		font-weight: 600;
+		white-space: nowrap;
+	}
+
+	.game-level-meta {
+		display: flex;
+		flex-wrap: wrap;
+		gap: 0.15rem 0.9rem;
+		margin-top: 0.15rem;
+		font-size: 0.8rem;
+		line-height: 1.6;
+		opacity: 0.68;
+	}
+
+	.game-level-meta-item {
+		display: inline-flex;
+		align-items: center;
+		gap: 0.22rem;
+	}
+
+	.game-level-note {
+		margin: 0.1rem 0 0;
+		font-size: 0.8rem;
+		line-height: 1.6;
+		opacity: 0.6;
+		word-break: break-word;
+	}
+</style>

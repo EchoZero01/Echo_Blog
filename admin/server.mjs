@@ -23,6 +23,8 @@ const SETTINGS_FILE = path.join(ROOT, "src", "site-settings.json");
 const PUBLIC_DIR = path.join(ROOT, "public");
 const ADMIN_PUBLIC = path.join(HERE, "public");
 const TRASH_DIR = path.join(HERE, "trash");
+const ALBUMS_DIR = path.join(PUBLIC_DIR, "images", "albums");
+const GAMES_FILE = path.join(ROOT, "src", "data", "games.json");
 const PORT = Number(process.env.PORT || 4173);
 
 const MIME = {
@@ -230,6 +232,240 @@ async function saveUpload(kind, name, dataUrl, slug) {
 	return "/" + path.relative(PUBLIC_DIR, path.join(dir, file)).split(path.sep).join("/");
 }
 
+/* ---------------- 相册 ---------------- */
+
+const ALBUM_ID_RE = /^[a-z0-9][a-z0-9_-]{0,59}$/;
+const LOCAL_IMAGE_RE = /\.(jpe?g|png|gif|webp|avif|bmp|tiff?|svg)$/i;
+
+function albumDir(rawId) {
+	const id = String(rawId || "").trim();
+	if (!id) throw new Error("缺少相册文件夹名");
+	if (/[A-Z]/.test(id)) throw new Error("相册文件夹名不能用大写字母");
+	if (!ALBUM_ID_RE.test(id)) throw new Error("相册文件夹名只能用英文小写、数字、- 和 _，且以字母或数字开头");
+	return assertInside(ALBUMS_DIR, path.join(ALBUMS_DIR, id));
+}
+
+function listAlbums() {
+	let entries = [];
+	try {
+		entries = fs.readdirSync(ALBUMS_DIR, { withFileTypes: true }).filter((d) => d.isDirectory());
+	} catch {
+		entries = [];
+	}
+	const albums = [];
+	for (const entry of entries.sort((a, b) => a.name.localeCompare(b.name))) {
+		const id = entry.name;
+		const dir = path.join(ALBUMS_DIR, id);
+		const infoFile = path.join(dir, "info.json");
+		let info = null;
+		let error = "";
+		if (!fs.existsSync(infoFile)) {
+			error = "缺少 info.json";
+		} else {
+			try {
+				info = JSON.parse(fs.readFileSync(infoFile, "utf8"));
+			} catch {
+				error = "info.json 不是合法的 JSON";
+			}
+		}
+		const external = info && info.mode === "external";
+		let photoCount = 0;
+		if (external) {
+			photoCount = Array.isArray(info.photos) ? info.photos.length : 0;
+			if (!info.cover) error = error || "缺少封面 cover（这本相册不会显示）";
+		} else if (info) {
+			try {
+				photoCount = fs.readdirSync(dir).filter((f) => LOCAL_IMAGE_RE.test(f) && f !== "cover.jpg").length;
+			} catch {
+				photoCount = 0;
+			}
+		}
+		albums.push({
+			id,
+			mode: external ? "external" : "local",
+			editable: external && !error,
+			info: info && typeof info === "object" ? info : {},
+			photoCount,
+			error,
+		});
+	}
+	return albums;
+}
+
+function normalizeAlbum(rawId, raw) {
+	const id = String(rawId || "").trim();
+	albumDir(id); // 校验文件夹名
+	if (!raw || typeof raw !== "object") throw new Error("相册内容不合法");
+	const title = String(raw.title || "").trim();
+	if (!title) throw new Error("相册名不能为空");
+	const cover = String(raw.cover || "").trim();
+	if (!cover) throw new Error("封面地址（cover）不能为空");
+	if (!/^(https?:\/\/|\/)/i.test(cover)) throw new Error("封面地址要以 http://、https:// 或 / 开头");
+	const photosIn = Array.isArray(raw.photos) ? raw.photos : [];
+	if (photosIn.length === 0) throw new Error("至少要有一张照片");
+	if (photosIn.length > 500) throw new Error("一次最多 500 张照片");
+	const photos = photosIn.map((item, i) => {
+		const src = String(typeof item === "string" ? item : item?.src || "").trim();
+		if (!src) throw new Error(`第 ${i + 1} 张照片缺少图片地址`);
+		if (!/^(https?:\/\/|\/)/i.test(src)) throw new Error(`第 ${i + 1} 张照片的地址要以 http://、https:// 或 / 开头`);
+		const photo = { src };
+		const title1 = String(item?.title || "").trim();
+		const alt = String(item?.alt || "").trim();
+		if (title1) photo.title = title1;
+		if (alt) photo.alt = alt;
+		return photo;
+	});
+	const date = String(raw.date || "").trim();
+	if (date && !/^\d{4}-\d{2}-\d{2}$/.test(date)) throw new Error("日期格式应为 YYYY-MM-DD");
+	const description = String(raw.description || "").trim();
+	const location = String(raw.location || "").trim();
+	const tags = (Array.isArray(raw.tags) ? raw.tags : String(raw.tags || "").split(/[,，]/))
+		.map((t) => String(t).trim())
+		.filter(Boolean);
+	const columns = Number(raw.columns);
+	const out = { mode: "external", title };
+	if (description) out.description = description;
+	if (date) out.date = date;
+	if (location) out.location = location;
+	if (tags.length) out.tags = tags;
+	out.layout = raw.layout === "masonry" ? "masonry" : "grid";
+	out.columns = [2, 3, 4].includes(columns) ? columns : 3;
+	if (raw.hidden === true) out.hidden = true;
+	out.cover = cover;
+	out.photos = photos;
+	return out;
+}
+
+/* ---------------- 游戏记录 ---------------- */
+
+const GAME_STATUSES = ["playing", "completed", "shelved", "wishlist", "dropped"];
+const LEVEL_STATUSES = ["cleared", "in-progress", "dropped", "todo"];
+const DATE_RE = /^\d{4}-\d{2}-\d{2}$/;
+
+function readGamesFile() {
+	if (!fs.existsSync(GAMES_FILE)) return [];
+	const raw = fs.readFileSync(GAMES_FILE, "utf8").trim();
+	if (!raw) return [];
+	let data;
+	try {
+		data = JSON.parse(raw);
+	} catch {
+		throw new Error("src/data/games.json 不是合法的 JSON，请先修好它");
+	}
+	if (!Array.isArray(data)) throw new Error("src/data/games.json 的内容应该是一个数组");
+	return data;
+}
+
+function gameSlug(raw) {
+	return String(raw || "")
+		.toLowerCase()
+		.replace(/[^a-z0-9]+/g, "-")
+		.replace(/^-+|-+$/g, "")
+		.slice(0, 50);
+}
+
+function toNumber(value, label, { min = 0, max = Infinity } = {}) {
+	if (value === "" || value === null || value === undefined) return undefined;
+	const n = typeof value === "number" ? value : Number(String(value).trim());
+	if (!Number.isFinite(n)) throw new Error(`${label}必须是数字`);
+	if (n < min || n > max) throw new Error(`${label}要在 ${min} 到 ${max} 之间`);
+	return n;
+}
+
+function normalizeGames(input) {
+	if (!Array.isArray(input)) throw new Error("游戏数据应该是一个数组");
+	const used = new Set();
+	const out = [];
+	input.forEach((g, i) => {
+		const where = `第 ${i + 1} 个游戏`;
+		if (!g || typeof g !== "object") throw new Error(`${where}的格式不对`);
+		const title = String(g.title || "").trim();
+		if (!title) throw new Error(`${where}缺少游戏名`);
+		const label = `${where}「${title}」`;
+		const status = String(g.status || "").trim();
+		if (!GAME_STATUSES.includes(status)) throw new Error(`${label}的状态只能填 ${GAME_STATUSES.join(" / ")}`);
+		const startDate = String(g.startDate || "").trim();
+		if (!DATE_RE.test(startDate)) throw new Error(`${label}的开始日期格式应为 YYYY-MM-DD`);
+		const endDate = String(g.endDate || "").trim();
+		if (endDate && !DATE_RE.test(endDate)) throw new Error(`${label}的结束日期格式应为 YYYY-MM-DD`);
+
+		let id = String(g.id || "").trim();
+		if (!id) id = gameSlug(title) || `game-${i + 1}`;
+		if (!/^[a-z0-9][a-z0-9_-]{0,59}$/.test(id)) throw new Error(`${label}的标识只能用英文小写、数字、- 和 _`);
+		if (used.has(id)) {
+			let n = 2;
+			while (used.has(`${id}-${n}`)) n++;
+			id = `${id}-${n}`;
+		}
+		used.add(id);
+
+		const game = { id, title };
+		const originalTitle = String(g.originalTitle || "").trim();
+		if (originalTitle) game.originalTitle = originalTitle;
+		game.status = status;
+		const platform = String(g.platform || "").trim();
+		if (platform) game.platform = platform;
+		const genres = (Array.isArray(g.genres) ? g.genres : String(g.genres || "").split(/[,，]/))
+			.map((x) => String(x).trim())
+			.filter(Boolean);
+		if (genres.length) game.genres = genres;
+		const rating = toNumber(g.rating, `${label}的评分`, { min: 0, max: 10 });
+		if (rating !== undefined) game.rating = rating;
+		const hours = toNumber(g.hours, `${label}的游玩时长`, { min: 0, max: 1000000 });
+		if (hours !== undefined) game.hours = hours;
+		game.startDate = startDate;
+		if (endDate) game.endDate = endDate;
+		const description = String(g.description || "").trim();
+		if (description) game.description = description;
+		const highlights = (Array.isArray(g.highlights) ? g.highlights : String(g.highlights || "").split(/\r?\n/))
+			.map((x) => String(x).trim())
+			.filter(Boolean);
+		if (highlights.length) game.highlights = highlights;
+		const cover = String(g.cover || "").trim();
+		if (cover) game.cover = cover;
+		if (g.link && typeof g.link === "object") {
+			const url = String(g.link.url || "").trim();
+			const name = String(g.link.name || "").trim();
+			if (url) {
+				if (!/^(https?:\/\/|\/)/i.test(url)) throw new Error(`${label}的链接地址要以 http://、https:// 或 / 开头`);
+				game.link = { name: name || "外部链接", url };
+			} else if (name) {
+				throw new Error(`${label}填了链接名称，但没填链接地址`);
+			}
+		}
+		if (Array.isArray(g.levels) && g.levels.length > 0) {
+			game.levels = g.levels.map((lv, j) => {
+				const lvLabel = `${label}的第 ${j + 1} 个关卡`;
+				if (!lv || typeof lv !== "object") throw new Error(`${lvLabel}格式不对`);
+				const name = String(lv.name || "").trim();
+				if (!name) throw new Error(`${lvLabel}缺少关卡名`);
+				const lvStatus = String(lv.status || "").trim();
+				if (!LEVEL_STATUSES.includes(lvStatus)) {
+					throw new Error(`${lvLabel}的通关状态只能填 ${LEVEL_STATUSES.join(" / ")}`);
+				}
+				const level = { name };
+				const difficulty = String(lv.difficulty || "").trim();
+				if (difficulty) level.difficulty = difficulty;
+				const clearTime = toNumber(lv.clearTime, `${lvLabel}的通关时长`, { min: 0, max: 1000000 });
+				if (clearTime !== undefined) level.clearTime = clearTime;
+				const deaths = toNumber(lv.deaths, `${lvLabel}的死亡次数`, { min: 0, max: 100000000 });
+				if (deaths !== undefined) level.deaths = deaths;
+				level.status = lvStatus;
+				const date = String(lv.date || "").trim();
+				if (date) {
+					if (!DATE_RE.test(date)) throw new Error(`${lvLabel}的日期格式应为 YYYY-MM-DD`);
+					level.date = date;
+				}
+				const note = String(lv.note || "").trim();
+				if (note) level.note = note;
+				return level;
+			});
+		}
+		out.push(game);
+	});
+	return out;
+}
+
 /* ---------------- git ---------------- */
 
 function runNodeScript(script) {
@@ -435,6 +671,73 @@ async function api(req, res, url) {
 			return sendJson(res, 500, { error: String(err.message || err) });
 		} finally {
 			fs.rmSync(tmp, { recursive: true, force: true });
+		}
+	}
+
+	/* -------- 相册 -------- */
+
+	if (p === "/api/albums" && req.method === "GET") {
+		return sendJson(res, 200, { albums: listAlbums() });
+	}
+
+	if (p === "/api/album" && req.method === "GET") {
+		try {
+			const dir = albumDir(url.searchParams.get("id"));
+			const info = readJson(path.join(dir, "info.json"), null);
+			if (!info) return sendJson(res, 404, { error: "相册不存在" });
+			return sendJson(res, 200, { id: path.basename(dir), info });
+		} catch (e) {
+			return sendJson(res, 400, { error: String(e.message || e) });
+		}
+	}
+
+	if (p === "/api/album" && req.method === "POST") {
+		try {
+			const body = await readBody(req);
+			const id = String(body.id || "").trim();
+			const info = normalizeAlbum(id, body.info);
+			const dir = albumDir(id);
+			fs.mkdirSync(dir, { recursive: true });
+			fs.writeFileSync(path.join(dir, "info.json"), JSON.stringify(info, null, 2) + "\n", "utf8");
+			return sendJson(res, 200, { ok: true, id, info });
+		} catch (e) {
+			return sendJson(res, 400, { error: String(e.message || e) });
+		}
+	}
+
+	if (p === "/api/album" && req.method === "DELETE") {
+		try {
+			const dir = albumDir(url.searchParams.get("id"));
+			if (!fs.existsSync(dir)) return sendJson(res, 404, { error: "相册不存在" });
+			const trashRoot = path.join(TRASH_DIR, "albums");
+			fs.mkdirSync(trashRoot, { recursive: true });
+			const dest = path.join(trashRoot, `${Date.now()}-${path.basename(dir)}`);
+			fs.renameSync(dir, dest);
+			return sendJson(res, 200, { ok: true, trash: path.relative(ROOT, dest) });
+		} catch (e) {
+			return sendJson(res, 400, { error: String(e.message || e) });
+		}
+	}
+
+	/* -------- 游戏记录 -------- */
+
+	if (p === "/api/games" && req.method === "GET") {
+		try {
+			return sendJson(res, 200, { games: readGamesFile() });
+		} catch (e) {
+			return sendJson(res, 500, { error: String(e.message || e), games: [] });
+		}
+	}
+
+	if (p === "/api/games" && req.method === "POST") {
+		try {
+			const body = await readBody(req);
+			const games = normalizeGames(body.games);
+			fs.mkdirSync(path.dirname(GAMES_FILE), { recursive: true });
+			fs.writeFileSync(GAMES_FILE, JSON.stringify(games, null, 2) + "\n", "utf8");
+			return sendJson(res, 200, { ok: true, games });
+		} catch (e) {
+			return sendJson(res, 400, { error: String(e.message || e) });
 		}
 	}
 

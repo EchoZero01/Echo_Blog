@@ -227,3 +227,39 @@ label .input { margin-top: 6px; }
 .btn, .actions .btn { white-space: nowrap; }
 .actions { flex-wrap: nowrap; }
 .page-head .actions { flex: none; }
+.btn:disabled { opacity: 0.45; cursor: not-allowed; }
+.btn:disabled:hover { border-color: var(--line); color: var(--ink-2); }
+
+/* 相册 / 游戏记录 */
+.thumb {
+  width: 64px; height: 42px; border-radius: 9px; object-fit: cover;
+  background: var(--accent-soft); border: 1px solid var(--line); flex: none; display: block;
+}
+.thumb-empty { display: grid; place-items: center; color: var(--accent); font-weight: 700; }
+.badge.warn { color: #b26a00; border-color: #f0d5a8; background: #fff7e8; }
+.lv-brief { color: var(--accent); }
+.grid3 { display: grid; grid-template-columns: 1.1fr 0.9fr 0.8fr; gap: 0 14px; }
+.grid4 { display: grid; grid-template-columns: 1.1fr 0.85fr 0.8fr 0.9fr; gap: 0 12px; }
+
+.photo-row {
+  display: grid; grid-template-columns: 22px 1.6fr 0.9fr 0.9fr auto;
+  gap: 8px; align-items: center; margin-bottom: 8px;
+}
+.photo-row .input { padding: 7px 10px; font-size: 12.5px; }
+.photo-no { color: var(--ink-3); font-size: 12px; text-align: right; }
+.album-photos { margin-bottom: 10px; }
+
+.game-levels-edit { display: flex; flex-direction: column; gap: 10px; margin-bottom: 8px; }
+.level-edit { border: 1px solid var(--line); border-radius: 12px; padding: 12px 14px 2px; background: #fbfcff; }
+.level-edit-head { display: flex; align-items: center; gap: 6px; margin-bottom: 8px; }
+.level-edit-head b { font-size: 12.5px; color: var(--ink-2); }
+.level-edit-head .spacer { flex: 1; }
+.level-edit label { margin-bottom: 10px; }
+.level-edit .input { padding: 7px 10px; }
+.modal-panel.wide { width: min(980px, 94vw); }
+
+@media (max-width: 860px) {
+  .grid3, .grid4 { grid-template-columns: 1fr; }
+  .photo-row { grid-template-columns: 1fr; }
+  .photo-no { display: none; }
+}
