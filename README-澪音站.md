@@ -36,6 +36,8 @@ export const pioConfig: import("./types/config").PioConfig = {
 - 模型：`public/pio/models/pio/`（`model.json` + `model.moc` + textures + motions）
 - 运行时：`public/pio/static/l2d.js`（Cubism 2.1 渲染）、`pio.js`（Paul_Pio 插件，负责气泡/按钮/触摸）、`pio.css`
 - 组件：`src/components/widget/Pio.svelte`（等页面 load 之后用 `requestIdleCallback` 才加载脚本，不抢首屏）
+- 资源全是本地文件、不走任何 CDN；`/pio/*` 在 Cloudflare 上缓存一周。想彻底关掉：把 `enable` 改成 `false`，资源就不会加载
+- 换模型：把模型目录放进 `public/pio/models/` 并把 `models` 指向新的 `model.json`（必须是 Cubism 2.1 的 `.moc` + `model.json`）
 
 想改互动，改的是 `dialog` 里的文案（最简单），或者 `public/pio/static/pio.js` 里的 `action.touch / buttons / welcome`；组件里 `new Paul_Pio(pioOptions)` 就是唯一入口。
 
@@ -46,28 +48,6 @@ export const pioConfig: import("./types/config").PioConfig = {
 ### 为什么之前的大肥鱼没上
 
 大肥鱼（DeepSeek-chan）是 Cubism 3，`dafeiyu.moc3` 一个文件 16.5MB，压完整包 19MB，从 Cloudflare 到国内只有 6–30KB/s，首次加载要 20 分钟，已下线。本地备份在 `D:\AI_project\_dafeiyu_raw`。
-
-## 看板娘（Live2D / Pio）
-
-已经打开，配置在 `src/config.ts` 的 `pioConfig`：
-
-```ts
-export const pioConfig = {
-	enable: true,                 // 关掉就改 false
-	models: ["/pio/models/pio/model.json"],
-	position: "left",             // left / right
-	width: 280,
-	height: 250,
-	mode: "draggable",            // draggable 可拖 / fixed 固定
-	hiddenOnMobile: true,         // 手机上隐藏
-	dialog: { welcome: "...", touch: [...], home: "...", skin: [...], close: "...", link: "/about/" },
-};
-```
-
-- 模型放在 `public/pio/models/pio/`（`model.json` + `.moc` + `textures/` + `motions/`），换模型就是换这个目录并把 `models` 指向新的 `model.json`。
-- 运行时 `l2d.js` / `pio.js` 在 `public/pio/static/`，样式 `pio.css` 也是本地文件，不走任何 CDN。
-- 为了不抢首屏带宽，模型是**页面 load 之后 + 浏览器空闲时**才加载（约 2MB），所以首屏不会因为它变慢；`/pio/*` 在 Cloudflare 上缓存一周。
-- 想彻底关掉：把 `enable` 改成 `false` 就行，资源不会加载。
 
 ## 1. 已经做好的定制
 
@@ -83,8 +63,8 @@ export const pioConfig = {
 | 公告 | 「此地收留无定式的思绪……」 | `announcementConfig` |
 | 页脚 | © 2026 澪音 + Astro/Mizuki 署名 | `src/FooterConfig.html` |
 | 音乐 | Meting 在线歌单 14164869977 | `musicPlayerConfig` |
-| 看板娘 | 已关闭 | `pioConfig.enable` |
-| 示例文章 | 3 篇中文文章 | `src/content/posts/` |
+| 看板娘 | 已开启：Pio 小模型（左下角） | `pioConfig.enable` |
+| 文章 | 自己写的文章 | `src/content/posts/`（或用博客管家「文章」页） |
 
 > 主题自带的演示壁纸、文章封面、友链（Astro / Mizuki Docs）都是主题作者的示例素材，公开上线前建议换成自己的图片和链接。
 
