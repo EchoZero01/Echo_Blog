@@ -1,0 +1,510 @@
+---
+import Icon from "../components/misc/Icon.astro";
+import IconifyLoader from "../components/misc/IconifyLoader.astro";
+import MainGridLayout from "../layouts/MainGridLayout.astro";
+import { siteConfig } from "../config";
+import {
+	gameStatusMeta,
+	gamesData,
+	getGameAnchorDate,
+	getGameStats,
+	getGamesByYear,
+	type GameStatus,
+} from "../data/games";
+
+if (!siteConfig.featurePages.games) {
+	return Astro.redirect("/404/");
+}
+
+const title = "游戏记录";
+const subtitle = "玩过的、在玩的，都留个纪念。";
+
+const stats = getGameStats();
+const years = getGamesByYear();
+const playingGames = gamesData.filter((game) => game.status === "playing");
+
+const statusOrder: GameStatus[] = ["playing", "completed", "shelved", "wishlist", "dropped"];
+const filters = [
+	{ key: "all", label: "全部", count: stats.total },
+	...statusOrder
+		.filter((status) => stats.byStatus[status] > 0)
+		.map((status) => ({ key: status, label: gameStatusMeta[status].label, count: stats.byStatus[status] })),
+];
+
+const preloadIcons = [
+	...new Set([
+		...gamesData.map((game) => gameStatusMeta[game.status].icon),
+		"material-symbols:sports-esports",
+		"material-symbols:star-rounded",
+		"material-symbols:schedule-rounded",
+		"material-symbols:devices-rounded",
+		"material-symbols:calendar-month-rounded",
+		"material-symbols:open-in-new-rounded",
+		"material-symbols:videogame-asset",
+	]),
+];
+
+/** 2026-12-01 → 2026 年 12 月 1 日 */
+const fmtDate = (value?: string) => {
+	if (!value) return "";
+	const [y, m, d] = value.split("-").map(Number);
+	return `${y} 年 ${m} 月 ${d} 日`;
+};
+
+/** 2026-12-01 → 12 月 1 日 */
+const shortDate = (value: string) => {
+	const [, m, d] = value.split("-").map(Number);
+	return `${m} 月 ${d} 日`;
+};
+
+const endLabel: Record<GameStatus, string> = {
+	playing: "在玩",
+	completed: "通关",
+	shelved: "搁置",
+	wishlist: "想玩",
+	dropped: "弃坑",
+};
+---
+
+<MainGridLayout title={title} description={subtitle}>
+	<IconifyLoader preloadIcons={preloadIcons} />
+
+	<div class="flex w-full rounded-[var(--radius-large)] overflow-hidden relative min-h-32" data-game-page>
+		<div class="card-base z-10 px-6 py-8 md:px-9 md:py-10 relative w-full">
+			<!-- 标题 -->
+			<header class="mb-10">
+				<h1
+					class="text-3xl md:text-4xl font-bold text-black/90 dark:text-white/90 mb-3 relative before:w-1 before:h-8 before:rounded-md before:bg-[var(--primary)] before:absolute before:top-1/2 before:-translate-y-1/2 before:-left-4"
+				>
+					{title}
+				</h1>
+				<p class="text-base md:text-lg text-black/60 dark:text-white/60">{subtitle}</p>
+			</header>
+
+			<!-- 统计 -->
+			<div class="grid grid-cols-2 md:grid-cols-4 gap-4 mb-10">
+				<div
+					class="bg-gradient-to-br from-blue-50 to-blue-100 dark:from-blue-900/20 dark:to-blue-800/20 rounded-xl p-5 border border-blue-100 dark:border-blue-900/30 hover:shadow-lg transition-shadow duration-300"
+				>
+					<div class="text-2xl font-bold text-blue-600 dark:text-blue-400 mb-1">{stats.total}</div>
+					<div class="text-sm text-blue-600/70 dark:text-blue-400/70">收录游戏（款）</div>
+				</div>
+				<div
+					class="bg-gradient-to-br from-green-50 to-green-100 dark:from-green-900/20 dark:to-green-800/20 rounded-xl p-5 border border-green-100 dark:border-green-900/30 hover:shadow-lg transition-shadow duration-300"
+				>
+					<div class="text-2xl font-bold text-green-600 dark:text-green-400 mb-1">{stats.completed}</div>
+					<div class="text-sm text-green-600/70 dark:text-green-400/70">已通关（款）</div>
+				</div>
+				<div
+					class="bg-gradient-to-br from-purple-50 to-purple-100 dark:from-purple-900/20 dark:to-purple-800/20 rounded-xl p-5 border border-purple-100 dark:border-purple-900/30 hover:shadow-lg transition-shadow duration-300"
+				>
+					<div class="text-2xl font-bold text-purple-600 dark:text-purple-400 mb-1">{stats.totalHours}</div>
+					<div class="text-sm text-purple-600/70 dark:text-purple-400/70">累计时长（小时）</div>
+				</div>
+				<div
+					class="bg-gradient-to-br from-orange-50 to-orange-100 dark:from-orange-900/20 dark:to-orange-800/20 rounded-xl p-5 border border-orange-100 dark:border-orange-900/30 hover:shadow-lg transition-shadow duration-300"
+				>
+					<div class="text-2xl font-bold text-orange-600 dark:text-orange-400 mb-1">
+						{stats.averageRating.toFixed(1)}
+					</div>
+					<div class="text-sm text-orange-600/70 dark:text-orange-400/70">平均评分（10 分制）</div>
+				</div>
+			</div>
+
+			<!-- 状态筛选 -->
+			<div class="mb-10 flex flex-wrap items-center gap-2" role="group" aria-label="按状态筛选游戏">
+				{
+					filters.map((filter) => (
+						<button
+							type="button"
+							class="game-filter inline-flex items-center gap-1.5 rounded-full border border-black/10 dark:border-white/15 px-3.5 py-1.5 text-sm font-medium text-black/60 dark:text-white/60 transition-colors hover:border-[var(--primary)] hover:text-[var(--primary)] cursor-pointer"
+							data-filter={filter.key}
+							aria-pressed={filter.key === "all" ? "true" : "false"}
+						>
+							{filter.label}
+							<span class="text-xs opacity-60">{filter.count}</span>
+						</button>
+					))
+				}
+				<span class="ml-auto text-xs text-black/35 dark:text-white/35">点标签筛选 · 共 {stats.total} 条记录</span>
+			</div>
+
+			<!-- 现在在玩 -->
+			{
+				playingGames.length > 0 && (
+					<section class="mb-12" data-playing-section>
+						<h2 class="text-2xl font-bold text-black/90 dark:text-white/90 mb-6 flex items-center">
+							<span class="w-3 h-3 rounded-full bg-green-500 mr-3 animate-pulse" />
+							现在在玩
+							<span class="ml-3 text-sm font-normal text-black/40 dark:text-white/40">{playingGames.length} 款</span>
+						</h2>
+						<div class="space-y-6">
+							{playingGames.map((game) => {
+								const meta = gameStatusMeta[game.status];
+								return (
+									<article
+										class="game-card overflow-hidden rounded-xl border border-black/10 dark:border-white/10 bg-white dark:bg-transparent transition-shadow duration-300 hover:shadow-lg"
+										data-game-status={game.status}
+									>
+										<div class="flex flex-col md:flex-row">
+											<div class="md:w-64 lg:w-72 shrink-0 aspect-video md:aspect-auto bg-black/5 dark:bg-white/5">
+												{game.cover ? (
+													<img
+														src={game.cover}
+														alt={`${game.title} 封面`}
+														class="w-full h-full object-cover"
+														loading="lazy"
+														decoding="async"
+														referrerpolicy="no-referrer"
+													/>
+												) : (
+													<div class="w-full h-full flex items-center justify-center">
+														<Icon
+															icon="material-symbols:videogame-asset"
+															class="text-4xl text-black/20 dark:text-white/20"
+														/>
+													</div>
+												)}
+											</div>
+											<div class="flex-1 min-w-0 p-5 md:p-6">
+												<div class="flex flex-wrap items-center gap-x-3 gap-y-2 mb-2">
+													<h3 class="text-xl font-bold text-black/90 dark:text-white/90">{game.title}</h3>
+													<span
+														class="game-badge"
+														style={`color:${meta.color};background:${meta.color}1f;border-color:${meta.color}55`}
+													>
+														<Icon icon={meta.icon} class="text-base" loading="eager" />
+														{meta.label}
+													</span>
+												</div>
+												{game.originalTitle && (
+													<p class="text-xs text-black/40 dark:text-white/40 -mt-1 mb-2">{game.originalTitle}</p>
+												)}
+												<div class="flex flex-wrap items-center gap-x-4 gap-y-1 text-sm text-black/55 dark:text-white/55">
+													{game.platform && (
+														<span class="inline-flex items-center gap-1">
+															<Icon icon="material-symbols:devices-rounded" class="text-base" />
+															{game.platform}
+														</span>
+													)}
+													{typeof game.hours === "number" && (
+														<span class="inline-flex items-center gap-1">
+															<Icon icon="material-symbols:schedule-rounded" class="text-base" />
+															已玩 {game.hours} 小时
+														</span>
+													)}
+													<span class="inline-flex items-center gap-1">
+														<Icon icon="material-symbols:calendar-month-rounded" class="text-base" />
+														{fmtDate(game.startDate)} 起
+													</span>
+													{typeof game.rating === "number" && (
+														<span class="inline-flex items-center gap-1 text-amber-500 dark:text-amber-400 font-medium">
+															<Icon icon="material-symbols:star-rounded" class="text-base" />
+															{game.rating.toFixed(1)}
+														</span>
+													)}
+												</div>
+												{game.description && (
+													<p class="mt-3 text-sm md:text-base leading-relaxed text-black/70 dark:text-white/70">
+														{game.description}
+													</p>
+												)}
+												{game.highlights && game.highlights.length > 0 && (
+													<ul class="mt-3 space-y-1 text-sm text-black/60 dark:text-white/60">
+														{game.highlights.map((item) => (
+															<li class="flex items-start gap-1.5">
+																<span class="mt-2 h-1.5 w-1.5 shrink-0 rounded-full bg-green-500/70" />
+																<span>{item}</span>
+															</li>
+														))}
+													</ul>
+												)}
+												<div class="mt-4 flex flex-wrap items-center gap-2">
+													{game.genres?.map((genre) => (
+														<span class="px-2.5 py-1 text-xs rounded-full bg-black/5 dark:bg-white/10 text-black/55 dark:text-white/55">
+															#{genre}
+														</span>
+													))}
+													{game.link && (
+														<a
+															href={game.link.url}
+															target="_blank"
+															rel="noopener noreferrer"
+															class="ml-auto inline-flex items-center gap-1 text-sm font-medium text-[var(--primary)] hover:underline"
+														>
+															{game.link.name}
+															<Icon icon="material-symbols:open-in-new-rounded" class="text-sm" />
+														</a>
+													)}
+												</div>
+											</div>
+										</div>
+									</article>
+								);
+							})}
+						</div>
+					</section>
+				)
+			}
+
+			<!-- 年份时间线 -->
+			<div class="space-y-10">
+				{
+					years.map(({ year, games }) => (
+						<section data-game-year={year}>
+							<div class="flex items-center gap-4 mb-6">
+								<h2 class="text-2xl md:text-3xl font-bold text-black/90 dark:text-white/90">{year}</h2>
+								<span class="text-sm text-black/40 dark:text-white/40">{games.length} 款</span>
+								<span class="flex-1 h-px bg-gradient-to-r from-black/15 to-transparent dark:from-white/20" />
+							</div>
+							<ol class="game-list">
+								{games.map((game) => {
+									const meta = gameStatusMeta[game.status];
+									const anchor = getGameAnchorDate(game);
+									return (
+										<li class="game-row relative flex gap-4 md:gap-6 pb-7 last:pb-0" data-game-status={game.status}>
+											<div class="hidden md:flex flex-col items-end w-20 lg:w-24 shrink-0 pt-1 text-right">
+												<span class="text-sm font-medium text-black/70 dark:text-white/70">{shortDate(anchor)}</span>
+												<span class="text-xs text-black/35 dark:text-white/35">{endLabel[game.status]}</span>
+											</div>
+											<div class="game-rail flex flex-col items-center shrink-0">
+												<span class="game-dot" style={`--dot:${meta.color}`} />
+												<span class="game-line flex-1 w-px" />
+											</div>
+											<article class="game-card flex-1 min-w-0 rounded-xl border border-black/10 dark:border-white/10 bg-white dark:bg-transparent p-4 md:p-5 transition-shadow duration-300 hover:shadow-lg">
+												<div class="flex flex-col sm:flex-row gap-4 md:gap-5">
+													<div class="w-full sm:w-48 md:w-56 shrink-0 aspect-video rounded-lg overflow-hidden bg-black/5 dark:bg-white/5">
+														{game.cover ? (
+															<img
+																src={game.cover}
+																alt={`${game.title} 封面`}
+																class="w-full h-full object-cover"
+																loading="lazy"
+																decoding="async"
+																referrerpolicy="no-referrer"
+															/>
+														) : (
+															<div class="w-full h-full flex items-center justify-center">
+																<Icon
+																	icon="material-symbols:videogame-asset"
+																	class="text-4xl text-black/20 dark:text-white/20"
+																/>
+															</div>
+														)}
+													</div>
+													<div class="flex-1 min-w-0">
+														<div class="flex flex-wrap items-start justify-between gap-x-3 gap-y-2">
+															<div class="min-w-0">
+																<h3 class="text-lg md:text-xl font-bold leading-snug text-black/90 dark:text-white/90">
+																	{game.title}
+																</h3>
+																{game.originalTitle && (
+																	<p class="text-xs text-black/40 dark:text-white/40 mt-0.5">{game.originalTitle}</p>
+																)}
+															</div>
+															<span
+																class="game-badge shrink-0"
+																style={`color:${meta.color};background:${meta.color}1f;border-color:${meta.color}55`}
+															>
+																<Icon icon={meta.icon} class="text-base" loading="eager" />
+																{meta.label}
+															</span>
+														</div>
+
+														<div class="mt-2 flex flex-wrap items-center gap-x-4 gap-y-1 text-sm text-black/55 dark:text-white/55">
+															{typeof game.rating === "number" && (
+																<span class="inline-flex items-center gap-1 text-amber-500 dark:text-amber-400 font-medium">
+																	<Icon icon="material-symbols:star-rounded" class="text-base" />
+																	{game.rating.toFixed(1)}
+																</span>
+															)}
+															{game.platform && (
+																<span class="inline-flex items-center gap-1">
+																	<Icon icon="material-symbols:devices-rounded" class="text-base" />
+																	{game.platform}
+																</span>
+															)}
+															{typeof game.hours === "number" && (
+																<span class="inline-flex items-center gap-1">
+																	<Icon icon="material-symbols:schedule-rounded" class="text-base" />
+																	{game.hours} 小时
+																</span>
+															)}
+														</div>
+
+														<p class="mt-2 md:hidden text-sm text-black/50 dark:text-white/50">
+															{game.endDate
+																? `${fmtDate(game.startDate)} → ${fmtDate(game.endDate)}`
+																: `${fmtDate(game.startDate)} 起`}
+														</p>
+
+														{game.description && (
+															<p class="mt-3 text-sm md:text-base leading-relaxed text-black/70 dark:text-white/70">
+																{game.description}
+															</p>
+														)}
+
+														{game.highlights && game.highlights.length > 0 && (
+															<ul class="mt-3 space-y-1 text-sm text-black/60 dark:text-white/60">
+																{game.highlights.map((item) => (
+																	<li class="flex items-start gap-1.5">
+																		<span class="mt-2 h-1.5 w-1.5 shrink-0 rounded-full bg-[var(--primary)]/60" />
+																		<span>{item}</span>
+																	</li>
+																))}
+															</ul>
+														)}
+
+														<div class="mt-3 flex flex-wrap items-center gap-2">
+															{game.genres?.map((genre) => (
+																<span class="px-2.5 py-1 text-xs rounded-full bg-black/5 dark:bg-white/10 text-black/55 dark:text-white/55">
+																	#{genre}
+																</span>
+															))}
+															{game.link && (
+																<a
+																	href={game.link.url}
+																	target="_blank"
+																	rel="noopener noreferrer"
+																	class="ml-auto inline-flex items-center gap-1 text-sm font-medium text-[var(--primary)] hover:underline"
+																>
+																	{game.link.name}
+																	<Icon icon="material-symbols:open-in-new-rounded" class="text-sm" />
+																</a>
+															)}
+														</div>
+													</div>
+												</div>
+											</article>
+										</li>
+									);
+								})}
+							</ol>
+						</section>
+					))
+				}
+			</div>
+
+			<!-- 筛选空状态 -->
+			<div
+				data-filter-empty
+				hidden
+				class="rounded-xl border border-dashed border-black/10 dark:border-white/15 py-12 text-center text-black/45 dark:text-white/45"
+			>
+				这个分类下暂时还没有游戏记录～
+			</div>
+
+			<!-- 底部说明 -->
+			<p class="mt-10 pt-6 border-t border-black/5 dark:border-white/10 text-xs leading-relaxed text-black/35 dark:text-white/35">
+				数据在 <code class="px-1 py-0.5 rounded bg-black/5 dark:bg-white/10">src/data/games.ts</code> 的
+				<code class="px-1 py-0.5 rounded bg-black/5 dark:bg-white/10">gamesData</code> 里手动维护：照抄一条记录改内容，页面会自动按年份归位、统计也会跟着变。封面图同样是外链，加载时带了
+				<code class="px-1 py-0.5 rounded bg-black/5 dark:bg-white/10">referrerpolicy="no-referrer"</code>。
+			</p>
+		</div>
+	</div>
+</MainGridLayout>
+
+<style>
+	.game-badge {
+		display: inline-flex;
+		align-items: center;
+		gap: 0.25rem;
+		padding: 0.15rem 0.65rem;
+		border-radius: 999px;
+		border: 1px solid transparent;
+		font-size: 0.75rem;
+		line-height: 1.35rem;
+		font-weight: 600;
+		white-space: nowrap;
+	}
+
+	.game-filter[aria-pressed="true"] {
+		background: var(--primary);
+		border-color: var(--primary);
+		color: #fff;
+	}
+
+	.game-filter[aria-pressed="true"]:hover {
+		color: #fff;
+	}
+
+	.game-dot {
+		width: 0.9rem;
+		height: 0.9rem;
+		border-radius: 999px;
+		margin-top: 0.45rem;
+		background: var(--dot, var(--primary));
+		box-shadow: 0 0 0 4px color-mix(in srgb, var(--dot, var(--primary)) 18%, transparent);
+	}
+
+	.game-line {
+		background: linear-gradient(to bottom, rgba(127, 127, 127, 0.3), rgba(127, 127, 127, 0.06));
+	}
+
+	.game-list {
+		list-style: none;
+		margin: 0;
+		padding: 0;
+	}
+
+	/* 卡片默认 display:flex/grid 会盖掉 hidden 属性，这里强制一下 */
+	[data-game-status][hidden],
+	[data-game-year][hidden],
+	[data-playing-section][hidden],
+	[data-filter-empty][hidden] {
+		display: none !important;
+	}
+</style>
+
+<script>
+	function initGameFilters() {
+		const root = document.querySelector<HTMLElement>("[data-game-page]");
+		if (!root) return;
+		if (root.dataset.gameFilterReady === "1") return;
+		root.dataset.gameFilterReady = "1";
+
+		const buttons = Array.from(root.querySelectorAll<HTMLButtonElement>("[data-filter]"));
+		const cards = Array.from(root.querySelectorAll<HTMLElement>("[data-game-status]"));
+		const yearGroups = Array.from(root.querySelectorAll<HTMLElement>("[data-game-year]"));
+		const playingSection = root.querySelector<HTMLElement>("[data-playing-section]");
+		const emptyNote = root.querySelector<HTMLElement>("[data-filter-empty]");
+
+		const apply = (key: string) => {
+			buttons.forEach((btn) => btn.setAttribute("aria-pressed", String(btn.dataset.filter === key)));
+
+			let visibleCount = 0;
+			cards.forEach((card) => {
+				const show = key === "all" || card.dataset.gameStatus === key;
+				card.hidden = !show;
+				if (show) visibleCount++;
+			});
+
+			yearGroups.forEach((group) => {
+				const hasVisible = Array.from(group.querySelectorAll<HTMLElement>("[data-game-status]")).some(
+					(card) => !card.hidden
+				);
+				group.hidden = !hasVisible;
+			});
+
+			if (playingSection) {
+				const hasVisible = Array.from(
+					playingSection.querySelectorAll<HTMLElement>("[data-game-status]")
+				).some((card) => !card.hidden);
+				playingSection.hidden = !hasVisible;
+			}
+
+			if (emptyNote) emptyNote.hidden = visibleCount > 0;
+		};
+
+		buttons.forEach((btn) => {
+			btn.addEventListener("click", () => apply(btn.dataset.filter || "all"));
+		});
+
+		apply("all");
+	}
+
+	document.addEventListener("DOMContentLoaded", initGameFilters);
+	document.addEventListener("astro:page-load", initGameFilters);
+	document.addEventListener("swup:contentReplaced", initGameFilters);
+	document.addEventListener("swup:pageView", initGameFilters);
+</script>

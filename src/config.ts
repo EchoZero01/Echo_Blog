@@ -44,7 +44,8 @@ export const siteConfig: SiteConfig = {
 		projects: true, // 项目页面开关
 		skills: false, // 技能页面开关
 		timeline: true, // 时间线页面开关
-		albums: false, // 相册页面开关
+		albums: true, // 相册页面开关
+		games: true, // 游戏记录页面开关
 	},
 
 	// 顶栏标题配置
@@ -265,6 +266,16 @@ export const navBarConfig: NavBarConfig = {
 					name: "时间线",
 					url: "/timeline/",
 					icon: "material-symbols:timeline",
+				},
+				{
+					name: "相册",
+					url: "/albums/",
+					icon: "material-symbols:photo-library",
+				},
+				{
+					name: "游戏记录",
+					url: "/games/",
+					icon: "material-symbols:sports-esports",
 				},
 			],
 		},

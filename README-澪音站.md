@@ -293,6 +293,68 @@ draft: false                 # true 则不出现在列表
 - 站内链接会自动补部署前缀（`/Echo_Blog/`），也不会新开标签页；`http` 开头的才新开。
 - 写入 `src/site-settings.json` 的 `socialLinks`，`config.ts` 里 `profileConfig.links` 从这里读。
 
+### 4.7 相册（外链图床，不用往仓库传图）
+
+入口在导航的 **更多 → 相册**（`/albums/`）。每本相册是 `public/images/albums/<相册文件夹名>/info.json` 一个文件，图片直接写外链地址（图床 / 自己服务器都行），仓库里只有文字。
+
+最小可用的 `info.json`：
+
+```json
+{
+  "title": "光影拾遗",
+  "description": "路过的风、云、海与黄昏。",
+  "date": "2026-12-20",
+  "location": "四处走走",
+  "tags": ["风景", "随拍", "外链"],
+  "layout": "grid",
+  "columns": 3,
+  "mode": "external",
+  "cover": "https://你的图床/cover.jpg",
+  "photos": [
+    { "src": "https://你的图床/a.jpg", "title": "海", "description": "写给自己的一句话", "tags": ["风景"] }
+  ]
+}
+```
+
+- `mode: "external"` 就是外链模式；`cover` 必填（少了整本相册会不见），可以就是某张 `photos[].src`。
+- 多选几张时 `columns` 填 3 或 4；`layout` 可写 `grid` / `masonry`；想让相册暂时不出现，加 `"hidden": true`。
+- 支持 gif / jpg / png / webp / avif 等浏览器能显示的格式；图片在外站，**图床要允许外链**（别开 Referer 白名单）。
+- 点开相册可以点图放大、左右翻（主题自带的 Fancybox）。
+- 相册文件夹名就是网址：`Scenery2026` → `/albums/Scenery2026/`，改文件夹名等于改链接。
+- 想用本地图（放仓库里）：`mode` 写 `"local"`，把图片放进同一个文件夹即可——不过这样仓库会变大，外链更省。
+- 当前示例相册「光影拾遗」用的是 picsum.photos 随机图，你可以直接改 `Scenery2026/info.json` 的 `src` 换成自己的图床链接。
+- 模板自带的 `AcgExample` / `ExternalExample` 示例相册已设为 `hidden`，不会出现在前台。
+
+### 4.8 游戏记录（参考时间线做的页面）
+
+入口在 **更多 → 游戏记录**（`/games/`）。数据全部在 `src/data/games.ts` 的 `gamesData` 数组里，**复制一条改内容**即可，页面会自动按年份分组、重新统计。
+
+```ts
+{
+	id: "my-game",
+	title: "游戏名",
+	originalTitle: "Original Name",
+	status: "completed",          // playing 在玩 / completed 已通关 / shelved 搁置 / wishlist 想玩 / dropped 弃坑
+	platform: "PC · Steam",
+	genres: ["动作", "独立"],
+	rating: 9.0,                  // 可删
+	hours: 40,                    // 可删
+	startDate: "2026-01-10",
+	endDate: "2026-02-20",        // 没有结束日期 = 还在玩/搁置
+	developer: "作者/工作室",
+	description: "一句话感想",
+	highlights: ["最难忘的瞬间"],  // 可删
+	cover: "https://.../header.jpg", // 可删（没有就显示占位图标）
+	link: { name: "Steam 商店页", url: "https://store.steampowered.com/app/xxx/" }, // 可删
+}
+```
+
+- 状态 `playing` 的游戏会出现在页面顶部「现在在玩」区块；其余按**结束日期（没有就按开始日期）的年份**进年份时间线。
+- 页面上方的统计（共几款、已通关、累计时长、平均分）和年份都是自动算的，不用手动改。
+- 目前 8 条记录里的游戏名、评分、感想都是示例内容，请按你自己的实际记录改。
+- 封面目前用的是 Steam 商店的公开头图地址（`https://cdn.cloudflare.steamstatic.com/steam/apps/<appid>/header.jpg`）。Steam CDN 在国内偶尔会慢，如果某张加载不出来，换成自己的图床地址或放本地 `public/` 后写 `/xxx/cover.jpg` 即可。
+- 参考时间线的文件是 `src/pages/timeline.astro`，游戏页是 `src/pages/games.astro`。
+
 ---
 
 ## 5. 数据迁移：旧站 → 这个博客
